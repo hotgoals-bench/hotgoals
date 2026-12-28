@@ -284,7 +284,7 @@ def main():
            "baselines_c": {(m["name"] + (" " + st if st else "")): v for m in (cfg.get("machines") or []) for st, v in (m.get("baselines_c") or {}).items()}, "files": sha}
     stamp = pathlib.Path(a.replays) / "stamp.json" if a.replays else None
     if stamp and stamp.exists():
-        man.update({k: v for k, v in json.loads(stamp.read_text()).items() if k in ("heatspan_version", "heatspan_param_hash", "baselines_c")})
+        man.update({k: v for k, v in json.loads(stamp.read_text()).items() if k in ("heatspan_version", "heatspan_param_hash", "baselines_c", "recovery_s")})
     (out / "manifest.json").write_text(json.dumps(man, indent=1))
     size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
     log(f"  wrote {len(sha) + 1} files, {size / 1e6:.1f} MB to {out}")

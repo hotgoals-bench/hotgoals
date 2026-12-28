@@ -175,6 +175,7 @@ export async function traceView(arg) {
       ${g.coverage < .9 ? `<p class="hg-unrel">unreliable (coverage ${f(100 * g.coverage, 0)}%): values shown for inspection only, never ranked</p>` : ''}
       <div class="hg-tsg">${ent.map(([k, x, u, d]) => `<div><small>${k}</small><b>${f(x, d)}</b> <small style="display:inline">${u}</small></div>`).join('')}</div>
       <p class="status">Context: previous goal peak ${f(g.prev_peak, 1)} °C, length ${f(g.prev_len, 0)} s, pause ${f(g.prev_pause, 0)} s · lead in ${f(g.lead_in, 0)} s · ${g.calls} model calls · ${baselineNote(g)}</p>
+      <div class="hg-two"><div class="chart"><b>Signature, as percentiles</b>${sigRadar([{ vals: sigPct(g), color: SIGCOL[0], label: 'goal ' + g.id }], { size: 320 })}<p class="hg-cap">${sigCap()} <a href="#signatures/${g.id}">Compare with other goals →</a></p></div></div>
       <p><a href="#replay/goal/${g.session}/${g.id}">Replay this goal →</a>${g.page ? ` · <a href="${esc(g.page)}">Thermal page →</a>` : ''}</p></div>`;
   };
   $('ts').onchange = draw;
@@ -305,4 +306,56 @@ export async function dataTop() {
   const m = C.man;
   return `<div class="panel"><h3>Campaign dataset card</h3><p>${esc(m?.dataset)}: ${C.goals.length} goals in ${C.sessions.length} sessions, three rounds. Store shown by sandbox name only: ${esc(m?.store_label || 'paper sandbox')}. Units: temperature °C (hottest sensor), exposure eq. s above the machine baseline, cycling eq. 10 °C cycles, energy J, time s, clock UTC. Licences: code MIT, data CC BY 4.0.</p>
     <div class="scroll"><table><thead><tr><th>File</th><th>sha256</th></tr></thead><tbody>${Object.entries(m?.files || {}).slice(0, 60).map(([k, h]) => `<tr><td class="left"><a href="${D + esc(k)}" download>${esc(k)}</a></td><td class="left"><code>${esc(h.slice(0, 16))}…</code></td></tr>`).join('')}</tbody></table></div></div>`;
+}
+
+
+// ---------- Thermal signature: the paper's 12 spokes, each a mid rank percentile among the reliable campaign goals
+export const SIG12 = [['start', 'Start', '°C', 1], ['peak', 'Peak', '°C', 1], ['rise', 'Rise', '°C', 1], ['rate', 'Heating rate', '°C/s', 2],
+  ['t85', 'Above 85', 's', 0], ['t92', 'Above 92', 's', 0], ['teg', 'Exposure', 'eq. s', 1], ['tcg', 'Cycling', 'eq. 10 °C cycles', 2],
+  ['swing', 'Largest swing', '°C', 1], ['attempts', 'Attempts', '', 0], ['fall', 'Recovery fall', '°C', 1], ['rexp', 'Recovery exp.', 'eq. s', 1]];
+const sigPop = () => C._sigpop || (C._sigpop = C.goals.filter(g => (g.population ?? 'campaign') === 'campaign' && !(g.coverage != null && g.coverage < 0.9)));
+const sigCols = () => C._sigcols || (C._sigcols = Object.fromEntries(SIG12.map(([k]) => [k, sigPop().map(g => g[k]).filter(v => v != null && isFinite(v))])));
+// mid rank percentile (ties count half), null when the value is unobserved: the same rule as the platform's goal pages
+export function sigPct(g) { return SIG12.map(([k]) => { const x = g[k], xs = sigCols()[k]; if (x == null || !isFinite(x) || !xs.length) return null; let lo = 0, eq = 0; for (const v of xs) { if (v < x) lo++; else if (v === x) eq++; } return (lo + eq / 2) / xs.length; }); }
+// SVG radar: rings at 25, 50, 75 and 100th percentile; an unobserved spoke breaks the outline (a gap, never a zero)
+export function sigRadar(series, { size = 360, labels = true } = {}) {
+  const n = SIG12.length, R = size * (labels ? .33 : .40), cx = size / 2, cy = size / 2, ang = i => -Math.PI / 2 + 2 * Math.PI * i / n;
+  const pt = (i, r) => [cx + r * Math.cos(ang(i)), cy + r * Math.sin(ang(i))];
+  const pad = labels ? size * .22 : 0;
+  let o = `<svg viewBox="${-pad} 0 ${size + 2 * pad} ${size}" class="hg-radar" role="img" aria-label="thermal signature">`;
+  for (const r of [.25, .5, .75, 1]) o += `<polygon points="${SIG12.map((_, i) => pt(i, R * r).join(',')).join(' ')}" fill="none" stroke="var(--hg-line,#8884)" stroke-width="${r === 1 ? 1.2 : .6}"/>`;
+  SIG12.forEach(([, l], i) => { const [x, y] = pt(i, R); o += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--hg-line,#8884)" stroke-width=".6"/>`;
+    if (labels) { const [lx, ly] = pt(i, R + 16), a = Math.cos(ang(i)); o += `<text x="${lx}" y="${ly}" font-size="11" fill="currentColor" text-anchor="${a > .3 ? 'start' : a < -.3 ? 'end' : 'middle'}" dominant-baseline="middle">${esc(l)}</text>`; } });
+  for (const s of series) {
+    const p = s.vals, pts = p.map((v, i) => v == null ? null : pt(i, R * Math.max(.02, v)));
+    if (pts.every(Boolean)) o += `<polygon points="${pts.map(q2 => q2.join(',')).join(' ')}" fill="${s.color}" fill-opacity=".14" stroke="${s.color}" stroke-width="2.2"/>`;
+    else for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; if (a && b) o += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${s.color}" stroke-width="2.2"/>`; }
+    pts.forEach((q2, i) => { if (q2) o += `<circle cx="${q2[0]}" cy="${q2[1]}" r="2.6" fill="${s.color}"><title>${esc(s.label)} · ${esc(SIG12[i][1])}: ${f(100 * p[i], 0)}th percentile</title></circle>`; });
+  }
+  return o + '</svg>';
+}
+const SIGCOL = ['#c8682a', '#1b7a68', '#7a4fc2'];
+const sigCap = () => `Each spoke ranks one entry among the ${sigPop().length} reliable campaign goals (outer = highest). A gap marks an entry that was not observed. ${C.man?.recovery_s ? `Recovery entries cover the ${C.man.recovery_s} s after the goal.` : ''}`;
+
+export async function cSignatures(arg) {
+  await loadCampaign();
+  const v = $('view'), G = C.goals.filter(g => (g.population ?? 'campaign') === 'campaign');
+  const pick = (arg ? decodeURIComponent(arg).split(',').map(Number) : []).filter(i => C.byId.has(i)).slice(0, 3);
+  const byTask = [...groupBy(G, g => g.task)].sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  const opts = s => `<option value="">choose a goal</option>` + byTask.map(([t, gs]) => `<optgroup label="${esc(t)}">${gs.map(g => `<option value="${g.id}"${g.id === s ? ' selected' : ''}>${g.id} · ${esc(setupOf(g))} · round ${g.round}</option>`).join('')}</optgroup>`).join('');
+  v.innerHTML = head('Signatures', 'Every goal signs its heat', `The temperature curve of a goal reduces to ${SIG12.length} entries, the thermal signature. Pick up to three campaign goals to overlay, or browse the median signature of each goal type. <a href="#esignatures">Signatures of the characterisation dataset (10 entries) →</a>`) + provisional() +
+    `<div class="controls">${[0, 1, 2].map(i => `<label>Goal ${i + 1}<select id="sg${i}">${opts(pick[i])}</select></label>`).join('')}</div><div id="sgout"></div>
+     <h2>Gallery: the median signature of each goal type</h2><p class="hg-cap">${sigCap()}</p><div class="hg-two" id="gal"></div>`;
+  const show = () => {
+    const ids = [0, 1, 2].map(i => +$('sg' + i).value).filter(Boolean), gs = ids.map(id => C.byId.get(id));
+    history.replaceState(null, '', '#signatures' + (ids.length ? '/' + ids.join(',') : ''));
+    $('sgout').innerHTML = ids.length ? `<div class="hg-two"><div class="panel chart"><b>Signature, as percentiles</b>${sigRadar(gs.map((g, i) => ({ vals: sigPct(g), color: SIGCOL[i], label: 'goal ' + g.id })))}
+        <div class="legend" style="display:flex;flex-wrap:wrap;gap:4px 14px">${gs.map((g, i) => `<span><i style="background:${SIGCOL[i]}"></i><a href="#trace/${g.session}/${g.id}">goal ${g.id}</a> · ${esc(g.task)} · ${esc(setupOf(g))}${g.coverage != null && g.coverage < .9 ? ' · <span class="hg-unrel">unreliable</span>' : ''}</span>`).join('')}</div><p class="hg-cap">${sigCap()}</p></div>
+      <div class="panel"><table class="hg-table"><thead><tr><th>Entry</th>${gs.map(g => `<th>Goal ${g.id}</th>`).join('')}</tr></thead><tbody>${SIG12.map(([k, l, u, d], j) => `<tr><td style="text-align:left"><b>${esc(l)}</b> <small class="status">${u}</small></td>${gs.map(g => { const p = sigPct(g)[j]; return `<td data-v="${g[k] ?? ''}">${f(g[k], d)}${p == null ? '' : ` <small class="status">${f(100 * p, 0)}th</small>`}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div></div>`
+      : '<p class="status">Choose one to three goals above to overlay their signatures.</p>';
+  };
+  [0, 1, 2].forEach(i => $('sg' + i).onchange = show); show();
+  const types = [...groupBy(G.filter(g => !(g.coverage != null && g.coverage < .9)), g => g.type ?? g.wf ?? 'goal')].sort((a, b) => b[1].length - a[1].length);
+  $('gal').innerHTML = types.map(([t, gs], i) => { const med = Object.fromEntries(SIG12.map(([k]) => [k, median(gs.map(g => g[k]))]));
+    return `<div class="panel"><b>${esc(t)}</b> <small class="status">${gs.length} goals · median peak ${f(med.peak, 1)} °C</small>${sigRadar([{ vals: sigPct(med), color: tempColor(med.peak), label: t }], { size: 300 })}</div>`; }).join('') || '<p class="status">No goal types in this build.</p>';
 }

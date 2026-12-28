@@ -16,6 +16,9 @@ import argparse, csv, gzip, json, math, pathlib, re, sys, time
 import yaml
 
 import heatspan
+from heatspan import params as _hp
+# HeatSpan's own recovery window, read from its parameter defaults (nothing hardcoded here)
+RECOVERY_S = next(v.recovery_s for v in vars(_hp).values() if isinstance(v, type) and isinstance(getattr(v, "recovery_s", None), (int, float)))
 from core.validation import thermal_account as ta
 from core.validation import thermal_laws as tl
 
@@ -167,13 +170,19 @@ def main():
             teg_runs = sum(num(getattr(vals.get(x.id), "exposure", None)) or 0 for x in ats) if ats else None
             tcg_runs = sum(num(getattr(vals.get(x.id), "cycling_isolated", None)) or 0 for x in ats) if ats else None
             inside = [c for c in cycles if g0 <= c["t_open"] and c["t_close"] <= g1]
+            # recovery exposure: the TEG integrand over HeatSpan's recovery window (g1, g1 + recovery_s], the window of recovery_fall_c
+            rexp = None
+            if expo is not None:
+                c0, c1 = int(math.floor(g1)), min(len(expo), int(math.floor(g1 + RECOVERY_S)))
+                part = [x for x in expo[c0:c1] if x is not None]
+                rexp = round(sum(part), 5) if part else None
             e = energy.get(gid, {}) if isinstance(gid, int) else {}
             rr = {k: (v if not isinstance(v, bool) else int(v)) for k, v in r.items()}
             if population == "figure":     # earlier sessions: the model and suite come from the goal itself
                 model, prec, size = (r.get("model") or "", "", None)
             rr.update({"population": population, "round": int(m["round"]), "model": model, "precision": prec, "size_b": size, "suite": m["suite"],
                        "workflow": wf_of.get(gid), "t1_s": g1, "teg_runs": teg_runs, "tcg_runs": tcg_runs,
-                       "largest_swing_c": max([c["range_c"] for c in inside], default=None), **{k: v for k, v in e.items()}})
+                       "largest_swing_c": max([c["range_c"] for c in inside], default=None), "recovery_exposure": rexp, **{k: v for k, v in e.items()}})
             rows.append(rr)
             ok, done = bool(r["verified"]), bool(r["completed"])
             events.append({"t": round(g0, 2), "kind": "goal_start", "label": "Goal %s start" % r["goal"], "goal_id": gid})
@@ -192,7 +201,7 @@ def main():
                "events": events, "goal_values": goal_vals, "teg_session": num(acc.exposure), "tcg_session": num(acc.cycling)}
         with gzip.open(out / "replays" / f"s{sid}.json.gz", "wt") as fh:
             json.dump(rep, fh, separators=(",", ":"))
-        stamp = {"heatspan_version": acc.version, "heatspan_param_hash": acc.params_hash}
+        stamp = {"heatspan_version": acc.version, "heatspan_param_hash": acc.params_hash, "recovery_s": RECOVERY_S}
         print(f"  session {sid}: {eg} · {len(grows)} goals · {len(cycles)} cycles · {time.time() - t0:.1f} s", flush=True)
     cols = list(dict.fromkeys(k for r in rows for k in r))
     with open(out / "goals_campaign.csv", "w", newline="") as fh:

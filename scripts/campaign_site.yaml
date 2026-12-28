@@ -33,6 +33,7 @@ columns:
   engine: engine
   suite: suite
   wf: workflow
+  type: goal_type
   task: task
   completed: completed
   verified: verified

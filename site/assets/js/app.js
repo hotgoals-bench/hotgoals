@@ -5,7 +5,7 @@ import { scatter, goalTrace, radar, spark, hbars, heat, heatScale, heatCurve } f
 import { runVerification } from './verify.js';
 import { learnView } from './learn.js';
 import { initTips, reveal } from './kit.js';
-import { cLeaderboard, cGoals, goalThermal, cCompare, traceView, boundaries, readingsTop, plan, trustTop, verifyTop, analysis, dataTop, machinesView } from './campaign.js';
+import { cLeaderboard, cGoals, goalThermal, cCompare, traceView, boundaries, readingsTop, plan, trustTop, verifyTop, analysis, dataTop, machinesView, cSignatures } from './campaign.js';
 import { replayView } from './replay.js';
 import { landing } from './landing.js';
 
@@ -67,7 +67,7 @@ async function earlierHome(el) {
     <h2>Start here</h2>
     <div class="grid3">
       <div class="panel"><h3>🔥 Leaderboard</h3><p>Exposure per goal and per successful goal (TESG), peak, start, time above 85 °C and heating rate, per setup and workflow.</p><a href="#leaderboard">Open →</a></div>
-      <div class="panel"><h3>✍️ Signatures</h3><p>Every goal leaves a thermal signature. Overlay up to three as fingerprints and browse the gallery by goal type.</p><a href="#signatures">Compare signatures →</a></div>
+      <div class="panel"><h3>✍️ Signatures</h3><p>Every goal leaves a thermal signature. Overlay up to three as fingerprints and browse the gallery by goal type.</p><a href="#esignatures">Compare signatures →</a></div>
       <div class="panel"><h3>🧪 Verify</h3><p>Recomputes exposure from the released temperature traces in your browser and checks every goal for consistency.</p><a href="#verify">Run the checks →</a></div>
     </div>`;
 }
@@ -206,12 +206,12 @@ async function signatures(arg) {
   // goals grouped by task, each option names the goal, its setup and workflow; nothing is chosen until the reader picks
   const byTask = [...group(K, g => g.task)].sort((a, b) => a[0].localeCompare(b[0]));
   const opts = sel => `<option value="">choose a goal</option>` + byTask.map(([t, gs]) => `<optgroup label="${esc(t)}">${gs.map(g => `<option value="${g.id}"${g.id === sel ? ' selected' : ''}>${g.id} · ${esc(cfgName(g))} · ${wfLabel(g.wf)}</option>`).join('')}</optgroup>`).join('');
-  view().innerHTML = head('Signatures', 'Every goal signs its heat', `Like a handwritten signature, the temperature curve records how a goal ran. The ${SIG.length} entries reduce it to a fingerprint. Pick up to three goals to overlay, or browse typical signatures by goal type.`) +
+  view().innerHTML = head('Signatures, characterisation', 'Ten entries of the earlier study', `<a href="#signatures">The campaign signature has 12 entries →</a> Like a handwritten signature, the temperature curve records how a goal ran. The ${SIG.length} entries reduce it to a fingerprint. Pick up to three goals to overlay, or browse typical signatures by goal type.`) +
     `<div class="controls">${[0, 1, 2].map(i => `<label>Goal ${i + 1}<select id="sg${i}">${opts(pick[i])}</select></label>`).join('')}</div><div id="sgout"></div>
     <h2>Gallery: the median signature of each goal type</h2><div class="gallery" id="gal"></div>`;
   const show = () => {
     const ids = [0, 1, 2].map(i => +$('sg' + i).value).filter(Boolean);
-    history.replaceState(null, '', '#signatures' + (ids.length ? '/' + ids.join(',') : ''));
+    history.replaceState(null, '', '#esignatures' + (ids.length ? '/' + ids.join(',') : ''));
     $('sgout').innerHTML = ids.length ? `<div class="grid2"><div class="panel chart">${radar(SIG.map(x => x[1]), ids.map((id, i) => ({ vals: sigNorm(S.byId.get(id), ref), color: colors[i], label: 'goal ' + id })))}<div class="legend">${ids.map((id, i) => `<span><i style="background:${colors[i]}"></i><a href="#goal/${id}">goal ${id}</a> · ${esc(S.byId.get(id).task)} · ${wfLabel(S.byId.get(id).wf)}</span>`).join('')}</div></div>
       <div class="panel">${table(['Entry', ...ids.map(id => 'Goal ' + id)], SIG.map(([k, l, u]) => [{ h: `<b>${l}</b>`, v: l, left: true }, ...ids.map(id => fmt(S.byId.get(id)[k], u === '°C/s' ? 2 : u === '°C' ? 1 : 0))]))}</div></div>` : '<p class="status">Choose one to three goals above to overlay their signatures.</p>';
     sortable($('sgout'));
@@ -334,7 +334,7 @@ async function data() {
 const addTop = html => { const lead = view().querySelector('.lead') || view().querySelector('h1'); (lead || view()).insertAdjacentHTML(lead ? 'afterend' : 'afterbegin', html); };
 const home = () => landing(view(), earlierHome);
 const ROUTES = { home, tasks: tasksView, task: tasksView, leaderboard: a => cLeaderboard(a, leaderboard), row: a => rowView(decodeURIComponent(a)),
-  compare: cCompare, levers: compare, goals: cGoals, egoals: goals, goal, signatures, retries, heatmap, schedules, physics,
+  compare: cCompare, levers: compare, goals: cGoals, egoals: goals, goal, signatures: cSignatures, esignatures: signatures, retries, heatmap, schedules, physics,
   goalthermal: goalThermal, trace: traceView, replay: replayView, boundaries, plan, analysis, machines: machinesView,
   machine: () => ROUTES.readings(), readings: async () => { machine(); const e = view().querySelector('.eyebrow'), h = view().querySelector('h1'), l = view().querySelector('.lead');
     if (e) e.textContent = 'Readings'; if (h) h.textContent = 'Sensors, baselines and machines'; if (l) l.textContent = 'Which temperature every number uses, the baseline of each machine and firmware state, and the three machines the method runs on. The desktop GB10 is measured in depth; its thermal card follows the machine list.';

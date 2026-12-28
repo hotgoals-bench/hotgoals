@@ -9,7 +9,7 @@ import argparse, functools, http.server, json, pathlib, sys, threading
 from playwright.sync_api import sync_playwright
 
 ROUTES = ["home", "leaderboard", "leaderboard/earlier", "goalthermal", "compare", "tasks", "goals", "egoals", "trace", "replay", "replay/fig2",
-          "boundaries", "plan", "machines/gb10", "machines/x86", "machines/m4", "signatures", "heatmap", "readings", "science", "physics", "schedules", "retries", "trust", "verify", "analysis",
+          "boundaries", "plan", "machines/gb10", "machines/x86", "machines/m4", "signatures", "signatures/1,2", "esignatures", "heatmap", "readings", "science", "physics", "schedules", "retries", "trust", "verify", "analysis",
           "learn", "data", "guide"]
 
 
