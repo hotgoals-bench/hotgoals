@@ -3,10 +3,10 @@
  "machines": [
   "MAC (Mac16,10)"
  ],
- "sessions": 11,
- "goals": 105,
- "completed": 105,
- "correct": 102,
+ "sessions": 12,
+ "goals": 114,
+ "completed": 114,
+ "correct": 111,
  "failed_midway": 0,
  "retries": 0,
  "law_rows_failing": 629,
@@ -17,7 +17,7 @@
     "heatspan": "1.2.0",
     "params": "f6906016f90188a6",
     "yaml": "cd1d6b005ec6",
-    "code": "ff372d081220"
+    "code": "0287b052af46"
    },
    "cells": [
     "<a href='thermal_session_1.html'>1</a>",
@@ -57,7 +57,7 @@
     "heatspan": "1.2.0",
     "params": "f6906016f90188a6",
     "yaml": "cd1d6b005ec6",
-    "code": "ff372d081220"
+    "code": "0287b052af46"
    },
    "cells": [
     "<a href='thermal_session_2.html'>2</a>",
@@ -97,7 +97,7 @@
     "heatspan": "1.2.0",
     "params": "f6906016f90188a6",
     "yaml": "cd1d6b005ec6",
-    "code": "ff372d081220"
+    "code": "0287b052af46"
    },
    "cells": [
     "<a href='thermal_session_3.html'>3</a>",
@@ -137,7 +137,7 @@
     "heatspan": "1.2.0",
     "params": "f6906016f90188a6",
     "yaml": "cd1d6b005ec6",
-    "code": "ff372d081220"
+    "code": "0287b052af46"
    },
    "cells": [
     "<a href='thermal_session_4.html'>4</a>",
@@ -172,12 +172,52 @@
     "law_rows_failing": 42
    }
   },
+  "5": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "f6906016f90188a6",
+    "yaml": "cd1d6b005ec6",
+    "code": "0287b052af46"
+   },
+   "cells": [
+    "<a href='thermal_session_5.html'>5</a>",
+    "MAC (Mac16,10)",
+    "TinyLlama 1B GGUF",
+    "102",
+    "9",
+    "9",
+    "9",
+    "0",
+    "0",
+    "26808.6",
+    "253.45",
+    "2978.7",
+    "28.16",
+    "n/a",
+    "291",
+    "<span style='color:#3fb950'>0</span>"
+   ],
+   "totals": {
+    "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine MAC (Mac16,10) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "MAC (Mac16,10)"
+    ],
+    "sessions": 1,
+    "goals": 9,
+    "completed": 9,
+    "correct": 9,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": null,
+    "law_rows_failing": 0
+   }
+  },
   "6": {
    "stamp": {
     "heatspan": "1.2.0",
     "params": "f6906016f90188a6",
     "yaml": "cd1d6b005ec6",
-    "code": "ff372d081220"
+    "code": "0287b052af46"
    },
    "cells": [
     "<a href='thermal_session_6.html'>6</a>",
@@ -217,7 +257,7 @@
     "heatspan": "1.2.0",
     "params": "f6906016f90188a6",
     "yaml": "cd1d6b005ec6",
-    "code": "ff372d081220"
+    "code": "0287b052af46"
    },
    "cells": [
     "<a href='thermal_session_7.html'>7</a>",
@@ -257,7 +297,7 @@
     "heatspan": "1.2.0",
     "params": "f6906016f90188a6",
     "yaml": "cd1d6b005ec6",
-    "code": "ff372d081220"
+    "code": "0287b052af46"
    },
    "cells": [
     "<a href='thermal_session_8.html'>8</a>",
@@ -297,7 +337,7 @@
     "heatspan": "1.2.0",
     "params": "f6906016f90188a6",
     "yaml": "cd1d6b005ec6",
-    "code": "ff372d081220"
+    "code": "0287b052af46"
    },
    "cells": [
     "<a href='thermal_session_9.html'>9</a>",
@@ -337,7 +377,7 @@
     "heatspan": "1.2.0",
     "params": "f6906016f90188a6",
     "yaml": "cd1d6b005ec6",
-    "code": "ff372d081220"
+    "code": "0287b052af46"
    },
    "cells": [
     "<a href='thermal_session_10.html'>10</a>",
@@ -377,7 +417,7 @@
     "heatspan": "1.2.0",
     "params": "f6906016f90188a6",
     "yaml": "cd1d6b005ec6",
-    "code": "ff372d081220"
+    "code": "0287b052af46"
    },
    "cells": [
     "<a href='thermal_session_11.html'>11</a>",
@@ -417,7 +457,7 @@
     "heatspan": "1.2.0",
     "params": "f6906016f90188a6",
     "yaml": "cd1d6b005ec6",
-    "code": "ff372d081220"
+    "code": "0287b052af46"
    },
    "cells": [
     "<a href='thermal_session_12.html'>12</a>",
