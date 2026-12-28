@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Headless check of every tab: no console errors, key elements present, replay parity, screenshots (dark and light).
+
+Usage: python3 tests/test_site.py SITE_DIR [--shots OUT_DIR] [--chrome /usr/bin/google-chrome]
+Needs: pip install playwright (the system Chrome is used; no browser download).
+Replay parity: for the first goals with a replay, the counters at the end of the goal window must equal the goal's TEG and TCG.
+"""
+import argparse, functools, http.server, json, pathlib, sys, threading
+from playwright.sync_api import sync_playwright
+
+ROUTES = ["home", "leaderboard", "leaderboard/earlier", "goalthermal", "compare", "tasks", "goals", "egoals", "trace", "replay", "replay/fig2",
+          "boundaries", "plan", "signatures", "heatmap", "readings", "science", "physics", "schedules", "retries", "trust", "verify", "analysis",
+          "learn", "data", "guide"]
+
+
+def serve(root):
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+    h = functools.partial(Quiet, directory=str(root))
+    s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), h)
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    return s
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("site")
+    ap.add_argument("--shots")
+    ap.add_argument("--chrome", default="/usr/bin/google-chrome")
+    a = ap.parse_args()
+    srv = serve(a.site)
+    base = f"http://127.0.0.1:{srv.server_address[1]}/index.html"
+    fails = []
+    shots = pathlib.Path(a.shots) if a.shots else None
+    if shots:
+        shots.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=a.chrome, args=["--no-sandbox"])
+        for theme in ("dark", "light"):
+            pg = b.new_page(viewport={"width": 1440, "height": 900})
+            errs = []
+            missing = set()
+            pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
+            pg.on("response", lambda r: missing.add(r.url.split("/", 3)[-1]) if r.status == 404 else None)
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.goto(base)
+            pg.evaluate(f"localStorage.theme='{theme}'")
+            for r in ROUTES:
+                errs.clear()
+                pg.goto(f"{base}#{r}")
+                pg.reload()
+                pg.wait_for_timeout(1200)
+                txt = pg.inner_text("#view")
+                if "Something went wrong" in txt or "Could not load" in txt:
+                    fails.append(f"[{theme}] {r}: error view: {txt[:160]}")
+                if errs:
+                    fails.append(f"[{theme}] {r}: console: {errs[:3]}")
+                if shots:
+                    pg.screenshot(path=str(shots / f"{theme}_{r.replace('/', '_')}.png"), full_page=False)
+            if missing:
+                print(f"[{theme}] optional files not in this build (404): {sorted(missing)}")
+            pg.close()
+        # replay parity: end-of-window counters equal the released goal values
+        pg = b.new_page(viewport={"width": 1280, "height": 900})
+        pg.goto(base + "#replay")
+        pg.wait_for_timeout(800)
+        res = pg.evaluate("""async () => {
+          const kit = await import('./assets/js/kit.js'), rp = await import('./assets/js/replay.js');
+          const C = await kit.loadCampaign(); const out = [];
+          for (const g of C.goals.slice(0, 40)) {
+            const rep = await kit.getGz(kit.D + 'replay/s' + g.session + '.json.gz'); if (!rep) continue;
+            const w = rp.windowsOf(rep, 'goal').find(x => x[3] === g.id); if (!w) continue;
+            const host = document.createElement('div'); document.body.appendChild(host);
+            const pl = new rp.Replay(host, rep, w); pl.seek(w[1]); const k = pl.counters(); host.remove();
+            out.push([g.id, g.teg, k.teg, g.tcg, k.tcg]);
+          } return out; }""")
+        bad = [r for r in res if abs(r[1] - r[2]) > 1e-6 * max(1, abs(r[1])) or abs(r[3] - r[4]) > 1e-6 * max(1, abs(r[3]))]
+        print(f"replay parity: {len(res)} goals checked, {len(bad)} differ")
+        for r in bad[:10]:
+            fails.append(f"replay parity goal {r[0]}: TEG {r[1]} vs {r[2]}, TCG {r[3]} vs {r[4]}")
+        b.close()
+    srv.shutdown()
+    print(f"{len(ROUTES)} routes x 2 themes checked")
+    if fails:
+        print("FAILED:")
+        for f in fails:
+            print("  " + f)
+        return 1
+    print("all checks passed")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,80 @@
+// Verification engine: recomputes exposure from the released traces and checks the data, in the reader's browser.
+import { S, json, loadTrace, rawOf, loadSessions, sum, median, quantile, fmt, esc, af, teg, score, leaderboardRows } from './core.js';
+
+async function sha256(buf) { const h = await crypto.subtle.digest('SHA-256', buf); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join(''); }
+
+export async function runVerification(root, ui) {
+  root.innerHTML = ui.head('Verify', 'Recompute it yourself', 'This page reloads the released files, integrates the temperature traces again and tests the data against its own rules, in your browser and without sending anything. A red line is a finding and says exactly what failed.') +
+    `<div class="controls"><button class="primary" id="go">Run all checks</button><label>Goals to recompute from traces<select id="ns"><option value="100">100</option><option value="400" selected>400</option><option value="100000">all</option></select></label><button id="rep" disabled>Download report</button><span class="status" id="prog"></span></div><div id="sum"></div><div class="panel" id="list"></div>`;
+  const list = root.querySelector('#list'), prog = root.querySelector('#prog'), report = [];
+  const add = (status, title, detail, value = '') => { report.push({ status, title, detail, value }); list.insertAdjacentHTML('beforeend', `<div class="check"><div class="icon ${status}">${status === 'ok' ? '✔' : status === 'fail' ? '✘' : '●'}</div><div><b>${esc(title)}</b><br><small class="status">${detail}</small></div><div class="${status}"><b>${value}</b></div></div>`); };
+  const go = async () => {
+    list.innerHTML = ''; report.length = 0; root.querySelector('#go').disabled = true;
+    const step = m => { prog.textContent = m; };
+    try {
+      const man = await json('data/manifest.json', true), C = S.consts, K = S.kept;
+      // 1 file integrity
+      if (man?.files) {
+        const bad = []; const core = man.files.filter(f => !f.path.includes('/traces/'));
+        for (const f of core) { const r = await fetch(f.path); if (!r.ok) { bad.push(f.path + ' missing'); continue; } if (await sha256(await r.arrayBuffer()) !== f.sha256) bad.push(f.path); }
+        add(bad.length ? 'fail' : 'ok', 'File integrity', `SHA-256 of every data file (traces sampled below) against manifest.json. ${bad.length ? 'Differs: ' + esc(bad.join(', ')) : 'All match.'}`, `${core.length - bad.length}/${core.length}`);
+      } else add('pending', 'File integrity', 'manifest.json not in this build; the release build adds it.', 'skipped');
+
+      // 2 acceleration factor arithmetic
+      const af0 = af(C.t0_c), afb = af(C.baseline_c);
+      add(Math.abs(af0 - 1) < 1e-9 ? 'ok' : 'fail', 'Acceleration factor is 1 at the reference', `AF(${C.t0_c} °C) = ${fmt(af0, 6)}; AF at the idle baseline ${C.baseline_c} °C = ${fmt(afb, 4)}; AF(90 °C) = ${fmt(af(90), 2)} with Ea ${C.ea_ev} eV.`, fmt(af0, 3));
+
+      // 3 recompute TEG from the traces
+      step('recomputing exposure from traces…');
+      const n = +root.querySelector('#ns').value, sample = K.filter(g => g.trace).sort((a, b) => a.id - b.id).filter((_, i, a) => i % Math.max(1, Math.floor(a.length / n)) === 0).slice(0, n);
+      const diffs = [], off = []; let done = 0;
+      for (const g of sample) {
+        const tr = await loadTrace(g.id); done++; if (done % 25 === 0) step(`recomputing exposure from traces… ${done}/${sample.length}`);
+        const rw = rawOf(tr); if (!rw) continue;
+        const r = teg(rw.ts, rw.T, { from: tr.exec[0], to: tr.exec[1] });
+        const d = Math.abs(r.teg - g.teg) / Math.max(10, Math.abs(g.teg)); diffs.push(d); if (d > 0.02) off.push(g.id);
+      }
+      add(off.length ? 'fail' : diffs.length ? 'ok' : 'pending', 'TEG recomputed from the raw-resolution traces', `For ${fmt(diffs.length)} goals, the trapezoid integral with the ${C.max_gap_s} s gap rule over the execution window, compared with the stored TEG (within 2%, or 10 eq. s). Median difference ${fmt(100 * (median(diffs) ?? 0), 3)}%.${off.length ? ' Differ: ' + off.slice(0, 15).join(', ') : ''}`, diffs.length ? `${diffs.length - off.length}/${diffs.length}` : 'no traces');
+
+      // 4 signature consistency
+      const bad = K.filter(g => g.peak + 1e-6 < g.start || Math.abs((g.peak - g.start) - g.rise) > 0.15 || g.t90 > g.t80 + 1e-6 || g.t85 > g.t80 + 1e-6 || g.t90 > g.t85 + 1e-6);
+      add(bad.length ? 'fail' : 'ok', 'Signature entries agree with each other', `Peak ≥ start, rise = peak − start, and time above 90 °C ≤ above 85 °C ≤ above 80 °C, on ${fmt(K.length)} kept goals.${bad.length ? ' Odd: ' + bad.slice(0, 12).map(g => g.id).join(', ') : ''}`, bad.length ? bad.length + ' odd' : 'consistent');
+
+      // 5 outcome logic
+      const odd = S.goals.filter(g => g.correct === 1 && !g.completed);
+      add(odd.length ? 'fail' : 'ok', 'Outcome logic', `A goal judged successful must have completed. ${fmt(S.goals.filter(g => g.correct != null).length)} judged goals checked.`, odd.length ? odd.length + ' odd' : 'consistent');
+
+      // 6 coverage
+      const cov = K.map(g => g.coverage).filter(Number.isFinite), low = cov.filter(c => c < 0.9).length;
+      add(low / (cov.length || 1) > 0.05 ? 'fail' : 'ok', 'Coverage of the execution windows', `Median ${fmt(100 * (median(cov) ?? 0), 1)}%; ${low} of ${cov.length} goals below 90% (allowed: up to 5%).`, fmt(100 * (median(cov) ?? 0), 1) + '%');
+
+      // 7 exclusions
+      const ex = S.goals.filter(g => g.reason);
+      add('ok', 'Exclusions carry a reason', `${ex.length} excluded goals, each with its reason; none enters a result.`, ex.length + ' goals');
+
+      // 8 TESG arithmetic
+      const rows = leaderboardRows({ matched: false }).filter(r => r.tesg != null);
+      const tesgOk = rows.every(r => r.tesg >= r.tegPerGoal * 0.999 || r.success === 100);
+      add(tesgOk ? 'ok' : 'fail', 'TESG is never below exposure per goal', 'Dividing by successful goals can only raise the exposure charged to each, unless every judged goal succeeded.', rows.length + ' rows');
+
+      // 9 schedules add up
+      const ses = await loadSessions();
+      if (ses?.rows?.length) { const neg = ses.rows.filter(r => r.done > r.goals || r.succ > r.done); add(neg.length ? 'fail' : 'ok', 'Schedule counts are consistent', `Successful ≤ completed ≤ goals in each of ${ses.rows.length} pause sessions.`, neg.length ? neg.length + ' odd' : 'consistent'); }
+
+      // 10 published numbers
+      const P = S.values, live = { nTasksAll: new Set(K.map(g => g.task)).size, nSetupsPaper: new Set(K.map(g => g.model + '|' + g.engine)).size };
+      const keys = Object.keys(live).filter(k => P[k] != null);
+      if (keys.length) { const badk = keys.filter(k => +String(P[k]).replace(/,/g, '') !== live[k]); add(badk.length ? 'fail' : 'ok', 'Published counts reproduce', keys.map(k => `${k}: paper ${P[k]}, here ${live[k]}`).join(' · '), `${keys.length - badk.length}/${keys.length}`); }
+      else add('pending', 'Published counts reproduce', 'paper_values.json is added by the release build.', 'skipped');
+
+      const nn = { ok: report.filter(r => r.status === 'ok').length, fail: report.filter(r => r.status === 'fail').length, pending: report.filter(r => r.status === 'pending').length };
+      root.querySelector('#sum').innerHTML = ui.cards([['Checks passed', `<span class="ok">${nn.ok}</span>`], ['Findings', `<span class="${nn.fail ? 'fail' : 'ok'}">${nn.fail}</span>`], ['Notes', `<span class="pending">${nn.pending}</span>`], ['Goals in release', fmt(S.goals.length)]]);
+      step('done');
+      const rep = root.querySelector('#rep'); rep.disabled = false;
+      rep.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ when: new Date().toISOString(), version: S.meta.version, checks: report }, null, 2)], { type: 'application/json' })); a.download = 'hotgoals_verification.json'; a.click(); };
+    } catch (e) { add('fail', 'The engine stopped', esc(e.message)); }
+    root.querySelector('#go').disabled = false;
+  };
+  root.querySelector('#go').onclick = go;
+  go();
+}

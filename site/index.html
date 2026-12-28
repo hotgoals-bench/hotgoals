@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HotGoals: thermal stress per successful AI goal</title>
+<meta name="description" content="Open benchmark of the thermal stress AI goals leave on a desktop accelerator: exposure and cycling of every goal, per successful goal, with continuous accounting across goal boundaries.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/sora-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css?v=3">
+<link rel="stylesheet" href="assets/campaign.css?v=3">
+<script>try{if(localStorage.theme==='light')document.documentElement.classList.add('light')}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main" style="position:absolute;left:-999px">Skip to content</a>
+<canvas id="haze" aria-hidden="true"></canvas>
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="#home"><img src="assets/logo.svg" alt=""><span>HotGoals<small>thermal stress per successful goal</small></span></a>
+    <nav aria-label="Main">
+      <div class="grp">Benchmark</div>
+      <a href="#home">Home</a>
+      <a href="#leaderboard">Leaderboard</a>
+      <a href="#goalthermal">Goal thermal</a>
+      <a href="#compare">Compare</a>
+      <a href="#tasks">Tasks</a>
+      <a href="#goals">Goals</a>
+      <div class="grp">Explore</div>
+      <a href="#trace">Trace</a>
+      <a href="#replay">Replay</a>
+      <a href="#boundaries">Boundaries</a>
+      <a href="#plan">Plan</a>
+      <a href="#signatures">Signatures</a>
+      <a href="#heatmap">Heat map</a>
+      <div class="grp">Understand</div>
+      <a href="#readings">Readings</a>
+      <a href="#science">Science</a>
+      <a href="#physics">Physics</a>
+      <a href="#schedules">Schedules</a>
+      <a href="#retries">Retries</a>
+      <div class="grp">Check</div>
+      <a href="#trust">Trust</a>
+      <a href="#verify">Verify</a>
+      <a href="#analysis">Analysis</a>
+      <a href="#learn">Learn SQL</a>
+      <div class="grp">About</div>
+      <a href="#data">Data</a>
+      <a href="#guide">Guide</a>
+    </nav>
+    <button id="theme" class="iconbtn" aria-label="Switch between night and dawn theme">☾ Night</button>
+  </aside>
+  <div class="page">
+    <main id="main" tabindex="-1"><div id="view"><p class="status">Warming up…</p></div></main>
+    <footer>
+      <div><b>HotGoals</b> · release <span id="ver">v1.0</span> · machine: a desktop NVIDIA GB10 · temperatures are the hottest reported sensor unless stated.</div>
+      <div>Every number is read from the released files; the <a href="#verify">Verify</a> page checks them. Code MIT, data CC BY 4.0.</div>
+    </footer>
+  </div>
+</div>
+<script type="module" src="assets/js/haze.js?v=3"></script>
+<script type="module" src="assets/js/app.js?v=3"></script>
+</body>
+</html>

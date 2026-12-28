@@ -1,0 +1,131 @@
+# Campaign site configuration: everything paper specific lives here, never in the measurement platform.
+# Text below is public. Keep it free of names, institutions, hosts, paths and the guard product name.
+
+dataset: HotGoals campaign (verified model comparison)
+store_label: paper sandbox            # the store is shown by sandbox label only
+freeze_commit: 8512f9b
+release: v1.0-review
+
+# column map: site field <- column in the platform's per goal export (goals.csv). Edit the right side only.
+columns:
+  id: goal_id
+  session: session_id
+  round: round
+  model: model
+  precision: precision
+  size_b: size_b
+  engine: engine
+  suite: suite
+  wf: workflow
+  task: task_id
+  completed: completed
+  verified: verified_correct
+  attempts: attempts
+  calls: model_calls
+  seconds: run_s
+  lead_in: lead_in_s
+  energy_j: task_energy_j
+  tokens: output_tokens
+  start: start_c
+  peak: peak_c
+  rise: rise_c
+  rate: heating_rate_c_s
+  t85: time_above_85_s
+  t92: time_above_92_s
+  teg: teg
+  tcg: tcg
+  teg_runs: teg_runs
+  tcg_runs: tcg_runs
+  swing: largest_swing_c
+  fall: recovery_fall_c
+  rexp: recovery_exposure
+  coverage: coverage
+  stop_breached: stop_breached
+  guard_overlap: guard_overlap
+  prev_peak: prev_peak_c
+  prev_len: prev_len_s
+  prev_pause: inter_goal_pause_s
+  t0: t0_s
+  t1: t1_s
+  baseline_c: baseline_c
+# energy columns in microjoules are converted: name them here and leave energy_j unmapped
+energy_uj_column: task_energy_uj
+
+# campaign labels: experiment_goal "p3v r<R> <model> <suite>" is parsed by the export; these are display names
+models:
+  # store model name fragment: [display name, precision, size in billions]
+  "Qwen3-30B-A3B-FP8": ["Qwen3 30B A3B", "FP8", 30]
+  "Mistral-7B": ["Mistral 7B", "bf16", 7]
+  "Qwen3-4B-FP8": ["Qwen3 4B", "FP8", 4]
+  "Qwen3-4B": ["Qwen3 4B", "bf16", 4]
+  "Mistral-Small-3.2-24B": ["Mistral Small 3.2 24B", "bf16", 24]
+
+excluded_models:
+  "Mistral Small 3.2 24B":
+    of: 44
+    reason: "Did not complete the common suite under the policy: hard ceiling 95.2 C after 4 of 44 common goals in round 1."
+
+# thermal page links (set to the layout the thermal board run writes)
+goal_page: thermal/gb10/s{session}/goal_{id}.html
+session_page: thermal/gb10/s{session}/index.html
+
+coverage_floor: 0.9
+bootstrap: {B: 2000, seed: 42}
+
+# leaderboard parity: leaderboard field <- column of the pipeline's benchmark table (when the analysis is final)
+parity_columns:
+  goals_run: goals_run
+  success_rate: success_rate
+  epsg_j: epsg_j
+  tesg: tesg
+  tcsg: tcsg
+  peak_p50: peak_p50
+  peak_p95: peak_p95
+  above85_s: above85_s
+parity_keys: [absCycMissMedPct, thrRevN, absPausePairsN, thrSilentAgPct, rampExposureEqS, rampWeightedA, rampWeightedB]
+parity_tolerance: 1.0e-9
+
+figures:
+  fig1_pair: [2106, 102]   # earlier population (freeze/rules.yaml); replays appear when their sessions are exported
+  fig2_sessions: []        # fill with the three schedule sessions of Figure 2
+
+callouts:
+  title: How much thermal stress does an AI goal leave on the chip?
+  subtitle: HotGoals measures the exposure and the cycling of every goal an AI system runs on a desktop accelerator, charges failed attempts to the goals that succeed, and keeps the accounting continuous across goal boundaries.
+  absCycMissMedPct: median share of session cycling that no goal window holds, because cycles break at goal boundaries
+  thrRevN: pause schedule pairs whose ranking reverses when the pauses are counted
+  thrSilentAgPct: of agentic thermal stress that the energy reading does not show
+
+links:
+  code: "#verify"
+  dataset: "#data"
+  reproduce: "#guide"
+  heatspan: "#science"
+
+readings:
+  rule: The baseline is the 25th percentile of the store's idle before each workload window on the package sensor; a rising window is not idle and is excluded.
+  machines:
+    - {machine: desktop NVIDIA GB10, sensor: hottest SoC sensor (package maximum), rate: "true update about 2 to 10 Hz, stored at 10 Hz", hidden: ""}
+    - {machine: x86 laptop (Intel), sensor: package sensor, rate: 1 Hz, hidden: heating rate (not reliable at this rate)}
+    - {machine: Apple M4, sensor: hottest die sensor, rate: 1 Hz, hidden: time above 85 and 92 C}
+
+trust:
+  exclusions:
+    - {what: Six common linear goals, why: "gsm8k_t1_001/002, triviaqa_t1_001/002 and humaneval_t1_001/002 never ran in any common session (38 of 44, the same for every model). Models are compared on the matched set; the cause is still open."}
+    - {what: Goals overlapping a guard stop, why: Excluded from every per success value; counted and listed on the Goals tab.}
+    - {what: Coverage under 90%, why: Shown as unreliable and never ranked.}
+    - {what: Checked tier, why: "Format and tool run checks (round 1) are never counted as success."}
+  incidents:
+    - {when: Dec 14 and 15, what: "Hard power offs during runs; the vendor's firmware update was applied on Dec 15. Every campaign run is after it, and values use the new firmware baseline."}
+  limits:
+    - Thermal indicators are stress indicators, not lifetime predictions.
+    - One machine of each kind; no unit to unit spread.
+    - Room temperature recorded per session, not controlled.
+
+analysis:
+  figures:
+    - {title: Two goals at similar energy with different thermal cost (Figure 1), source: out/fig1.json}
+    - {title: Schedule reversal when pauses are counted (Figure 2), source: out/fig_rq4.json}
+    - {title: HotGoals benchmark table, source: campaign extract}
+
+film: null   # set by scripts/film/render_film.py: {mp4, webm, mp4_2k, mp4_4k, poster, vtt}

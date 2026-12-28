@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use HotGoals, please cite this repository and its release version. The paper describing it is under double-blind review; the full citation will be added after the review."
+title: "HotGoals: thermal signatures of AI goals"
+authors:
+  - name: "The HotGoals authors"
+version: "1.0"
+license: [MIT, CC-BY-4.0]
+repository-code: "https://github.com/hotgoals-bench/hotgoals"
+url: "https://hotgoals-bench.github.io/hotgoals/"

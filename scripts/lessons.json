@@ -1,0 +1,242 @@
+[
+ {
+  "id": 1,
+  "level": "One goal",
+  "title": "Look at one goal",
+  "question": "What does a single goal record?",
+  "sql": "SELECT * FROM goals WHERE reason IS NULL ORDER BY teg DESC LIMIT 1;",
+  "teaches": "Every goal carries its setup, task, outcome, the ten signature entries and its energy."
+ },
+ {
+  "id": 2,
+  "level": "One goal",
+  "title": "Its attempts",
+  "question": "How many attempts did the hottest goal need, and how did each end?",
+  "sql": "SELECT a.* FROM attempts a JOIN (SELECT id FROM goals WHERE reason IS NULL ORDER BY teg DESC LIMIT 1) g ON a.goal_id = g.id ORDER BY attempt_number;",
+  "teaches": "A goal is the sum of its attempts; failed attempts count."
+ },
+ {
+  "id": 3,
+  "level": "One goal",
+  "title": "Start, peak and rise",
+  "question": "Is rise always peak minus start?",
+  "sql": "SELECT count(*) AS goals, max(abs(peak - start - rise)) AS largest_gap_C FROM goals WHERE reason IS NULL;",
+  "teaches": "Signature entries are defined from each other; a check like this is part of the Verify page."
+ },
+ {
+  "id": 4,
+  "level": "Counting",
+  "title": "Goals per setup",
+  "question": "How many kept goals does each setup have, per workflow?",
+  "sql": "SELECT model, engine, wf, count(*) AS goals FROM goals WHERE reason IS NULL GROUP BY ALL ORDER BY model, engine, wf;",
+  "teaches": "GROUP BY ALL groups by every non-aggregated column."
+ },
+ {
+  "id": 5,
+  "level": "Counting",
+  "title": "Goals by type",
+  "question": "Which goal types are in the benchmark, and how often?",
+  "sql": "SELECT type, count(*) AS goals, count(DISTINCT task) AS tasks FROM goals WHERE reason IS NULL GROUP BY type ORDER BY goals DESC;",
+  "teaches": "Tasks repeat across setups; count distinct tasks separately from goals."
+ },
+ {
+  "id": 6,
+  "level": "Counting",
+  "title": "Why goals were excluded",
+  "question": "Which goals are left out, and why?",
+  "sql": "SELECT reason, count(*) AS goals FROM goals WHERE reason IS NOT NULL GROUP BY reason ORDER BY goals DESC;",
+  "teaches": "Excluded goals stay in the data with their reason; results never use them."
+ },
+ {
+  "id": 7,
+  "level": "Heat",
+  "title": "The hottest setups",
+  "question": "Which setup and workflow has the highest median peak?",
+  "sql": "SELECT model, engine, wf, median(peak) AS median_peak_C, count(*) AS goals FROM goals WHERE reason IS NULL AND plan = 'none' GROUP BY ALL ORDER BY median_peak_C DESC;",
+  "teaches": "Continuous runs only, so that pause schedules do not colour the comparison."
+ },
+ {
+  "id": 8,
+  "level": "Heat",
+  "title": "Goals over 85 C",
+  "question": "What share of goals spent any time above 85 C, per workflow?",
+  "sql": "SELECT wf, round(100 * avg(CASE WHEN t85 > 0 THEN 1 ELSE 0 END), 1) AS pct_over_85 FROM goals WHERE reason IS NULL GROUP BY wf;",
+  "teaches": "A CASE expression turns a condition into a count."
+ },
+ {
+  "id": 9,
+  "level": "Heat",
+  "title": "Heating rate",
+  "question": "How fast do goals heat the chip, at the median and at the top?",
+  "sql": "SELECT wf, median(rate) AS median_C_per_s, quantile_cont(rate, 0.95) AS p95_C_per_s, max(rate) AS max_C_per_s FROM goals WHERE reason IS NULL GROUP BY wf;",
+  "teaches": "quantile_cont gives any percentile."
+ },
+ {
+  "id": 10,
+  "level": "Exposure",
+  "title": "Exposure per goal",
+  "question": "What is the thermal exposure per goal for each setup and workflow, each task counted once?",
+  "sql": "WITH t AS (SELECT model, engine, wf, task, avg(teg) AS teg FROM goals WHERE reason IS NULL GROUP BY ALL) SELECT model, engine, wf, round(avg(teg)) AS teg_per_goal, count(*) AS tasks FROM t GROUP BY ALL ORDER BY teg_per_goal DESC;",
+  "teaches": "Average each task first, so a task that ran more often weighs no more."
+ },
+ {
+  "id": 11,
+  "level": "Exposure",
+  "title": "Exposure per successful goal",
+  "question": "What is TESG for each setup and workflow?",
+  "sql": "WITH t AS (SELECT model, engine, wf, task, avg(teg) AS teg, avg(correct) AS ok FROM goals WHERE reason IS NULL AND correct IS NOT NULL GROUP BY ALL) SELECT model, engine, wf, round(sum(teg) / nullif(sum(ok), 0)) AS tesg, round(100 * avg(ok)) AS success_pct FROM t GROUP BY ALL ORDER BY tesg;",
+  "teaches": "Failures add exposure to the numerator and nothing to the denominator."
+ },
+ {
+  "id": 12,
+  "level": "Exposure",
+  "title": "Energy is not exposure",
+  "question": "Among goals of the same task and setup, how much does exposure vary at similar energy?",
+  "sql": "WITH b AS (SELECT task, model, engine, wf, round(energy_j / 5000) AS energy_bin, teg FROM goals WHERE reason IS NULL) SELECT task, model, wf, energy_bin * 5 AS energy_kJ, count(*) AS goals, round(min(teg)) AS teg_min, round(max(teg)) AS teg_max FROM b GROUP BY ALL HAVING count(*) >= 3 ORDER BY teg_max / nullif(teg_min, 0) DESC LIMIT 15;",
+  "teaches": "The same energy can leave very different exposure; the curve decides."
+ },
+ {
+  "id": 13,
+  "level": "Schedules",
+  "title": "Pause policies",
+  "question": "Completed goals and exposure per scheduled hour, for each model and pause.",
+  "sql": "SELECT model, pause_s, count(*) AS sessions, round(sum(done) / sum(hours), 1) AS completed_per_h, round(sum(sess_phi) / sum(hours)) AS exposure_per_h, round(sum(sess_phi) / sum(done)) AS exposure_per_completed FROM sessions GROUP BY ALL ORDER BY model, pause_s;",
+  "teaches": "Divide totals by totals; averaging per-session ratios would weigh short sessions too much."
+ },
+ {
+  "id": 14,
+  "level": "Physics",
+  "title": "Heat follows power",
+  "question": "How well does the mean GPU-zone rise follow the mean GPU power?",
+  "sql": "SELECT count(*) AS executions, round(regr_slope(rise, pw), 3) AS slope_C_per_W, round(regr_r2(rise, pw), 2) AS r2 FROM physics;",
+  "teaches": "regr_slope and regr_r2 fit a straight line inside SQL."
+ },
+ {
+  "id": 15,
+  "level": "Physics",
+  "title": "Does a hot start change the slope?",
+  "question": "Fit the same line within bands of start temperature.",
+  "sql": "SELECT CASE WHEN start_c < 55 THEN 'below 55' WHEN start_c < 60 THEN '55-60' WHEN start_c < 65 THEN '60-65' WHEN start_c < 70 THEN '65-70' ELSE '70 and above' END AS start_band, count(*) AS n, round(regr_slope(rise, pw), 3) AS slope_C_per_W FROM physics GROUP BY start_band ORDER BY start_band;",
+  "teaches": "A flat slope across bands means one thermal regime over that range."
+ },
+ {
+  "id": 16,
+  "level": "Physics",
+  "title": "Agents against single calls",
+  "question": "Do agent executions sit closer to the steady state?",
+  "sql": "SELECT wf, count(*) AS n, round(regr_slope(rise, pw), 3) AS slope_C_per_W FROM physics GROUP BY wf;",
+  "teaches": "Longer executions keep more of their heat inside the window."
+ },
+ {
+  "id": 17,
+  "level": "Exposure",
+  "title": "Sensitivity to the activation energy",
+  "question": "Does the ranking of setups change between 0.5, 0.7 and 0.9 eV?",
+  "sql": "WITH t AS (SELECT model, engine, wf, task, avg(teg05) AS e5, avg(teg) AS e7, avg(teg09) AS e9 FROM goals WHERE reason IS NULL GROUP BY ALL) SELECT model, engine, wf, round(avg(e5)) AS teg_05, round(avg(e7)) AS teg_07, round(avg(e9)) AS teg_09 FROM t GROUP BY ALL ORDER BY teg_07 DESC;",
+  "teaches": "The ranking, not the absolute value, is what the acceleration factor supports."
+ },
+ {
+  "id": 18,
+  "level": "Exposure",
+  "title": "Recovery exposure",
+  "question": "How much exposure comes after a goal ends, compared with during it?",
+  "sql": "SELECT wf, round(median(rexp)) AS median_recovery, round(median(teg)) AS median_during, round(100 * sum(rexp) / sum(teg + rexp), 1) AS pct_after FROM goals WHERE reason IS NULL GROUP BY wf;",
+  "teaches": "Part of a goal's heat leaves after its window closes."
+ },
+ {
+  "id": 19,
+  "level": "Exposure",
+  "title": "Exposure per second",
+  "question": "Which goal types heat the chip hardest per second of work?",
+  "sql": "SELECT type, count(*) AS goals, round(sum(teg) / sum(seconds), 2) AS teg_per_second FROM goals WHERE reason IS NULL AND seconds > 0 GROUP BY type ORDER BY teg_per_second DESC;",
+  "teaches": "Dividing by time separates intensity from duration."
+ },
+ {
+  "id": 20,
+  "level": "Heat",
+  "title": "Start temperature matters",
+  "question": "Do goals that start hotter peak hotter?",
+  "sql": "SELECT CASE WHEN start < 55 THEN 'below 55' WHEN start < 60 THEN '55-60' WHEN start < 65 THEN '60-65' ELSE '65 and above' END AS start_band, count(*) AS goals, round(median(peak), 1) AS median_peak, round(median(rise), 1) AS median_rise FROM goals WHERE reason IS NULL GROUP BY start_band ORDER BY start_band;",
+  "teaches": "A warm start raises the peak even when the goal adds the same rise."
+ },
+ {
+  "id": 21,
+  "level": "Heat",
+  "title": "Time above 90 C",
+  "question": "Which setups spend the most time above 90 C?",
+  "sql": "SELECT model, engine, wf, round(sum(t90)) AS seconds_above_90, round(100 * avg(CASE WHEN t90 > 0 THEN 1 ELSE 0 END), 1) AS pct_goals FROM goals WHERE reason IS NULL GROUP BY ALL ORDER BY seconds_above_90 DESC;",
+  "teaches": "Totals show where the hot time accumulates."
+ },
+ {
+  "id": 22,
+  "level": "Heat",
+  "title": "Cooling after a goal",
+  "question": "How far does the chip cool in the 60 s after a goal, by workflow?",
+  "sql": "SELECT wf, round(median(fall), 1) AS median_fall_C, round(quantile_cont(fall, 0.9), 1) AS p90_fall_C FROM goals WHERE reason IS NULL GROUP BY wf;",
+  "teaches": "The recovery fall measures how quickly heat leaves."
+ },
+ {
+  "id": 23,
+  "level": "Counting",
+  "title": "Coverage",
+  "question": "How complete are the recorded curves?",
+  "sql": "SELECT round(100 * median(coverage), 2) AS median_pct, sum(CASE WHEN coverage < 0.9 THEN 1 ELSE 0 END) AS goals_below_90 FROM goals WHERE reason IS NULL;",
+  "teaches": "Missing intervals are left out of the integral and reported."
+ },
+ {
+  "id": 24,
+  "level": "Counting",
+  "title": "Workflows side by side",
+  "question": "For each setup, how do single calls and agents compare on the tasks both ran?",
+  "sql": "WITH t AS (SELECT model, engine, task, wf, avg(teg) AS teg FROM goals WHERE reason IS NULL GROUP BY ALL), p AS (SELECT a.model, a.engine, a.task, a.teg AS lin, b.teg AS ag FROM t a JOIN t b USING (model, engine, task) WHERE a.wf = 'linear' AND b.wf = 'agentic') SELECT model, engine, count(*) AS shared_tasks, round(avg(ag) / avg(lin), 2) AS agent_over_single FROM p GROUP BY ALL ORDER BY agent_over_single DESC;",
+  "teaches": "A self join pairs the same task across workflows."
+ },
+ {
+  "id": 25,
+  "level": "Retries",
+  "title": "Exposure by attempts",
+  "question": "How does exposure grow with the number of attempts?",
+  "sql": "SELECT attempts, count(*) AS goals, round(median(teg)) AS median_teg, round(median(energy_j)) AS median_energy_J FROM goals WHERE reason IS NULL AND wf = 'agentic' GROUP BY attempts ORDER BY attempts;",
+  "teaches": "A goal carries every attempt; retries are never free."
+ },
+ {
+  "id": 26,
+  "level": "Retries",
+  "title": "Controlled retry runs",
+  "question": "On the same tasks, what did two, three and four attempts cost?",
+  "sql": "SELECT plan, count(*) AS goals, round(avg(attempts), 1) AS attempts, round(median(teg)) AS median_teg, round(median(start), 1) AS median_start FROM goals WHERE plan LIKE 'retry%' AND wf = 'agentic' GROUP BY plan ORDER BY plan;",
+  "teaches": "Each level ran once; the start temperature shows whether later runs started warmer."
+ },
+ {
+  "id": 27,
+  "level": "Schedules",
+  "title": "Peak by pause",
+  "question": "Does a pause lower the peak of the goals that follow?",
+  "sql": "SELECT model, pause_s, round(median(peak), 1) AS median_session_peak FROM sessions GROUP BY ALL ORDER BY model, pause_s;",
+  "teaches": "A pause lowers the start, but the goal's own burst sets the peak."
+ },
+ {
+  "id": 28,
+  "level": "Schedules",
+  "title": "Successful goals per hour",
+  "question": "When goals are judged, what does each pause cost in successful goals?",
+  "sql": "SELECT model, pause_s, round(sum(succ) / sum(hours), 2) AS successful_per_h, sum(assessed) AS judged FROM sessions GROUP BY ALL ORDER BY model, pause_s;",
+  "teaches": "Read it with the number judged: few judged goals make this uncertain."
+ },
+ {
+  "id": 29,
+  "level": "Physics",
+  "title": "Residual heat",
+  "question": "Which executions sit furthest above the fitted line?",
+  "sql": "WITH f AS (SELECT regr_slope(rise, pw) AS k, regr_intercept(rise, pw) AS c FROM physics) SELECT p.attempt_id, p.wf, round(p.pw, 1) AS power_W, round(p.rise, 1) AS rise_C, round(p.rise - (f.k * p.pw + f.c), 1) AS above_fit_C FROM physics p, f ORDER BY above_fit_C DESC LIMIT 10;",
+  "teaches": "Executions far above the line started warm or carried heat from earlier work."
+ },
+ {
+  "id": 30,
+  "level": "One goal",
+  "title": "Find a goal by its curve",
+  "question": "Find the goals that heated fastest.",
+  "sql": "SELECT id, task, model, wf, rate AS C_per_s, peak FROM goals WHERE reason IS NULL ORDER BY rate DESC LIMIT 10;",
+  "teaches": "Open any of them on the Goals page to see its curve."
+ }
+]

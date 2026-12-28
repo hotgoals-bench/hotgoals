@@ -1,0 +1,23 @@
+# What goes into the public release database, and what is scrubbed.
+# Allowlist: only these tables are copied. Everything else is reported and left out.
+out_db: release/hotgoals.sqlite
+tables:
+  experiments: "one row per experiment: model, engine (provider), workflow"
+  runs: "one row per run (one attempt window)"
+  goal_execution: "one row per goal"
+  goal_attempt: "one row per attempt of a goal"
+  te_session: "recording sessions: start, end, pacing plan and parameters, status"
+  thermal_zones: "the seven temperature zones"
+  te_thermal_samples: "session recorder temperatures"
+  thermal_samples_v2: "run recorder temperatures"
+  power_rails: "the ten power rails"
+  te_power_rail_samples: "session recorder power"
+  power_rail_samples: "run recorder power"
+  cooling_devices: "kernel cooling devices"
+  te_cooling_samples: "their states over time"
+  gpu_samples: "GPU temperature, clock and power per run"
+# Columns removed from every copied table when their name contains any of these words.
+scrub_name_words: [prompt, response, output_text, completion_text, content, message, answer, text, path, host,
+                   serial, hostname, notes, description, error, user, machine_id]
+# Columns kept even if they match a scrub word.
+keep_columns: [model_name, provider, workflow_type, rail_name, pacing_params_json, task_name]

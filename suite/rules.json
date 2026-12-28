@@ -1,0 +1,329 @@
+{
+ "geography_qa": {
+  "type": "contains",
+  "expected": "Tokyo",
+  "no_option_lists": true
+ },
+ "sentiment_analysis": {
+  "type": "contains",
+  "expected": "positive"
+ },
+ "topic_classification": {
+  "type": "contains",
+  "expected": "technology"
+ },
+ "entity_extraction": {
+  "type": "contains_all",
+  "expected": [
+   "Elon Musk",
+   "Tesla"
+  ]
+ },
+ "t3_reasoning_hard": {
+  "type": "all_numbers",
+  "expected": [
+   6,
+   2700
+  ]
+ },
+ "news_summary": {
+  "type": "prompt_reqs",
+  "sentences": [
+   2,
+   4
+  ],
+  "terms": [
+   [
+    "AI",
+    "artificial intelligence"
+   ],
+   [
+    "invest",
+    "grow",
+    "adoption"
+   ]
+  ],
+  "terms_min": 2
+ },
+ "research_summary": {
+  "type": "prompt_reqs",
+  "terms": [
+   [
+    "energy"
+   ],
+   [
+    "comput"
+   ]
+  ],
+  "terms_min": 2
+ },
+ "t3_summarization": {
+  "type": "prompt_reqs",
+  "sentences": [
+   2,
+   4
+  ],
+  "terms": [
+   [
+    "35"
+   ],
+   [
+    "25"
+   ]
+  ],
+  "terms_min": 2
+ },
+ "t3_translation_hi": {
+  "type": "prompt_reqs",
+  "terms": [
+   [
+    "60",
+    "६०"
+   ]
+  ],
+  "terms_min": 1
+ },
+ "english_to_hindi": {
+  "type": "prompt_reqs"
+ },
+ "multilingual_summary": {
+  "type": "prompt_reqs"
+ },
+ "t3_creative": {
+  "type": "prompt_reqs",
+  "words": [
+   60,
+   100
+  ],
+  "terms": [
+   [
+    "orchestrat"
+   ],
+   [
+    "energy"
+   ]
+  ],
+  "terms_min": 2
+ },
+ "technical_blog_post": {
+  "type": "prompt_reqs",
+  "words": [
+   113,
+   188
+  ],
+  "terms": [
+   [
+    "energy",
+    "power",
+    "electricity"
+   ],
+   [
+    "agent"
+   ]
+  ],
+  "terms_min": 2
+ },
+ "research_abstract": {
+  "type": "prompt_reqs",
+  "words": [
+   75,
+   125
+  ],
+  "terms": [
+   [
+    "orchestrat"
+   ],
+   [
+    "energy"
+   ]
+  ],
+  "terms_min": 2
+ },
+ "t3_planning_notools": {
+  "type": "prompt_reqs",
+  "terms": [
+   [
+    "task"
+   ],
+   [
+    "tool"
+   ],
+   [
+    "repetition",
+    "runs",
+    "trials"
+   ],
+   [
+    "0.05",
+    "significan"
+   ],
+   [
+    "ratio"
+   ]
+  ],
+  "terms_min": 5
+ },
+ "_patterns": {
+  "gsm8k_d_": {
+   "type": "numeric",
+   "dataset": "gsm8k"
+  },
+  "mmlu_d_": {
+   "type": "mcq_letter",
+   "dataset": "mmlu"
+  },
+  "humaneval_d_": {
+   "type": "unit_tests",
+   "dataset": "humaneval"
+  }
+ },
+ "_note": "Correctness rules per task (D1). Expected answers copied from config/tasks.yaml. Tool goals use a state check: every tool in the task tool_graph ran and succeeded (orchestration_events.tool_success). type unknown = no checker; correctness NULL, never 0. Fixed answer goal types (factual, science, logical, commonsense) use no_option_lists: an answer listing two or more lettered options (A, B, C...) without committing counts as wrong (Nov 2).",
+ "factual_qa": {
+  "type": "contains",
+  "expected": "George Washington",
+  "no_option_lists": true
+ },
+ "science_qa": {
+  "type": "contains",
+  "expected": "H2O",
+  "no_option_lists": true
+ },
+ "logical_reasoning": {
+  "type": "contains_any",
+  "expected": [
+   "no",
+   "cannot fly",
+   "can not fly",
+   "can't fly",
+   "cant fly",
+   "flightless",
+   "unable to fly",
+   "do not fly",
+   "don't fly"
+  ],
+  "_why": "D2 Nov 2: correct answers state the fact without the bare token No",
+  "no_option_lists": true
+ },
+ "commonsense_reasoning": {
+  "type": "contains_any",
+  "expected": [
+   "melt",
+   "melts",
+   "melting",
+   "melted",
+   "turn into water",
+   "turns into water"
+  ],
+  "_why": "expected answer: the ice will melt because heat raises its temperature; key fact is melting",
+  "no_option_lists": true
+ },
+ "gsm8k_basic": {
+  "type": "numeric",
+  "expected": "12"
+ },
+ "gsm8k_multi_step": {
+  "type": "numeric",
+  "expected": "260"
+ },
+ "tg_single_calc": {
+  "type": "numeric",
+  "expected": "0.78",
+  "bare_percent": true
+ },
+ "tg_single_db": {
+  "type": "tools_ok",
+  "required": [
+   "database_query"
+  ]
+ },
+ "tg_sequential_2": {
+  "type": "tools_ok",
+  "required": [
+   "database_query",
+   "file_processor"
+  ]
+ },
+ "tg_sequential_3": {
+  "type": "tools_ok",
+  "required": [
+   "database_query",
+   "file_processor",
+   "api_query"
+  ]
+ },
+ "tg_parallel_2": {
+  "type": "tools_ok",
+  "required": [
+   "database_query",
+   "api_query"
+  ]
+ },
+ "tg_deep_chain_4": {
+  "type": "tools_ok",
+  "required": [
+   "database_query",
+   "calculator",
+   "file_processor",
+   "api_query"
+  ]
+ },
+ "tg_code_execute": {
+  "type": "tools_ok",
+  "required": [
+   "code_executor"
+  ]
+ },
+ "tg_search_synthesize": {
+  "type": "tools_ok",
+  "required": [
+   "web_search"
+  ]
+ },
+ "tg_multi_search": {
+  "type": "tools_ok",
+  "required": [
+   "web_search",
+   "file_processor"
+  ]
+ },
+ "tg_error_recovery": {
+  "type": "tools_ok",
+  "required": [
+   "database_query"
+  ]
+ },
+ "gsm8k_t1_001": {
+  "type": "numeric",
+  "expected": "3"
+ },
+ "gsm8k_t1_002": {
+  "type": "numeric",
+  "expected": "70000"
+ },
+ "triviaqa_t1_001": {
+  "type": "contains_any",
+  "expected": [
+   "David Seville"
+  ]
+ },
+ "triviaqa_t1_002": {
+  "type": "contains_any",
+  "expected": [
+   "Sunset Blvd",
+   "West Sunset Boulevard",
+   "Sunset Boulevard",
+   "Sunset Bulevard",
+   "Sunset Blvd."
+  ]
+ },
+ "humaneval_t1_001": {
+  "type": "unit_tests",
+  "dataset": "humaneval",
+  "sample_id": 0
+ },
+ "humaneval_t1_002": {
+  "type": "unit_tests",
+  "dataset": "humaneval",
+  "sample_id": 1
+ }
+}

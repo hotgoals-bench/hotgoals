@@ -1,0 +1,273 @@
+// Campaign views: leaderboard, goal thermal, compare, goals, trace explorer, boundaries, readings, plan.
+// Values are read from data/campaign/ (written by scripts/build_campaign_data.py); nothing thermal is computed here.
+import { C, D, loadCampaign, getJSON, getGz, key, keyNum, esc, f, pct, median, q, sum, groupBy, setupOf, rowId, tempColor, OUTCOME, outcomeOf, outcomeLabel,
+  tipAttr, reveal, lineChart, heatPath, hbar, sortTable, download, sel, provisional, reduced } from './kit.js';
+
+const $ = id => document.getElementById(id);
+const head = (eye, title, lead) => `<div class="eyebrow">${esc(eye)}</div><h1>${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}`;
+const UNIT = { teg: 'eq. s', tcg: 'eq. 10 °C cycles' };
+const baselineNote = g => `baseline ${f(g.baseline_c ?? C.man?.baselines_c?.['GB10 new firmware'], 2)} °C`;
+
+// ---------- Leaderboard (campaign)
+const LBCOLS = [
+  // key, label, decimals, direction ('low' lower is better, 'high' higher is better, '' neutral), per-success key, per-completion key
+  ['goals_run', 'Goals run', 0, ''],
+  ['success_rate', 'Verified success', 1, 'high'],
+  ['epsg_j', 'EpSG (kJ)', 2, 'low', 'epsg_j', 'epcg_j'],
+  ['tesg', 'TESG (eq. s)', 1, 'low', 'tesg', 'tecg'],
+  ['tcsg', 'TCSG (eq. 10 °C cycles)', 2, 'low', 'tcsg', 'tccg'],
+  ['peak_p50', 'Peak P50 (°C)', 1, 'low'], ['peak_p95', 'Peak P95 (°C)', 1, 'low'],
+  ['above85_s', 'Time above 85 °C (s)', 0, 'low'], ['rounds_agree', 'Rounds agreeing', 0, 'high'], ['kendall_tau', 'Kendall τ', 2, 'high']];
+export async function cLeaderboard(arg, earlier) {
+  await loadCampaign();
+  const v = document.getElementById('view');
+  const tab = arg === 'earlier' ? 'earlier' : 'campaign';
+  const tabs = `<div class="hg-tabs" role="tablist"><a href="#leaderboard" class="${tab === 'campaign' ? 'on' : ''}" role="tab">Campaign (verified)</a><a href="#leaderboard/earlier" class="${tab === 'earlier' ? 'on' : ''}" role="tab">Earlier studies (unverified)</a></div>`;
+  if (tab === 'earlier') { earlier(); v.insertAdjacentHTML('afterbegin', tabs + `<div class="hg-band"><b>Earlier, unverified populations.</b> The main population, the pause sweep and the repeat study ran before the campaign, with judged rather than verified success. They are shown apart and never merged with the campaign.</div>`); return; }
+  const L = C.lb; if (!L) { v.innerHTML = head('Leaderboard', 'Campaign data not in this build', 'Run scripts/build_campaign_data.py.'); return; }
+  const suites = [...new Set(L.rows.map(r => r.suite))], precs = [...new Set(L.rows.map(r => r.precision))];
+  v.innerHTML = tabs + head('Leaderboard', 'Thermal cost per successful goal', 'One row per model and suite in the verified campaign: the same goals, the same seeded order per round, the same start level (55 °C) and the same guard policy, three rounds. Each row is the median over its goals; differences are read against the repeat spread and the 95% interval in each hover card, never on a single goal.') +
+    provisional() +
+    `<div class="controls">${sel('lsuite', 'Suite', { all: 'All suites', ...Object.fromEntries(suites.map(s => [s, s])) }, 'all')}${sel('lwf', 'Workflow', { all: 'Both', linear: 'Single call', agentic: 'Agentic' }, 'all')}${sel('lprec', 'Precision', { all: 'All', ...Object.fromEntries(precs.map(p => [p, p])) }, 'all')}${sel('lsize', 'Model size', { all: 'All sizes', small: 'Up to 8B', large: 'Above 8B' }, 'all')}${sel('lper', 'Divide by', { success: 'Successful goals', completion: 'Completed goals' }, 'success')}${sel('lbnd', 'Boundary', { goal: 'Goal windows', runs: 'Model runs' }, 'goal')}<button id="ldl">Download CSV</button></div><div id="lout"></div>`;
+  const render = () => {
+    const per = $('lper').value, bnd = $('lbnd').value;
+    const rows = L.rows.filter(r => ($('lsuite').value === 'all' || r.suite === $('lsuite').value) && ($('lwf').value === 'all' || r.wf === $('lwf').value) && ($('lprec').value === 'all' || r.precision === $('lprec').value) && ($('lsize').value === 'all' || ($('lsize').value === 'small' ? r.size_b <= 8 : r.size_b > 8)));
+    const val = (r, c) => { let k = c[0]; if (per === 'completion' && c[5]) k = c[5]; if (bnd === 'runs' && (k === 'tesg' || k === 'tcsg')) k = k + '_runs'; const x = r[k]; return k === 'epsg_j' || k === 'epcg_j' ? (x == null ? null : x / 1000) : typeof x === 'boolean' ? (x ? 1 : 0) : x; };
+    const best = LBCOLS.map(c => { if (!c[3]) return null; const xs = rows.map(r => val(r, c)).filter(x => x != null); return xs.length ? (c[3] === 'low' ? Math.min(...xs) : Math.max(...xs)) : null; });
+    const ci = (r, c) => r.ci?.[c[0]];
+    const card = (r, c, x) => { const iv = ci(r, c); return `<b>${esc(r.model)} ${esc(r.precision)} · ${esc(r.suite)}</b><br><span class="k">${esc(c[1])}</span> ${x == null ? '—' : f(x, c[2])}${iv ? `<br><span class="k">95% interval</span> ${f(c[0] === 'epsg_j' ? iv[0] / 1000 : c[0] === 'success_rate' ? 100 * iv[0] : iv[0], c[2])} to ${f(c[0] === 'epsg_j' ? iv[1] / 1000 : c[0] === 'success_rate' ? 100 * iv[1] : iv[1], c[2])} (bootstrap over whole goals, B 2000, seed 42)` : ''}<br><span class="k">n</span> ${r.goals_run} goals · ${r.verified_n} verified · ${r.completed_n ?? '—'} completed<br><span class="k">boundary</span> ${bnd === 'runs' ? 'model runs' : 'goal windows'} · <span class="k">baseline</span> ${f(r.baseline_c, 2)} °C<br><span class="k">median start</span> ${f(r.start_p50, 1)} °C · <span class="k">loaded idle</span> ${f(r.loaded_idle_c, 1)} °C`; };
+    const th = LBCOLS.map(c => `<th scope="col" data-sort>${esc(c[1])}${c[3] ? `<span class="hg-dir">${c[3] === 'low' ? 'lower is better' : 'higher is better'}</span>` : ''}</th>`).join('');
+    const body = rows.map(r => `<tr><td class="left"><b>${esc(r.model)}</b> ${esc(r.precision)}<br><small>${esc(r.suite)} · <a href="#goals/${encodeURIComponent(rowId(r))}">goals</a> · <a href="#compare/${encodeURIComponent(rowId(r))}">compare</a></small></td>` + LBCOLS.map((c, i) => {
+      let x = val(r, c); if (c[0] === 'success_rate' && x != null) x = 100 * x;
+      const shown = c[0] === 'rounds_agree' ? (r.rounds_agree ? 'yes' : 'no') : c[0] === 'success_rate' ? f(x, 1) + '%' : f(x, c[2]);
+      const isBest = best[i] != null && val(r, c) === best[i];
+      return `<td data-v="${x ?? ''}" class="${isBest ? 'best' : ''}"${tipAttr(card(r, c, x))}>${shown}</td>`;
+    }).join('') + '</tr>').join('');
+    const ex = (L.excluded || []).map(e => `<tr><td class="left"><b>${esc(e.model)}</b> ${esc(e.precision || '')}<br><small>${esc(e.suite)}</small></td><td>${e.goals_run} of ${e.of ?? '—'}</td><td class="left" colspan="${LBCOLS.length - 1}">${esc(e.reason)}</td></tr>`).join('');
+    $('lout').innerHTML = `<div class="scroll"><table><thead><tr><th scope="col" data-sort>Model and suite</th>${th}</tr></thead><tbody>${body}</tbody></table></div>
+      ${ex ? `<div class="hg-band"><b>Excluded or incomplete</b><div class="scroll"><table><tbody>${ex}</tbody></table></div></div>` : ''}
+      <div class="note"><b>How to read it.</b> TESG and TCSG divide the thermal exposure and the cycling of every goal (failures included) by the goals whose answer passed its verifier. Exposure is in equivalent seconds above the machine baseline; cycling in equivalent 10 °C cycles (rainflow, half cycle 0.5, weight (range/10)², ranges under 5 °C ignored). The two are reported side by side and never merged. Bold is the best value in each column among the rows shown. Hover any cell for its n, interval, boundary and baseline.</div>`;
+    sortTable($('lout'));
+    $('ldl').onclick = () => download('hotgoals_campaign_leaderboard.csv', [['model', 'precision', 'suite', ...LBCOLS.map(c => c[1])], ...rows.map(r => [r.model, r.precision, r.suite, ...LBCOLS.map(c => val(r, c))])]);
+  };
+  v.querySelectorAll('select').forEach(n => n.onchange = render); render();
+}
+
+// ---------- Goals (campaign)
+export async function cGoals(arg, earlierLink = '#egoals') {
+  await loadCampaign();
+  const v = $('view'), pre = arg ? decodeURIComponent(arg).split('|') : null;
+  v.innerHTML = head('Goals', 'Every campaign goal', `All ${C.goals.length} campaign goals. Each links to its thermal page and its replay. <a href="${earlierLink}">Goals of the earlier studies →</a>`) + provisional() +
+    `<div class="controls"><label>Search<input id="gq" placeholder="goal id, task, model…" size="30"></label>${sel('gr', 'Round', { all: 'All', 1: '1', 2: '2', 3: '3' }, 'all')}${sel('go', 'Outcome', { all: 'All', verified: 'Verified', completed: 'Completed only', failed: 'Not completed' }, 'all')}${sel('gh', 'Heat', { all: 'All', h85: 'Above 85 °C', h92: 'Above 92 °C' }, 'all')}</div><p class="status" id="gn"></p><div id="gout"></div>`;
+  const render = () => {
+    const s = $('gq').value.toLowerCase();
+    const gs = C.goals.filter(g => (!pre || (g.model === pre[0] && g.precision === pre[1] && g.suite === pre[2])) && ($('gr').value === 'all' || g.round == $('gr').value) && ($('go').value === 'all' || outcomeOf(g) === $('go').value) && ($('gh').value === 'all' || ($('gh').value === 'h85' ? g.t85 > 0 : g.t92 > 0)) && [g.id, g.task, g.model, g.precision, g.suite].join(' ').toLowerCase().includes(s));
+    $('gn').textContent = `${gs.length} goals${pre ? ' in ' + pre.join(' · ') : ''}`;
+    $('gout').innerHTML = goalTable(gs.slice(0, 500)) + (gs.length > 500 ? '<p class="status">Showing 500; narrow the search.</p>' : '');
+    sortTable($('gout'));
+  };
+  v.querySelectorAll('input,select').forEach(n => n.oninput = render); render();
+}
+export function goalTable(gs) {
+  const cov = g => g.coverage != null && g.coverage < 0.9;
+  return `<div class="scroll"><table><thead><tr>${['Goal', 'Round', 'Setup', 'Suite', 'Task', 'Outcome', 'Start °C', 'Peak °C', 'TEG', 'TCG', 'Energy kJ', 's', 'Open'].map(h => `<th data-sort>${h}</th>`).join('')}</tr></thead><tbody>` +
+    gs.map(g => `<tr><td data-v="${g.id}">${g.id}</td><td data-v="${g.round}">${g.round}</td><td class="left">${esc(setupOf(g))}</td><td class="left">${esc(g.suite)}</td><td class="left">${esc(g.task)}</td><td class="left" style="color:${OUTCOME[outcomeOf(g)]}">${outcomeLabel(g)}</td>` +
+      `<td data-v="${g.start}" style="background:${tempColor(g.start)}33">${f(g.start, 1)}</td><td data-v="${g.peak}" style="background:${tempColor(g.peak)}33">${f(g.peak, 1)}</td>` +
+      (cov(g) ? `<td colspan="2" class="hg-unrel">unreliable (coverage ${f(100 * g.coverage, 0)}%)</td>` : `<td data-v="${g.teg}"${tipAttr(`TEG ${f(g.teg, 2)} eq. s · start ${f(g.start, 1)} °C · ${baselineNote(g)}`)}>${f(g.teg, 1)}</td><td data-v="${g.tcg}">${f(g.tcg, 2)}</td>`) +
+      `<td data-v="${g.energy_j}">${f(g.energy_j / 1000, 2)}</td><td data-v="${g.seconds}">${f(g.seconds, 0)}</td><td class="left"><a href="#trace/${g.session}/${g.id}">trace</a> · <a href="#replay/goal/${g.session}/${g.id}">replay</a>${g.page ? ` · <a href="${esc(g.page)}">page</a>` : ''}</td></tr>`).join('') + '</tbody></table></div>';
+}
+
+// ---------- Goal thermal: per task, metric and unit control
+const GT = { tsg: ['TEG', 'teg'], tcg: ['TCG', 'tcg'], peak: ['Peak °C', 'peak'], rise: ['Rise °C', 'rise'], t85: ['Time above 85 °C', 't85'], energy: ['Energy kJ', 'energy_j'] };
+export async function goalThermal() {
+  await loadCampaign();
+  const v = $('view'), setups = [...new Set(C.goals.map(setupOf))];
+  v.innerHTML = head('Goal thermal', 'Thermal cost of each task, per goal', 'Per task and setup: thermal exposure (TEG), cycling (TCG) and the signature entries. Divide by submitted, completed or successful goals. A task is a row; each setup is a bar. Values are medians over the goals of all three rounds, with their start temperature in the hover card, because peak and exposure depend on where a goal starts.') + provisional() +
+    `<div class="controls">${sel('tm', 'Measure', Object.fromEntries(Object.entries(GT).map(([k, x]) => [k, x[0]])), 'tsg')}${sel('tu', 'Per', { submitted: 'Submitted goal', completed: 'Completed goal', successful: 'Successful goal' }, 'submitted')}${sel('tw', 'Workflow', { agentic: 'Agentic', linear: 'Single call' }, 'agentic')}</div><div id="tout"></div>`;
+  const col = i => ['#3d8bd9', '#e8423a', '#2fb57c', '#8b6cf0', '#e0a83a', '#33c3d6'][i % 6];
+  const render = () => {
+    const [lab, k] = GT[$('tm').value], u = $('tu').value, wf = $('tw').value;
+    const pool = C.goals.filter(g => g.wf === wf && !(g.coverage < .9));
+    const tasks = [...groupBy(pool, g => g.task)];
+    const per = (gs) => { if (['peak', 'rise'].includes(k)) return median(gs.map(g => g[k])); const tot = sum(gs.map(g => g[k])); const d = u === 'submitted' ? gs.length : u === 'completed' ? gs.filter(g => g.completed).length : gs.filter(g => g.verified).length; return d ? tot / d * (k === 'energy_j' ? 1e-3 : 1) : null; };
+    $('tout').innerHTML = `<div class="hg-legend">${setups.map((s, i) => `<span><i style="background:${col(i)}"></i>${esc(s)}</span>`).join('')}</div>` +
+      tasks.map(([t, gs]) => `<div class="panel hg-reveal"><b>${esc(t)}</b> <small class="status">${gs.length} goals</small>${hbar(setups.map((s, i) => { const x = gs.filter(g => setupOf(g) === s); const val = x.length ? per(x) : null; return { label: s, v: val, color: col(i), d: k === 'tcg' ? 2 : 1, tip: `<b>${esc(t)} · ${esc(s)}</b><br>${esc(lab)} per ${u} goal: ${f(val, 2)}<br>n ${x.length} · verified ${x.filter(g => g.verified).length}<br>median start ${f(median(x.map(g => g.start)), 1)} °C` }; }))}</div>`).join('');
+    reveal($('tout'));
+  };
+  v.querySelectorAll('select').forEach(n => n.onchange = render); render();
+}
+
+// ---------- Compare: two rows side by side, matched goals, cross product and break-even
+export async function cCompare(arg) {
+  await loadCampaign();
+  const v = $('view'), L = C.lb?.rows || [], ids = L.map(rowId);
+  const [a0, b0] = arg ? decodeURIComponent(arg).split(',') : [ids[0], ids[1]];
+  const opt = Object.fromEntries(ids.map(i => [i, i.split('|').join(' · ')]));
+  v.innerHTML = head('Compare', 'Two setups, the same goals', 'Pick two leaderboard rows. They are compared on the tasks both ran, round by round. Exposure per goal and success rate trade off: a setup can heat less per goal and still cost more per success.') + provisional() +
+    `<div class="controls">${sel('ca', 'A', opt, a0 || ids[0])}${sel('cb', 'B', opt, b0 || ids[1])}</div><div id="cout"></div>`;
+  const render = () => {
+    const A = L.find(r => rowId(r) === $('ca').value), B = L.find(r => rowId(r) === $('cb').value);
+    const gA = C.goals.filter(g => rowId(g) === rowId(A)), gB = C.goals.filter(g => rowId(g) === rowId(B));
+    const tasks = new Set(gA.map(g => g.task).filter(t => gB.some(g => g.task === t)));
+    const mA = gA.filter(g => tasks.has(g.task)), mB = gB.filter(g => tasks.has(g.task));
+    const cost = gs => gs.length ? sum(gs.map(g => g.teg)) / gs.length : null, succ = gs => gs.length ? gs.filter(g => g.verified).length / gs.length : null;
+    const cA = cost(mA), cB = cost(mB), sA = succ(mA), sB = succ(mB);
+    const cross = cA != null && cB != null ? cA * sB - cB * sA : null;
+    const breakEven = cA && sA != null ? sA * cB / cA : null;
+    const row = (lab, a, b, d = 1) => `<tr><td class="left"><b>${lab}</b></td><td data-v="${a ?? ''}">${f(a, d)}</td><td data-v="${b ?? ''}">${f(b, d)}</td><td>${a && b != null ? (b > a ? '+' : '') + f(100 * (b / a - 1), 0) + '%' : '—'}</td></tr>`;
+    $('cout').innerHTML = `<div class="cards"><div class="card"><small>Shared tasks</small><b>${tasks.size}</b><small>${mA.length} and ${mB.length} goals</small></div>
+      <div class="card"${tipAttr('Signed cross product c<sub>A</sub>·s<sub>B</sub> − c<sub>B</sub>·s<sub>A</sub>, with c the exposure per submitted goal and s the verified success rate. Its sign equals the sign of TESG(A) − TESG(B): positive means B costs less exposure per successful goal.')}><small>Signed cross product</small><b>${f(cross, 2)}</b><small>${cross == null ? '' : cross > 0 ? 'B cheaper per success' : cross < 0 ? 'A cheaper per success' : 'equal'}</small></div>
+      <div class="card"${tipAttr('Success rate B would need for its TESG to equal A\'s at its own exposure per goal: s* = s<sub>A</sub> · c<sub>B</sub> / c<sub>A</sub>.')}><small>Break-even success for B</small><b>${breakEven == null ? '—' : f(100 * breakEven, 1) + '%'}</b><small>B has ${pct(sB, 1)}</small></div></div>
+      <div class="scroll"><table><thead><tr><th>Measure (matched tasks)</th><th>A</th><th>B</th><th>B against A</th></tr></thead><tbody>
+      ${row('TEG per submitted goal (eq. s)', cA, cB)}${row('Verified success (%)', sA * 100, sB * 100)}${row('TESG (eq. s)', sA ? cA / sA : null, sB ? cB / sB : null)}
+      ${row('TCG per submitted goal', cost(mA.map(g => ({ teg: g.tcg }))), cost(mB.map(g => ({ teg: g.tcg }))), 2)}${row('Median start (°C)', median(mA.map(g => g.start)), median(mB.map(g => g.start)))}
+      ${row('Median peak (°C)', median(mA.map(g => g.peak)), median(mB.map(g => g.peak)))}${row('Energy per submitted goal (kJ)', cost(mA.map(g => ({ teg: g.energy_j / 1000 }))), cost(mB.map(g => ({ teg: g.energy_j / 1000 }))), 2)}</tbody></table></div>
+      <div class="panel"><b>Per round</b>${[1, 2, 3].map(r => { const a = mA.filter(g => g.round === r), b = mB.filter(g => g.round === r); const ta = succ(a) ? cost(a) / succ(a) : null, tb = succ(b) ? cost(b) / succ(b) : null; return `<p>Round ${r}: TESG A ${f(ta, 1)}, B ${f(tb, 1)} · ${ta != null && tb != null ? (tb < ta ? 'B lower' : 'A lower') : '—'}</p>`; }).join('')}<p class="status">A difference that changes sign between rounds is within the repeat spread and is not a ranking.</p></div>`;
+  };
+  v.querySelectorAll('select').forEach(n => n.onchange = render); render();
+}
+
+// ---------- Trace explorer: session trace, goal blocks, boundary switch, rainflow arcs, TSG card
+export async function traceView(arg) {
+  await loadCampaign();
+  const v = $('view'), [s0, g0] = (arg || '').split('/').map(Number);
+  const sid = s0 || C.figs.fig2_sessions?.[0] || C.sessions[0]?.session;
+  v.innerHTML = head('Trace', 'Metrics explorer', 'The hottest-sensor trace of a session at 1 s, with its goals as blocks coloured by verified outcome. Switch the boundary to see which heat each total counts: the whole session, the goal windows, or only the model runs. Arcs are the rainflow cycles; open half cycles are dashed.') + provisional() +
+    `<div class="controls">${sel('ts', 'Session', Object.fromEntries(C.sessions.map(s => [s.session, `${s.session} · r${s.round} · ${s.model} ${s.precision} · ${s.suite}`])), sid)}<div class="hg-tabs" id="tb" role="tablist"><a href="#" data-b="session" class="on">Session</a><a href="#" data-b="goal">Goal windows</a><a href="#" data-b="runs">Model runs</a></div></div>
+    <div class="panel chart"><div id="tsvg"><p class="status">Loading…</p></div><div class="hg-legend"><span><i style="background:${OUTCOME.verified}"></i>verified goal</span><span><i style="background:${OUTCOME.completed}"></i>completed, not verified</span><span><i style="background:${OUTCOME.failed}"></i>not completed</span><span><i class="hg-scale" style="width:90px;display:inline-block"></i>temperature</span></div></div>
+    <div class="cards" id="tcards"></div><div id="tgoal"></div>
+    <div class="note"><i>Measurement note.</i> Samples of the two recorders are merged on one clock; an interval longer than the gap rule is drawn as a gap and left out of every total. Totals come from the thermal library run by the measurement platform, at the baseline stated on each card.</div>`;
+  let bnd = 'session', rep = null;
+  const draw = async () => {
+    const S = C.sessions.find(s => s.session == $('ts').value);
+    rep = await getGz(`${D}replay/s${S.session}.json.gz`);
+    if (!rep) { $('tsvg').innerHTML = '<p class="status">No trace file for this session.</p>'; return; }
+    const T = rep.temp_c, n = T.length, w = 1100, h = 300, pad = { l: 46, r: 12, t: 26, b: 30 };
+    const lo = 40, hi = Math.max(96, ...T.filter(x => x != null));
+    const X = t => pad.l + t / n * (w - pad.l - pad.r), Y = c => h - pad.b - (c - lo) / (hi - lo) * (h - pad.t - pad.b);
+    const goals = C.goals.filter(g => g.session === S.session);
+    const runs = rep.events.filter(e => e.kind === 'run');
+    const region = bnd === 'session' ? [[0, n]] : bnd === 'goal' ? goals.map(g => [g.t0, g.t1]) : runs.map(r => [r.t, r.end]);
+    const inReg = c => region.some(([a, b]) => a <= c.t_open && c.t_close < b);
+    const arcs = rep.cycles.map(c => { const x0 = X(c.t_open), x1 = X(c.t_close), r = (x1 - x0) / 2, on = inReg(c); return `<path d="M${x0} ${pad.t + 2} A ${r} ${Math.min(r, 18)} 0 0 0 ${x1} ${pad.t + 2}" fill="none" stroke="${tempColor(60 + c.range_c * 1.5)}" stroke-width="${on ? 2 : 1}" stroke-opacity="${on ? 1 : .25}" ${c.half ? 'stroke-dasharray="3 3"' : ''}${tipAttr(`${c.half ? 'Half' : 'Full'} cycle · range ${f(c.range_c, 1)} °C · weight ${f((c.range_c / 10) ** 2 * (c.half ? .5 : 1), 2)} · ${on ? 'counted' : 'outside this boundary'}`)}/>`; }).join('');
+    const ys = [40, 55, 70, 85, 92];
+    $('tsvg').innerHTML = `<svg class="hg-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="session ${S.session} temperature trace">
+      ${region.map(([a, b]) => `<rect x="${X(a)}" y="${pad.t}" width="${Math.max(1, X(b) - X(a))}" height="${h - pad.t - pad.b}" fill="#3d8bd9" fill-opacity=".13">${reduced() ? '' : '<animate attributeName="fill-opacity" from="0" to=".13" dur=".35s"/>'}</rect>`).join('')}
+      ${goals.map(g => `<rect x="${X(g.t0)}" y="${h - pad.b + 2}" width="${Math.max(2, X(g.t1) - X(g.t0))}" height="7" fill="${OUTCOME[outcomeOf(g)]}"${tipAttr(`<b>Goal ${g.id}</b> · ${esc(g.task)}<br>${outcomeLabel(g)}<br>start ${f(g.start, 1)} → peak ${f(g.peak, 1)} °C<br>TEG ${f(g.teg, 1)} eq. s · TCG ${f(g.tcg, 2)}`)} style="cursor:pointer" data-goal="${g.id}"/>`).join('')}
+      ${[[rep.gate_c, 'gate', '#33c3d6'], [rep.stop_c, 'stop', '#e0a83a'], [rep.ceiling_c, 'ceiling', '#e8423a']].map(([y, l, c]) => y ? `<line x1="${pad.l}" x2="${w - pad.r}" y1="${Y(y)}" y2="${Y(y)}" stroke="${c}" stroke-dasharray="5 4"/><text x="${w - pad.r - 3}" y="${Y(y) - 3}" text-anchor="end" style="fill:${c}">${l} ${y} °C</text>` : '').join('')}
+      ${heatPath([...T.keys()], T, X, Y, 40, 95, 1.8)}
+      ${(rep.gaps || []).map(([a, d]) => `<rect x="${X(a)}" y="${pad.t}" width="${Math.max(2, X(a + d) - X(a))}" height="${h - pad.t - pad.b}" fill="#e0a83a" fill-opacity=".25"${tipAttr(`Recording gap of ${d} s: drawn as a gap, never interpolated`)}/>`).join('')}
+      ${rep.events.filter(e => e.kind === 'guard_stop' || e.kind === 'guard_resume').map(e => `<line x1="${X(e.t)}" x2="${X(e.t)}" y1="${pad.t}" y2="${h - pad.b}" stroke="#e8423a" stroke-width="1.5"${tipAttr(esc(e.label) + ' at ' + e.t + ' s')}/>`).join('')}
+      ${arcs}
+      <g class="ax"><line x1="${pad.l}" x2="${w - pad.r}" y1="${h - pad.b}" y2="${h - pad.b}"/></g>
+      ${ys.map(y => `<text x="${pad.l - 6}" y="${Y(y) + 4}" text-anchor="end">${y}</text>`).join('')}
+      ${[0, .25, .5, .75, 1].map(k => `<text x="${X(k * n)}" y="${h - 6}" text-anchor="middle">${f(k * n / 60, 0)} min</text>`).join('')}</svg>`;
+    const teg = bnd === 'session' ? S.teg_session : bnd === 'goal' ? S.teg_goal_sum : sum(goals.map(g => g.teg_runs));
+    const tcg = bnd === 'session' ? S.tcg_session : bnd === 'goal' ? S.tcg_goal_sum : sum(goals.map(g => g.tcg_runs));
+    $('tcards').innerHTML = [['Boundary', { session: 'whole session', goal: 'goal windows', runs: 'model runs' }[bnd]], ['TEG', f(teg, 1) + ' eq. s'], ['TCG', f(tcg, 2) + ' eq. 10 °C cycles'], ['Share of session cycling', S.tcg_session ? pct(tcg / S.tcg_session, 0) : '—'], ['Start', f(S.start, 1) + ' °C'], ['Baseline', f(rep.baseline_c, 2) + ' °C'], ['Goals', `${S.verified} verified of ${S.goals}`]].map(([k, x]) => `<div class="card"><small>${k}</small><b>${x}</b></div>`).join('');
+    $('tsvg').querySelectorAll('[data-goal]').forEach(el => el.onclick = () => showGoal(+el.dataset.goal));
+    if (g0 && goals.some(g => g.id === g0)) showGoal(g0);
+  };
+  const showGoal = id => {
+    const g = C.byId.get(id); if (!g) return;
+    const ent = [['Start', g.start, '°C', 1], ['Peak', g.peak, '°C', 1], ['Rise', g.rise, '°C', 1], ['Heating rate', g.rate, '°C/s', 2], ['Time above 85 °C', g.t85, 's', 0], ['Time above 92 °C', g.t92, 's', 0], ['Exposure (TEG)', g.teg, 'eq. s', 1], ['Cycling (TCG)', g.tcg, 'eq. 10 °C cycles', 2], ['Largest swing', g.swing, '°C', 1], ['Attempts', g.attempts, '', 0], ['Recovery fall', g.fall, '°C', 1], ['Recovery exposure', g.rexp, 'eq. s', 1]];
+    $('tgoal').innerHTML = `<div class="panel hg-reveal on"><h3>Thermal signature of goal ${g.id} <small class="status">${esc(g.task)} · ${esc(setupOf(g))} · round ${g.round} · ${outcomeLabel(g)}</small></h3>
+      ${g.coverage < .9 ? `<p class="hg-unrel">unreliable (coverage ${f(100 * g.coverage, 0)}%): values shown for inspection only, never ranked</p>` : ''}
+      <div class="hg-tsg">${ent.map(([k, x, u, d]) => `<div><small>${k}</small><b>${f(x, d)}</b> <small style="display:inline">${u}</small></div>`).join('')}</div>
+      <p class="status">Context: previous goal peak ${f(g.prev_peak, 1)} °C, length ${f(g.prev_len, 0)} s, pause ${f(g.prev_pause, 0)} s · lead in ${f(g.lead_in, 0)} s · ${g.calls} model calls · ${baselineNote(g)}</p>
+      <p><a href="#replay/goal/${g.session}/${g.id}">Replay this goal →</a>${g.page ? ` · <a href="${esc(g.page)}">Thermal page →</a>` : ''}</p></div>`;
+  };
+  $('ts').onchange = draw;
+  $('tb').querySelectorAll('a').forEach(a => a.onclick = e => { e.preventDefault(); bnd = a.dataset.b; $('tb').querySelectorAll('a').forEach(x => x.classList.toggle('on', x === a)); draw(); });
+  draw();
+}
+
+// ---------- Boundaries: the schedule reversal (Figure 2), the cycling shortfall, the allocation and its residual
+export async function boundaries() {
+  await loadCampaign();
+  const B = await getJSON(D + 'boundaries.json'), v = $('view');
+  if (!B) { v.innerHTML = head('Boundaries', 'Not in this build', ''); return; }
+  v.innerHTML = head('Boundaries', 'Where a goal ends changes what it costs', 'Cycling is a property of the trace, not of a window: a cycle that starts in one goal and closes in a pause belongs to neither goal window. Three cooling schedules ran the same goals. Count only the goal windows and one schedule looks best; count the pauses too and the order changes.') +
+    `<div class="controls"><div class="hg-tabs" id="bb"><a href="#" data-m="goal" class="on">Count goal windows only</a><a href="#" data-m="session">Count the pauses too</a></div></div><div class="hg-two" id="bsch"></div><div id="brank"></div>
+    <h2 class="hg-reveal">The cycling shortfall</h2><div class="hg-stats hg-reveal"><div class="hg-stat"><b data-count="${B.shortfall_pct}" data-dec="1" data-suf="%">0</b><p>median share of session cycling that no goal window holds, because its cycles break at goal boundaries</p></div></div>
+    <h2 class="hg-reveal">Allocation and residual</h2><p class="hg-cap hg-reveal"><i>Conservation.</i> Session cycling is allocated to goals; what no goal can hold stays as a residual. The allocated values plus the residual equal the session total.</p><div id="balloc"></div>`;
+  let mode = 'goal';
+  const render = () => {
+    $('bsch').innerHTML = B.schedules.map(s => `<div class="panel chart"><b>${esc(s.name)}</b> <small class="status">pause ${s.pause_s} s</small>${lineChart({ series: [{ x: [...s.temp_c.keys()], y: s.temp_c, color: '#e8423a', width: 1.8 }], bands: s.goal_windows.map(([a, b]) => ({ x0: a, x1: b, color: '#3d8bd9', op: mode === 'goal' ? .2 : .06 })).concat(mode === 'session' ? [{ x0: 0, x1: s.temp_c.length, color: '#8b6cf0', op: .08 }] : []), xlab: 'seconds', ylab: '°C', h: 200 })}</div>`).join('');
+    const k = mode === 'goal' ? 'tcg_goal_sum' : 'tcg_session', ranked = [...B.schedules].sort((a, b) => a[k] / a.verified - b[k] / b.verified);
+    $('brank').innerHTML = `<div class="panel"><b>Cycling per successful goal, ${mode === 'goal' ? 'goal windows only' : 'including pauses'}</b>${hbar(ranked.map((s, i) => ({ label: `${i + 1}. ${s.name}`, v: s[k] / s.verified, color: i === 0 ? '#2fb57c' : '#3d8bd9', d: 3, tip: `${esc(s.name)}: ${f(s[k], 3)} over ${s.verified} verified goals` })))}</div>`;
+  };
+  $('bb').querySelectorAll('a').forEach(a => a.onclick = e => { e.preventDefault(); mode = a.dataset.m; $('bb').querySelectorAll('a').forEach(x => x.classList.toggle('on', x === a)); render(); });
+  render();
+  const al = B.allocation, tot = sum(al.map(x => x.allocated)) + B.residual, ok = Math.abs(tot - B.session_total) < 1e-6;
+  $('balloc').innerHTML = `<div class="scroll"><table><thead><tr><th>Goal</th><th>Own window</th><th>Allocated</th></tr></thead><tbody>${al.map(x => `<tr><td>${x.goal_id}</td><td>${f(x.own, 3)}</td><td>${f(x.allocated, 3)}</td></tr>`).join('')}<tr><td class="left"><b>Residual</b></td><td></td><td>${f(B.residual, 3)}</td></tr><tr><td class="left"><b>Sum</b></td><td></td><td>${f(tot, 3)}</td></tr><tr><td class="left"><b>Session total</b></td><td></td><td>${f(B.session_total, 3)} <span style="color:${ok ? '#2fb57c' : '#e06a3a'}">${ok ? '✓ conserved' : '✕ does not add up'}</span></td></tr></tbody></table></div>`;
+  reveal(v);
+}
+
+// ---------- Readings: sensors, baselines per machine and firmware, portability
+export async function readingsTop() {
+  await loadCampaign();
+  const r = await getJSON(D + 'readings.json'), b = C.man?.baselines_c || {};
+  return `<div class="panel"><h3>Baselines used</h3><p class="hg-cap"><i>One rule for every machine.</i> ${esc(r?.rule || 'The baseline is the 25th percentile of the store\'s idle before each workload window on the package sensor; a rising window is not idle and is excluded.')} Every campaign run is after the firmware update, so campaign values use the new firmware baseline.</p>
+    <div class="scroll"><table><thead><tr><th>Machine and state</th><th>Baseline °C</th></tr></thead><tbody>${Object.entries(b).map(([k, x]) => `<tr><td class="left">${esc(k)}</td><td data-v="${x}">${f(x, 2)}</td></tr>`).join('')}</tbody></table></div>
+    ${r?.machines ? `<h3>Portability</h3><div class="scroll"><table><thead><tr><th>Machine</th><th>Sensor</th><th>Rate</th><th>Not shown</th></tr></thead><tbody>${r.machines.map(m => `<tr><td class="left">${esc(m.machine)}</td><td class="left">${esc(m.sensor)}</td><td class="left">${esc(m.rate)}</td><td class="left">${esc(m.hidden || '')}</td></tr>`).join('')}</tbody></table></div>` : ''}</div>`;
+}
+
+// ---------- Plan: thermal card per task and setup, and the start-or-wait calculator
+export async function plan() {
+  await loadCampaign();
+  const v = $('view'), setups = [...new Set(C.goals.map(g => `${setupOf(g)} · ${g.wf}`))];
+  v.innerHTML = head('Plan', 'Will this goal cross the level?', `Predicted peak = current temperature + the task's typical rise on this setup. On the GB10 this caught ${key('planCatchPct') ?? '—'}% of goals that reached 85 °C with ${key('planFalsePct') ?? '—'}% false alarms, against ${key('planCatchAvgPct') ?? '—'}% and ${key('planFalseAvgPct') ?? '—'}% with one average rise for every task.`) + provisional() +
+    `<div class="controls">${sel('ps', 'Setup', Object.fromEntries(setups.map(s => [s, s])), setups[0])}<label>Task<select id="pt"></select></label><label>Current temperature (°C)<input id="pc" type="number" value="58" step="0.5" min="30" max="99"></label>${sel('pl', 'Level', { 85: '85 °C', 92: '92 °C' }, 85)}</div><div id="pout"></div><h2>Thermal card of every task on this setup</h2><div id="pcard"></div>
+    <div class="note"><b>Planning advice.</b> Start a goal when its predicted peak stays under the level; otherwise run a cooler task first or wait until the chip is below the level minus the task's rise. Interleave hot and cool tasks rather than running hot ones back to back. The rise is a median over the campaign goals of that task and setup; the 90th percentile is shown for a cautious plan.</div>`;
+  const pool = () => C.goals.filter(g => `${setupOf(g)} · ${g.wf}` === $('ps').value && g.rise != null);
+  const fillTasks = () => { const ts = [...new Set(pool().map(g => g.task))].sort(); $('pt').innerHTML = ts.map(t => `<option>${esc(t)}</option>`).join(''); };
+  const card = () => [...groupBy(pool(), g => g.task)].map(([t, gs]) => ({ t, n: gs.length, rise: median(gs.map(g => g.rise)), rise90: q(gs.map(g => g.rise), .9), start: median(gs.map(g => g.start)), peak: median(gs.map(g => g.peak)), rate: median(gs.map(g => g.rate)), t85: median(gs.map(g => g.t85)), t92: median(gs.map(g => g.t92)), teg: median(gs.map(g => g.teg)) })).sort((a, b) => a.rise - b.rise);
+  const render = () => {
+    const cc = card(), t = cc.find(x => x.t === $('pt').value) || cc[0], cur = +$('pc').value, lvl = +$('pl').value;
+    if (!t) { $('pout').innerHTML = '<p class="status">No goals for this setup.</p>'; return; }
+    const pk = cur + t.rise, pk90 = cur + t.rise90, go = pk < lvl, cooler = cc.filter(x => cur + x.rise < lvl && x.t !== t.t)[0];
+    $('pout').innerHTML = `<div class="cards"><div class="card"><small>Predicted peak</small><b style="color:${tempColor(pk)}">${f(pk, 1)} °C</b><small>cautious (90th percentile) ${f(pk90, 1)} °C</small></div>
+      <div class="card"><small>Decision</small><b style="color:${go ? '#2fb57c' : '#e06a3a'}">${go ? 'Start' : cooler ? 'Run a cooler task' : 'Wait'}</b><small>${go ? `stays ${f(lvl - pk, 1)} °C under ${lvl} °C` : cooler ? `${esc(cooler.t)} predicts ${f(cur + cooler.rise, 1)} °C` : `wait until ${f(lvl - t.rise, 1)} °C`}</small></div>
+      <div class="card"><small>Typical rise</small><b>${f(t.rise, 1)} °C</b><small>n ${t.n} goals</small></div></div>`;
+    $('pcard').innerHTML = `<div class="scroll"><table><thead><tr>${['Task', 'Goals', 'Start °C', 'Rise °C', 'Rise P90 °C', 'Heating rate °C/s', 'Peak °C', 'Time > 85 °C s', 'Time > 92 °C s', 'TEG'].map(h => `<th data-sort>${h}</th>`).join('')}</tr></thead><tbody>${cc.map(x => `<tr><td class="left">${esc(x.t)}</td><td>${x.n}</td><td data-v="${x.start}">${f(x.start, 1)}</td><td data-v="${x.rise}" style="background:${tempColor(55 + x.rise)}33">${f(x.rise, 1)}</td><td data-v="${x.rise90}">${f(x.rise90, 1)}</td><td data-v="${x.rate}">${f(x.rate, 2)}</td><td data-v="${x.peak}">${f(x.peak, 1)}</td><td data-v="${x.t85}">${f(x.t85, 0)}</td><td data-v="${x.t92}">${f(x.t92, 0)}</td><td data-v="${x.teg}">${f(x.teg, 1)}</td></tr>`).join('')}</tbody></table></div>`;
+    sortTable($('pcard'));
+  };
+  $('ps').onchange = () => { fillTasks(); render(); }; ['pt', 'pc', 'pl'].forEach(i => $(i).oninput = render);
+  fillTasks(); render();
+}
+
+// ---------- Trust, Verify and Data additions for the campaign (shown above the existing pages)
+export async function trustTop() {
+  await loadCampaign();
+  const t = await getJSON(D + 'trust.json');
+  const ex = [...(C.lb?.excluded || []).map(e => ({ what: e.model, why: e.reason })), ...(t?.exclusions || [])];
+  return `<div class="panel"><h3>Campaign exclusions, listed</h3><div class="scroll"><table><thead><tr><th>What</th><th>Why</th></tr></thead><tbody>${ex.map(e => `<tr><td class="left"><b>${esc(e.what)}</b></td><td class="left">${esc(e.why)}</td></tr>`).join('')}</tbody></table></div>
+    ${t?.incidents?.length ? `<h3>Incidents</h3>${t.incidents.map(i => `<p><b>${esc(i.when)}.</b> ${esc(i.what)}</p>`).join('')}` : ''}
+    ${t?.limits?.length ? `<h3>Known limits</h3><ul>${t.limits.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}</div>`;
+}
+export async function verifyTop() {
+  await loadCampaign();
+  const p = await getJSON(D + 'parity.json'), m = C.man;
+  const rows = Object.entries(m?.files || {});
+  const out = `<div class="panel"><h3>Campaign files and parity</h3><p>${p ? `Parity against the paper's pipeline: <b style="color:${p.pass ? '#2fb57c' : '#e06a3a'}">${p.pass ? 'passed' : 'failed'}</b> · ${p.cells_checked ?? 0} leaderboard cells and ${p.keys_checked ?? 0} keys within ${p.tolerance ?? '1e-9'} · ${esc(p.date || '')}` : 'Parity has not been run for this build (provisional).'}</p>
+    <p>HeatSpan ${esc(m?.heatspan_version)} · parameters ${esc(m?.heatspan_param_hash)} · campaign freeze ${esc(m?.freeze_commit)} · exported ${esc(m?.export_date)}</p>
+    <button id="vh">Check the sha256 of every campaign file</button> <span id="vhr" class="status"></span></div>`;
+  setTimeout(() => { const b = document.getElementById('vh'); if (!b) return; b.onclick = async () => {
+    let ok = 0, bad = []; for (const [name, h] of rows) { const buf = await (await fetch(D + name)).arrayBuffer(); const d = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(x => x.toString(16).padStart(2, '0')).join(''); if (d === h) ok++; else bad.push(name); document.getElementById('vhr').textContent = `${ok} of ${rows.length} match`; }
+    document.getElementById('vhr').innerHTML = bad.length ? `<span style="color:#e06a3a">${bad.length} differ: ${bad.slice(0, 5).map(esc).join(', ')}</span>` : `<span style="color:#2fb57c">all ${ok} files match the manifest</span>`; }; }, 0);
+  return out;
+}
+export async function analysis() {
+  await loadCampaign();
+  const a = await getJSON(D + 'analysis.json'), v = $('view');
+  v.innerHTML = head('Analysis', 'The paper\'s figures and tables', 'Each figure with the released file it is drawn from. Figures are drawn by the paper\'s pipeline; the values printed in the paper are the keys listed on the Verify page.') +
+    (a?.figures?.length ? `<div class="hg-cards4">${a.figures.map(x => `<div class="hg-card hg-reveal">${x.image ? `<img src="${esc(x.image)}" alt="${esc(x.title)}" style="width:100%;border-radius:10px">` : ''}<h3>${esc(x.title)}</h3><small>source: <code>${esc(x.source)}</code></small></div>`).join('')}</div>` : '<p class="status">No figure list in this build.</p>');
+  reveal(v);
+}
+export async function dataTop() {
+  await loadCampaign();
+  const m = C.man;
+  return `<div class="panel"><h3>Campaign dataset card</h3><p>${esc(m?.dataset)}: ${C.goals.length} goals in ${C.sessions.length} sessions, three rounds. Store shown by sandbox name only: ${esc(m?.store_label || 'paper sandbox')}. Units: temperature °C (hottest sensor), exposure eq. s above the machine baseline, cycling eq. 10 °C cycles, energy J, time s, clock UTC. Licences: code MIT, data CC BY 4.0.</p>
+    <div class="scroll"><table><thead><tr><th>File</th><th>sha256</th></tr></thead><tbody>${Object.entries(m?.files || {}).slice(0, 60).map(([k, h]) => `<tr><td class="left"><a href="${D + esc(k)}" download>${esc(k)}</a></td><td class="left"><code>${esc(h.slice(0, 16))}…</code></td></tr>`).join('')}</tbody></table></div></div>`;
+}
