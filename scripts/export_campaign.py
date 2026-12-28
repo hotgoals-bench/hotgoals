@@ -16,9 +16,8 @@ import argparse, csv, gzip, json, math, pathlib, re, sys, time
 import yaml
 
 import heatspan
-from heatspan import params as _hp
-# HeatSpan's own recovery window, read from its parameter defaults (nothing hardcoded here)
-RECOVERY_S = next(v.recovery_s for v in vars(_hp).values() if isinstance(v, type) and isinstance(getattr(v, "recovery_s", None), (int, float)))
+from core.validation import thermal_show_html as tsh     # recovery window and recovery exposure: one definition, the platform's (B27)
+RECOVERY_S = tsh._recovery_s()
 from core.validation import thermal_account as ta
 from core.validation import thermal_laws as tl
 
@@ -157,6 +156,7 @@ def main():
         grows = ta.goal_rows(acc, info, sid)
         vals = {w.id: w for w in acc.windows}
         attempts = [w for w in info["windows"] if w.kind == "attempt"]
+        wins = {w.id: w for w in info["windows"]}
         energy = info.get("energy") or {}
         events = [{"t": 0, "kind": "session_start", "label": "Session start"}]
         for rid, (r0, r1) in (info.get("run_span") or {}).items() if isinstance(info.get("run_span"), dict) else (info.get("run_span") or []):
@@ -170,12 +170,9 @@ def main():
             teg_runs = sum(num(getattr(vals.get(x.id), "exposure", None)) or 0 for x in ats) if ats else None
             tcg_runs = sum(num(getattr(vals.get(x.id), "cycling_isolated", None)) or 0 for x in ats) if ats else None
             inside = [c for c in cycles if g0 <= c["t_open"] and c["t_close"] <= g1]
-            # recovery exposure: the TEG integrand over HeatSpan's recovery window (g1, g1 + recovery_s], the window of recovery_fall_c
-            rexp = None
-            if expo is not None:
-                c0, c1 = int(math.floor(g1)), min(len(expo), int(math.floor(g1 + RECOVERY_S)))
-                part = [x for x in expo[c0:c1] if x is not None]
-                rexp = round(sum(part), 5) if part else None
+            # recovery exposure: the platform's own definition (the goal page radar), exact window (goal end, goal end + recovery_s]
+            gwin = wins.get("goal:%s" % r["goal"])
+            rexp = num(tsh._recovery_exp(tr, gwin.end)) if gwin is not None else None
             e = energy.get(gid, {}) if isinstance(gid, int) else {}
             rr = {k: (v if not isinstance(v, bool) else int(v)) for k, v in r.items()}
             if population == "figure":     # earlier sessions: the model and suite come from the goal itself
