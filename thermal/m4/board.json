@@ -9,7 +9,7 @@
  "correct": 102,
  "failed_midway": 0,
  "retries": 0,
- "law_rows_failing": 637,
+ "law_rows_failing": 629,
  "peak_c": null,
  "session_rows": {
   "1": {
@@ -17,7 +17,7 @@
     "heatspan": "1.2.0",
     "params": "f6906016f90188a6",
     "yaml": "cd1d6b005ec6",
-    "code": "65492bc8b834"
+    "code": "ff372d081220"
    },
    "cells": [
     "<a href='thermal_session_1.html'>1</a>",
@@ -29,13 +29,13 @@
     "2",
     "0",
     "0",
-    "unreliable (coverage 53%)",
-    "unreliable (coverage 53%)",
-    "unreliable (coverage 53%)",
-    "unreliable (coverage 53%)",
+    "95.7",
+    "7.01",
+    "47.8",
+    "3.51",
     "n/a",
     "0",
-    "<span style='color:#ef4b55'>9</span>"
+    "<span style='color:#ef4b55'>8</span>"
    ],
    "totals": {
     "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine MAC (Mac16,10) \u00b7 thermal_laws_v1.9",
@@ -49,7 +49,7 @@
     "failed_midway": 0,
     "retries": 0,
     "peak_c": null,
-    "law_rows_failing": 9
+    "law_rows_failing": 8
    }
   },
   "2": {
@@ -57,7 +57,7 @@
     "heatspan": "1.2.0",
     "params": "f6906016f90188a6",
     "yaml": "cd1d6b005ec6",
-    "code": "65492bc8b834"
+    "code": "ff372d081220"
    },
    "cells": [
     "<a href='thermal_session_2.html'>2</a>",
@@ -69,13 +69,13 @@
     "2",
     "0",
     "0",
-    "unreliable (coverage 51%)",
-    "unreliable (coverage 51%)",
-    "unreliable (coverage 51%)",
-    "unreliable (coverage 51%)",
+    "258.1",
+    "10.78",
+    "129.1",
+    "5.39",
     "n/a",
     "0",
-    "<span style='color:#ef4b55'>13</span>"
+    "<span style='color:#ef4b55'>12</span>"
    ],
    "totals": {
     "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine MAC (Mac16,10) \u00b7 thermal_laws_v1.9",
@@ -89,7 +89,7 @@
     "failed_midway": 0,
     "retries": 0,
     "peak_c": null,
-    "law_rows_failing": 13
+    "law_rows_failing": 12
    }
   },
   "3": {
@@ -97,7 +97,7 @@
     "heatspan": "1.2.0",
     "params": "f6906016f90188a6",
     "yaml": "cd1d6b005ec6",
-    "code": "65492bc8b834"
+    "code": "ff372d081220"
    },
    "cells": [
     "<a href='thermal_session_3.html'>3</a>",
@@ -109,13 +109,13 @@
     "38",
     "0",
     "0",
-    "unreliable (coverage 65%)",
-    "unreliable (coverage 65%)",
-    "unreliable (coverage 65%)",
-    "unreliable (coverage 65%)",
+    "1906.1",
+    "263.90",
+    "50.2",
+    "6.94",
     "n/a",
     "0",
-    "<span style='color:#ef4b55'>229</span>"
+    "<span style='color:#ef4b55'>228</span>"
    ],
    "totals": {
     "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine MAC (Mac16,10) \u00b7 thermal_laws_v1.9",
@@ -129,7 +129,7 @@
     "failed_midway": 0,
     "retries": 0,
     "peak_c": null,
-    "law_rows_failing": 229
+    "law_rows_failing": 228
    }
   },
   "4": {
@@ -137,7 +137,7 @@
     "heatspan": "1.2.0",
     "params": "f6906016f90188a6",
     "yaml": "cd1d6b005ec6",
-    "code": "65492bc8b834"
+    "code": "ff372d081220"
    },
    "cells": [
     "<a href='thermal_session_4.html'>4</a>",
@@ -149,13 +149,13 @@
     "6",
     "0",
     "0",
-    "unreliable (coverage 34%)",
-    "unreliable (coverage 34%)",
-    "unreliable (coverage 34%)",
-    "unreliable (coverage 34%)",
+    "1292.1",
+    "158.27",
+    "215.4",
+    "26.38",
     "n/a",
-    "0",
-    "<span style='color:#ef4b55'>43</span>"
+    "4",
+    "<span style='color:#ef4b55'>42</span>"
    ],
    "totals": {
     "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine MAC (Mac16,10) \u00b7 thermal_laws_v1.9",
@@ -169,7 +169,7 @@
     "failed_midway": 0,
     "retries": 0,
     "peak_c": null,
-    "law_rows_failing": 43
+    "law_rows_failing": 42
    }
   },
   "6": {
@@ -177,7 +177,7 @@
     "heatspan": "1.2.0",
     "params": "f6906016f90188a6",
     "yaml": "cd1d6b005ec6",
-    "code": "65492bc8b834"
+    "code": "ff372d081220"
    },
    "cells": [
     "<a href='thermal_session_6.html'>6</a>",
@@ -189,13 +189,13 @@
     "3",
     "0",
     "0",
-    "unreliable (coverage 34%)",
-    "unreliable (coverage 34%)",
-    "unreliable (coverage 34%)",
-    "unreliable (coverage 34%)",
+    "557.5",
+    "43.58",
+    "185.8",
+    "14.53",
     "n/a",
     "0",
-    "<span style='color:#ef4b55'>13</span>"
+    "<span style='color:#ef4b55'>12</span>"
    ],
    "totals": {
     "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine MAC (Mac16,10) \u00b7 thermal_laws_v1.9",
@@ -209,7 +209,7 @@
     "failed_midway": 0,
     "retries": 0,
     "peak_c": null,
-    "law_rows_failing": 13
+    "law_rows_failing": 12
    }
   },
   "7": {
@@ -217,7 +217,7 @@
     "heatspan": "1.2.0",
     "params": "f6906016f90188a6",
     "yaml": "cd1d6b005ec6",
-    "code": "65492bc8b834"
+    "code": "ff372d081220"
    },
    "cells": [
     "<a href='thermal_session_7.html'>7</a>",
@@ -229,13 +229,13 @@
     "6",
     "0",
     "0",
-    "unreliable (coverage 7%)",
-    "unreliable (coverage 7%)",
-    "unreliable (coverage 7%)",
-    "unreliable (coverage 7%)",
+    "4607.1",
+    "202.75",
+    "767.8",
+    "33.79",
     "n/a",
-    "4",
-    "<span style='color:#ef4b55'>37</span>"
+    "15",
+    "<span style='color:#ef4b55'>36</span>"
    ],
    "totals": {
     "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine MAC (Mac16,10) \u00b7 thermal_laws_v1.9",
@@ -249,7 +249,7 @@
     "failed_midway": 0,
     "retries": 0,
     "peak_c": null,
-    "law_rows_failing": 37
+    "law_rows_failing": 36
    }
   },
   "8": {
@@ -257,7 +257,7 @@
     "heatspan": "1.2.0",
     "params": "f6906016f90188a6",
     "yaml": "cd1d6b005ec6",
-    "code": "65492bc8b834"
+    "code": "ff372d081220"
    },
    "cells": [
     "<a href='thermal_session_8.html'>8</a>",
@@ -269,12 +269,12 @@
     "11",
     "0",
     "0",
-    "unreliable (coverage 16%)",
-    "unreliable (coverage 16%)",
-    "unreliable (coverage 16%)",
-    "unreliable (coverage 16%)",
+    "unreliable (coverage 81%)",
+    "unreliable (coverage 81%)",
+    "unreliable (coverage 81%)",
+    "unreliable (coverage 81%)",
     "n/a",
-    "14",
+    "55",
     "<span style='color:#ef4b55'>73</span>"
    ],
    "totals": {
@@ -297,7 +297,7 @@
     "heatspan": "1.2.0",
     "params": "f6906016f90188a6",
     "yaml": "cd1d6b005ec6",
-    "code": "65492bc8b834"
+    "code": "ff372d081220"
    },
    "cells": [
     "<a href='thermal_session_9.html'>9</a>",
@@ -309,13 +309,13 @@
     "6",
     "0",
     "0",
-    "unreliable (coverage 33%)",
-    "unreliable (coverage 33%)",
-    "unreliable (coverage 33%)",
-    "unreliable (coverage 33%)",
+    "1529.7",
+    "156.15",
+    "255.0",
+    "26.03",
     "n/a",
     "0",
-    "<span style='color:#ef4b55'>37</span>"
+    "<span style='color:#ef4b55'>36</span>"
    ],
    "totals": {
     "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine MAC (Mac16,10) \u00b7 thermal_laws_v1.9",
@@ -329,7 +329,7 @@
     "failed_midway": 0,
     "retries": 0,
     "peak_c": null,
-    "law_rows_failing": 37
+    "law_rows_failing": 36
    }
   },
   "10": {
@@ -337,7 +337,7 @@
     "heatspan": "1.2.0",
     "params": "f6906016f90188a6",
     "yaml": "cd1d6b005ec6",
-    "code": "65492bc8b834"
+    "code": "ff372d081220"
    },
    "cells": [
     "<a href='thermal_session_10.html'>10</a>",
@@ -349,13 +349,13 @@
     "6",
     "0",
     "0",
-    "unreliable (coverage 4%)",
-    "unreliable (coverage 4%)",
-    "unreliable (coverage 4%)",
-    "unreliable (coverage 4%)",
+    "6835.0",
+    "204.80",
+    "1139.2",
+    "34.13",
     "n/a",
-    "3",
-    "<span style='color:#ef4b55'>37</span>"
+    "25",
+    "<span style='color:#ef4b55'>36</span>"
    ],
    "totals": {
     "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine MAC (Mac16,10) \u00b7 thermal_laws_v1.9",
@@ -369,7 +369,7 @@
     "failed_midway": 0,
     "retries": 0,
     "peak_c": null,
-    "law_rows_failing": 37
+    "law_rows_failing": 36
    }
   },
   "11": {
@@ -377,7 +377,7 @@
     "heatspan": "1.2.0",
     "params": "f6906016f90188a6",
     "yaml": "cd1d6b005ec6",
-    "code": "65492bc8b834"
+    "code": "ff372d081220"
    },
    "cells": [
     "<a href='thermal_session_11.html'>11</a>",
@@ -389,12 +389,12 @@
     "12",
     "0",
     "0",
-    "unreliable (coverage 6%)",
-    "unreliable (coverage 6%)",
-    "unreliable (coverage 6%)",
-    "unreliable (coverage 6%)",
+    "unreliable (coverage 83%)",
+    "unreliable (coverage 83%)",
+    "unreliable (coverage 83%)",
+    "unreliable (coverage 83%)",
     "n/a",
-    "6",
+    "93",
     "<span style='color:#ef4b55'>73</span>"
    ],
    "totals": {
@@ -417,7 +417,7 @@
     "heatspan": "1.2.0",
     "params": "f6906016f90188a6",
     "yaml": "cd1d6b005ec6",
-    "code": "65492bc8b834"
+    "code": "ff372d081220"
    },
    "cells": [
     "<a href='thermal_session_12.html'>12</a>",
@@ -429,12 +429,12 @@
     "10",
     "0",
     "0",
-    "unreliable (coverage 4%)",
-    "unreliable (coverage 4%)",
-    "unreliable (coverage 4%)",
-    "unreliable (coverage 4%)",
+    "unreliable (coverage 83%)",
+    "unreliable (coverage 83%)",
+    "unreliable (coverage 83%)",
+    "unreliable (coverage 83%)",
     "n/a",
-    "44",
+    "520",
     "<span style='color:#ef4b55'>73</span>"
    ],
    "totals": {
