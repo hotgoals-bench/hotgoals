@@ -328,14 +328,18 @@ export function sigRadar(series, { size = 360, labels = true } = {}) {
     if (labels) { const [lx, ly] = pt(i, R + 16), a = Math.cos(ang(i)); o += `<text x="${lx}" y="${ly}" font-size="11" fill="currentColor" text-anchor="${a > .3 ? 'start' : a < -.3 ? 'end' : 'middle'}" dominant-baseline="middle">${esc(l)}</text>`; } });
   for (const s of series) {
     const p = s.vals, pts = p.map((v, i) => v == null ? null : pt(i, R * Math.max(.02, v)));
-    if (pts.every(Boolean)) o += `<polygon points="${pts.map(q2 => q2.join(',')).join(' ')}" fill="${s.color}" fill-opacity=".14" stroke="${s.color}" stroke-width="2.2"/>`;
-    else for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; if (a && b) o += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${s.color}" stroke-width="2.2"/>`; }
+    // the shape always closes through the observed spokes; a dashed segment bridges an unobserved one, which keeps a hollow mark
+    const obs = pts.map((q2, i) => q2 ? i : -1).filter(i => i >= 0);
+    if (obs.length > 2) o += `<polygon points="${obs.map(i => pts[i].join(',')).join(' ')}" fill="${s.color}" fill-opacity=".14" stroke="none"/>`;
+    for (let k = 0; k < obs.length && obs.length > 1; k++) { const i = obs[k], j = obs[(k + 1) % obs.length], a = pts[i], b = pts[j], gap = (j - i + n) % n !== 1;
+      o += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${s.color}" stroke-width="2.2"${gap ? ' stroke-dasharray="4 4" stroke-opacity=".7"' : ''}/>`; }
+    pts.forEach((q2, i) => { if (!q2) { const [x, y] = pt(i, R); o += `<circle cx="${x}" cy="${y}" r="3.2" fill="none" stroke="${s.color}" stroke-width="1.4"><title>${esc(s.label)} · ${esc(SIG12[i][1])}: not observed</title></circle>`; } });
     pts.forEach((q2, i) => { if (q2) o += `<circle cx="${q2[0]}" cy="${q2[1]}" r="2.6" fill="${s.color}"><title>${esc(s.label)} · ${esc(SIG12[i][1])}: ${f(100 * p[i], 0)}th percentile</title></circle>`; });
   }
   return o + '</svg>';
 }
 const SIGCOL = ['#c8682a', '#1b7a68', '#7a4fc2'];
-const sigCap = () => `Each spoke ranks one entry among the ${sigPop().length} reliable campaign goals (outer = highest). A gap marks an entry that was not observed. ${C.man?.recovery_s ? `Recovery entries cover the ${C.man.recovery_s} s after the goal.` : ''}`;
+const sigCap = () => `Each spoke ranks one entry among the ${sigPop().length} reliable campaign goals (outer = highest). A hollow mark on the rim and a dashed edge mark an entry that was not observed. ${C.man?.recovery_s ? `Recovery entries cover the ${C.man.recovery_s} s after the goal.` : ''}`;
 
 export async function cSignatures(arg) {
   await loadCampaign();
