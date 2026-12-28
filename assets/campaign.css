@@ -148,3 +148,5 @@ html.light .hg-btns a.primary{color:#fff;background:#e8423a;border-color:#e8423a
 body:not([data-route=home]) #hgsky{opacity:.4}
 html:not(.light) .scroll{background:rgba(8,13,30,.86);border-radius:12px;border:1px solid rgba(61,139,217,.18)}
 html:not(.light) .controls select,html:not(.light) .controls input{background:#0e1730;color:#e8eefc;border:1px solid rgba(61,139,217,.35);border-radius:6px}
+.hg-radar{width:100%;max-width:520px;display:block;margin:6px auto;color:var(--hg-sub)}
+.hg-radar text{fill:var(--hg-ink,currentColor)}
