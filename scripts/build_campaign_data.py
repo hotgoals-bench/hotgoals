@@ -62,10 +62,18 @@ def read_goals(paths, cfg):
         log(f"  note: export has no column for {', '.join(missing)} (left empty)")
     for b in ("completed", "verified", "stop_breached", "guard_overlap"):
         out[b] = out[b].map(truthy)
+    # an unreliable goal carries the reason text in its thermal cells: numbers become empty, the goal is left out of ranking
+    out["reliable"] = out["reliable"].map(lambda x: True if x is None or (isinstance(x, float) and math.isnan(x)) else truthy(x)) if "reliable" in out else True
+    for k in ("start", "peak", "rise", "rate", "t85", "t92", "teg", "tcg", "teg_runs", "tcg_runs", "swing", "fall", "rexp", "coverage",
+              "prev_peak", "prev_len", "prev_pause", "t0", "t1", "seconds", "energy_j", "baseline_c", "loaded_idle_c", "size_b", "round", "session", "id"):
+        if k in out:
+            out[k] = pd.to_numeric(out[k], errors="coerce")
+    out = out[out["id"].notna() & out["session"].notna()]
     # display names for models
     for frag, (name, prec, size) in (cfg.get("models") or {}).items():
         m = out["model"].astype(str).str.contains(re.escape(frag), regex=True) & ~out["model"].astype(str).isin([n for n, *_ in cfg["models"].values()])
         out.loc[m, ["model", "precision", "size_b"]] = [name, prec, size]
+    out["suite"] = [f"{s} {w}" if s == "common" and isinstance(w, str) else (f"{s} agentic" if s == "extended" else s) for s, w in zip(out["suite"], out["wf"])]
     out = out.drop_duplicates("id").sort_values(["round", "session", "id"])
     log(f"  goals: {len(out)} from {len(files)} files")
     return out
@@ -109,11 +117,12 @@ def kendall(a, b):
     return float(s) / (n * (n - 1) / 2)
 
 
-def leaderboard(g, cfg):
+def leaderboard(g, cfg, hours=None):
     B, seed, floor = cfg["bootstrap"]["B"], cfg["bootstrap"]["seed"], cfg.get("coverage_floor", 0.9)
     excl_models = cfg.get("excluded_models") or {}
-    kept = g[(g.coverage.fillna(1) >= floor) & (~g.guard_overlap) & (~g.model.isin(excl_models))]
-    left_out = {"coverage": int((g.coverage.fillna(1) < floor).sum()), "guard_overlap": int(g.guard_overlap.sum())}
+    g = g[g.population.fillna("campaign") == "campaign"] if "population" in g else g
+    kept = g[(g.coverage.fillna(1) >= floor) & g.reliable & (~g.guard_overlap) & (~g.model.isin(excl_models))]
+    left_out = {"coverage": int((g.coverage.fillna(1) < floor).sum()), "unreliable": int((~g.reliable).sum()), "guard_overlap": int(g.guard_overlap.sum())}
     rows = []
     rank = {}  # (suite, round) -> ordered list of model keys by TESG
     for (suite, rnd), x in kept.groupby(["suite", "round"]):
@@ -135,9 +144,11 @@ def leaderboard(g, cfg):
                "tcsg_runs": per_success(gs, "tcg_runs") if gs.tcg_runs.notna().any() else None,
                "peak_p50": float(pk.median()) if len(pk) else None, "peak_p95": float(np.percentile(pk, 95)) if len(pk) else None,
                "above85_s": float(gs.t85.sum()), "start_p50": float(gs.start.median()),
+               "verified_per_h": (int(gs.verified.sum()) / (sum((hours or {}).get(int(s), 0) for s in gs.session.unique()) / 3600.0))
+                                 if hours and sum((hours or {}).get(int(s), 0) for s in gs.session.unique()) > 0 else None,
                "rounds_agree": len(pos) == len(rounds) and len(set(pos)) == 1, "kendall_tau": float(np.mean(taus)) if taus else None,
                "baseline_c": clean(gs.baseline_c.dropna().iloc[0]) if gs.baseline_c.notna().any() else None,
-               "loaded_idle_c": None, "boundary": "goal windows",
+               "loaded_idle_c": clean(gs.loaded_idle_c.median()) if "loaded_idle_c" in gs and gs.loaded_idle_c.notna().any() else None, "boundary": "goal windows",
                "ci": {"tesg": boot(gs, lambda x: per_success(x, "teg"), B, seed), "tcsg": boot(gs, lambda x: per_success(x, "tcg"), B, seed),
                       "epsg_j": boot(gs, lambda x: per_success(x, "energy_j"), B, seed), "success_rate": boot(gs, lambda x: float(x.verified.mean()), B, seed)}}
         rows.append({k2: (clean(v) if not isinstance(v, dict) else v) for k2, v in row.items()})
@@ -187,8 +198,9 @@ def ramp_shape(path):
 
 
 def bounds_shape(path):
-    """{schedules:[{name,pause_s,temp_c[],goal_windows[[t0,t1]],cycles[],verified,tcg_goal_sum,tcg_session}], shortfall_pct,
-    allocation:[{goal_id,own,allocated}], residual, session_total}."""
+    """{schedules:[{name,pause_s,temp_c[],goal_windows[[t0,t1]],cycles[],completed,verified,teg_goal_sum,teg_session,tcg_goal_sum,tcg_session}],
+    shortfall_pct, allocation:[{goal_id,own,allocated}], residual, session_total,
+    pairs:[{label, metric ('exposure' or 'cycling'), preferred_model_execution, preferred_schedule}]  (the paired comparisons)}."""
     return json.loads(pathlib.Path(path).read_text()) if path else None
 
 
@@ -208,7 +220,13 @@ def main():
     (out / "replay").mkdir(parents=True, exist_ok=True)
     g = read_goals(a.goals, cfg)
     values = read_values(a.values)
-    rows, excluded, left_out = leaderboard(g, cfg)
+    rdir0 = pathlib.Path(a.replays) if a.replays else None
+    hours = {}
+    if rdir0:
+        for rp in rdir0.glob("s*.json.gz"):
+            with gzip.open(rp, "rt") as fh:
+                hours[int(rp.name[1:].split(".")[0])] = len(json.load(fh)["temp_c"])     # seconds on the 1 s grid
+    rows, excluded, left_out = leaderboard(g, cfg, hours)
     par = parity(rows, a.bench, values, cfg)
     prov = not par["pass"]
     log(f"  parity: {'passed' if par['pass'] else 'not passed (provisional)'}; {len(par['fails'])} issues")
@@ -231,8 +249,8 @@ def main():
         if rp and rp.exists():
             with gzip.open(rp, "rt") as fh:
                 r = json.load(fh)
-            s["teg_session"] = r.get("teg_session", r["exposure_cum"][-1] if r.get("exposure_cum") else None)
-            s["tcg_session"] = r.get("tcg_session", sum((c["range_c"] / 10) ** 2 * (0.5 if c["half"] else 1) for c in r.get("cycles", [])))
+            s["teg_session"] = r.get("teg_session") if r.get("teg_session") is not None else (r["exposure_cum"][-1] if r.get("exposure_cum") else None)
+            s["tcg_session"] = r.get("tcg_session")
             s["seconds"] = len(r["temp_c"])
             s["guard_stops"] = sum(e["kind"] == "guard_stop" for e in r["events"])
             # copy the replay as is (it is already public shaped: no names, no paths)

@@ -1,0 +1,61 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>Thermal view of goal 84</title><style>:root{--bg:#0a0c0f;--panel:#12151a;--panel2:#171b21;--line:#262b33;--text:#ecedef;--dim:#8b919b;--red:#ef4b55;--red2:#7d2a2f;--redbg:#3b1417;--ok:#3fb950;--okbg:#0f2a17;--amber:#e3a008;--amberbg:#2e2408;--gpu:#c9cdd3;--soc:#5d636d;--idle:#2a2f37;--bar:#1c2027}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 Inter,system-ui,sans-serif;padding:30px 34px}
+.mono,small,td.v,th,.k .v,.num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+h1{font-size:30px;letter-spacing:-.01em;margin:0 0 6px;text-align:center}h1 em{font-style:normal;background:var(--redbg);padding:0 10px;border-radius:6px}
+.sub{color:var(--dim);font:12px ui-monospace,monospace;text-align:center;margin-bottom:24px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;position:relative}
+.box.red{border-color:var(--red)}.box.amber{border-color:var(--amber)}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.hd h3{margin:0;font-size:15px;display:flex;align-items:center;gap:9px}.hd small{font-size:10.5px;color:var(--dim);letter-spacing:.07em;text-transform:uppercase}
+.badge{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--red);color:var(--red);font:600 11px ui-monospace,monospace}
+.num{font-size:22px;font-weight:600;margin:0 0 10px}.num.small{font-size:17px}
+.grid{display:grid;gap:18px}.k6{grid-template-columns:repeat(6,1fr)}.k{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.k .l{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.06em}.k .v{font-size:19px;font-weight:600;margin-top:4px}.k .s{color:var(--dim);font-size:11px}
+.k.hot{border-color:var(--red)}.k.hot .v{color:var(--red)}.k .v{font-size:24px}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:26px;margin-top:6px}
+.flow .box+.box:before{content:"";position:absolute;left:-26px;top:34px;width:26px;height:2px;background:var(--red)}
+.flow .box+.box:after{content:"";position:absolute;left:-8px;top:30px;border:5px solid transparent;border-left-color:var(--red)}
+.row{display:grid;grid-template-columns:96px 1fr 76px;gap:8px;align-items:center;margin:5px 0;font-size:12.5px}
+.row .lab{color:var(--dim)}.row .val{font-family:ui-monospace,monospace;text-align:right}
+.bar{height:8px;background:var(--bar);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red);border-radius:4px}.bar i.idle{background:var(--soc)}
+.stack{display:flex;height:26px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}.stack span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:11.5px;color:var(--dim)}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.legend b{color:var(--text);font-family:ui-monospace,monospace;font-weight:500;margin-left:4px}
+.timeline{display:flex;height:34px;border-radius:6px;overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.timeline div{display:flex;align-items:center;justify-content:center;font:10.5px ui-monospace,monospace;color:#fff;overflow:hidden;white-space:nowrap;border-right:1px solid var(--bg)}
+.why{color:var(--dim);font-style:italic;font-size:12px;margin-top:6px}.warn{color:var(--amber)}.bad{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th{color:var(--dim);font-size:10.5px;letter-spacing:.06em;font-weight:400}td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+tr.view td{color:var(--dim)}.mean{display:block;color:var(--dim);font-size:10.5px;font-family:Inter,system-ui,sans-serif;max-width:420px}
+.tag{font:10.5px ui-monospace,monospace;border:1px solid var(--dim);color:var(--dim);border-radius:5px;padding:1px 7px;letter-spacing:.05em}
+.tag.ok{border-color:var(--ok);color:var(--ok);background:var(--okbg)}.tag.bad{border-color:var(--red);color:var(--red);background:var(--redbg)}
+.tag.warn{border-color:var(--amber);color:var(--amber);background:var(--amberbg)}.tag.win{border-color:var(--ok);color:var(--ok)}
+.gate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.law{border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;gap:9px;background:var(--panel2)}
+.law .m{width:20px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;font:600 12px ui-monospace,monospace;color:var(--ok);border:1px solid var(--ok);flex:none}
+.law.bad{border-color:var(--red)}.law.bad .m{color:var(--red);border-color:var(--red)}.law.na{border-color:var(--amber)}.law.na .m{color:var(--amber);border-color:var(--amber)}
+.law .t{font-size:12px}.law .t b{font-family:ui-monospace,monospace;font-weight:600;margin-right:5px}.law .n{display:block;font:10.5px ui-monospace,monospace;color:var(--dim)}
+.law.bad .n{color:var(--red)}.law.na .n{color:var(--amber)}
+.attempt{margin:30px 0 0;padding-left:18px;border-left:3px solid var(--red)}.attempt>.hd h3{font-size:17px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:12px}.facts span{color:var(--dim);margin-right:6px}
+.foot{color:var(--dim);font:10.5px ui-monospace,monospace;margin-top:18px;line-height:1.6}
+.gap{height:18px}@media print{body{padding:10px}.attempt{break-inside:avoid-page}}
+.th-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin:10px 0 18px}
+.th-k{border:1px solid var(--th-line);border-radius:10px;padding:10px 12px}
+.th-k .l{opacity:.7;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.th-k .v{font:600 20px ui-monospace,monospace;margin-top:4px}.th-k .s{opacity:.7;font-size:11px}
+.th-k.bad{border-color:#ef4b55}.th-k.bad .v{color:#ef4b55}.th-k.ok .v{color:#3fb950}
+.th-box{border:1px solid var(--th-line);border-radius:12px;padding:12px 14px;margin:0 0 16px}
+.th-box h3{margin:0 0 4px;font-size:15px}.th-why{opacity:.7;font-size:12px;margin:2px 0 8px}
+.th-laws{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
+.th-law{border:1px solid var(--th-line);border-left:4px solid #6e7681;border-radius:8px;padding:6px 10px;font-size:12px}
+.th-law.ok{border-left-color:#3fb950}.th-law.bad{border-left-color:#ef4b55}
+.th-law b{font-family:ui-monospace,monospace}
+.th-t{width:100%;border-collapse:collapse;font-size:12px}
+.th-t td,.th-t th{padding:4px 7px;border-bottom:1px solid var(--th-line);text-align:right;font-family:ui-monospace,monospace}
+.th-t td:first-child,.th-t th:first-child{text-align:left}
+.th-model{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--th-line);border-radius:10px;padding:9px 12px;margin:4px 0 12px}
+.th-model b{font-size:14px}.th-chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-family:ui-monospace,monospace;border:1px solid var(--th-line)}
+.th-bar{display:flex;height:10px;width:120px;border-radius:5px;overflow:hidden;background:rgba(127,127,127,.2)}
+.th-k.warn{border-color:#e3a008}.th-k.warn .v{color:#e3a008}.th-t th{opacity:.7;font-weight:400;font-size:10.5px}
+svg text{font-family:ui-monospace,monospace}
+body{--th-line:rgba(127,127,127,.35)}
+</style></head><body><h1>Thermal view of goal 84</h1><p style='opacity:.7;font-size:12px'>store paper3-m4 · schema 148 · machine MAC (Mac16,10) · thermal_laws_v1.9</p><div class='th-model'><b>goal 84</b><span class='th-chip' style='color:#8b949e;border-color:#8b949e'>factual_qa</span><span class='th-chip' style='color:#3fb950;border-color:#3fb950'>qa</span><span class='th-chip' style='color:#8b949e;border-color:#8b949e'>session 9</span><span>TinyLlama 1B GGUF · llama_cpp</span><span class='th-chip' style='color:#8b949e;border-color:#8b949e'>completed</span><span class='th-chip' style='color:#3fb950;border-color:#3fb950'>correct</span></div><div class='th-box'><h3>Thermal values</h3><p class='th-why'></p><p><b>unreliable (coverage 33%)</b>: below the 90 % coverage floor, so no thermal value of this goal is shown as a number.</p></div></body></html>

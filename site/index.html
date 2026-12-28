@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HotGoals: thermal stress per successful AI goal</title>
+<title>HotGoals: benchmarking the thermal sustainability of AI workloads</title>
 <meta name="description" content="Open benchmark of the thermal stress AI goals leave on a desktop accelerator: exposure and cycling of every goal, per successful goal, with continuous accounting across goal boundaries.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/sora-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -14,16 +14,17 @@
 <body>
 <a class="skip" href="#main" style="position:absolute;left:-999px">Skip to content</a>
 <canvas id="haze" aria-hidden="true"></canvas>
+<canvas id="hgsky" aria-hidden="true"></canvas>
 <div class="shell">
   <aside class="side">
-    <a class="brand" href="#home"><img src="assets/logo.svg" alt=""><span>HotGoals<small>thermal stress per successful goal</small></span></a>
+    <a class="brand" href="#home"><img src="assets/logo.svg" alt=""><span>HotGoals<small>thermal sustainability of AI workloads</small></span></a>
     <nav aria-label="Main">
       <div class="grp">Benchmark</div>
       <a href="#home">Home</a>
       <a href="#leaderboard">Leaderboard</a>
       <a href="#goalthermal">Goal thermal</a>
       <a href="#compare">Compare</a>
-      <a href="#tasks">Tasks</a>
+      <a href="#tasks">Workload catalogue</a>
       <a href="#goals">Goals</a>
       <div class="grp">Explore</div>
       <a href="#trace">Trace</a>

@@ -190,11 +190,13 @@ def main(out):
             for _ in range(pause):
                 cur += (46 - cur) * .05; tr.append(round(cur, 2)); t += 1
         cy = rainflow(tr)
-        sch.append(dict(name=name, pause_s=pause, temp_c=tr, goal_windows=wins, cycles=cy, verified=5,
+        sch.append(dict(name=name, pause_s=pause, temp_c=tr, goal_windows=wins, cycles=cy, verified=5, completed=6,
+                        teg_goal_sum=round(sum(max(0, v - TB) for a_, b_ in wins for v in tr[a_:b_]) / 16.4, 2), teg_session=round(sum(max(0, v - TB) for v in tr) / 16.4, 2),
                         tcg_goal_sum=round(sum(w(c) for c in cy if any(x[0] <= c["t_open"] and c["t_close"] < x[1] for x in wins)), 3),
                         tcg_session=round(sum(w(c) for c in cy), 3)))
     alloc = [dict(goal_id=9000 + i, own=round(1 + R.random(), 3), allocated=round(1.4 + R.random(), 3)) for i in range(8)]
-    bounds = dict(schedules=sch, shortfall_pct=46.2, allocation=alloc, residual=.41,
+    pairs = [dict(label="pair %d" % i, metric=m, preferred_model_execution="A", preferred_schedule="B" if i % 3 == 0 else "A") for i in range(6) for m in ("exposure", "cycling")]
+    bounds = dict(schedules=sch, shortfall_pct=46.2, pairs=pairs, allocation=alloc, residual=.41,
                   session_total=round(sum(x["allocated"] for x in alloc) + .41, 3))
     files = {"goals.json": {"keys": KEYS, "goals": [[r[k] for k in KEYS] for r in rows]},
              "sessions.json": sessions, "leaderboard.json": {"rows": lb, "provisional": True,

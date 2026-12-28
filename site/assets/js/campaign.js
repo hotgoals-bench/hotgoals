@@ -17,7 +17,7 @@ const LBCOLS = [
   ['tesg', 'TESG (eq. s)', 1, 'low', 'tesg', 'tecg'],
   ['tcsg', 'TCSG (eq. 10 °C cycles)', 2, 'low', 'tcsg', 'tccg'],
   ['peak_p50', 'Peak P50 (°C)', 1, 'low'], ['peak_p95', 'Peak P95 (°C)', 1, 'low'],
-  ['above85_s', 'Time above 85 °C (s)', 0, 'low'], ['rounds_agree', 'Rounds agreeing', 0, 'high'], ['kendall_tau', 'Kendall τ', 2, 'high']];
+  ['above85_s', 'Time above 85 °C (s)', 0, 'low'], ['verified_per_h', 'Verified goals per hour', 1, 'high'], ['rounds_agree', 'Rounds agreeing', 0, 'high'], ['kendall_tau', 'Kendall τ', 2, 'high']];
 export async function cLeaderboard(arg, earlier) {
   await loadCampaign();
   const v = document.getElementById('view');
@@ -71,7 +71,7 @@ export async function cGoals(arg, earlierLink = '#egoals') {
 export function goalTable(gs) {
   const cov = g => g.coverage != null && g.coverage < 0.9;
   return `<div class="scroll"><table><thead><tr>${['Goal', 'Round', 'Setup', 'Suite', 'Task', 'Outcome', 'Start °C', 'Peak °C', 'TEG', 'TCG', 'Energy kJ', 's', 'Open'].map(h => `<th data-sort>${h}</th>`).join('')}</tr></thead><tbody>` +
-    gs.map(g => `<tr><td data-v="${g.id}">${g.id}</td><td data-v="${g.round}">${g.round}</td><td class="left">${esc(setupOf(g))}</td><td class="left">${esc(g.suite)}</td><td class="left">${esc(g.task)}</td><td class="left" style="color:${OUTCOME[outcomeOf(g)]}">${outcomeLabel(g)}</td>` +
+    gs.map(g => `<tr><td data-v="${g.id}">${g.id}</td><td data-v="${g.round}">${g.round}</td><td class="left">${esc(setupOf(g))}</td><td class="left">${esc(g.population === 'figure' ? 'figure example (earlier study)' : g.suite)}</td><td class="left">${esc(g.task)}</td><td class="left" style="color:${OUTCOME[outcomeOf(g)]}">${outcomeLabel(g)}</td>` +
       `<td data-v="${g.start}" style="background:${tempColor(g.start)}33">${f(g.start, 1)}</td><td data-v="${g.peak}" style="background:${tempColor(g.peak)}33">${f(g.peak, 1)}</td>` +
       (cov(g) ? `<td colspan="2" class="hg-unrel">unreliable (coverage ${f(100 * g.coverage, 0)}%)</td>` : `<td data-v="${g.teg}"${tipAttr(`TEG ${f(g.teg, 2)} eq. s · start ${f(g.start, 1)} °C · ${baselineNote(g)}`)}>${f(g.teg, 1)}</td><td data-v="${g.tcg}">${f(g.tcg, 2)}</td>`) +
       `<td data-v="${g.energy_j}">${f(g.energy_j / 1000, 2)}</td><td data-v="${g.seconds}">${f(g.seconds, 0)}</td><td class="left"><a href="#trace/${g.session}/${g.id}">trace</a> · <a href="#replay/goal/${g.session}/${g.id}">replay</a>${g.page ? ` · <a href="${esc(g.page)}">page</a>` : ''}</td></tr>`).join('') + '</tbody></table></div>';
@@ -149,7 +149,7 @@ export async function traceView(arg) {
     const runs = rep.events.filter(e => e.kind === 'run');
     const region = bnd === 'session' ? [[0, n]] : bnd === 'goal' ? goals.map(g => [g.t0, g.t1]) : runs.map(r => [r.t, r.end]);
     const inReg = c => region.some(([a, b]) => a <= c.t_open && c.t_close < b);
-    const arcs = rep.cycles.map(c => { const x0 = X(c.t_open), x1 = X(c.t_close), r = (x1 - x0) / 2, on = inReg(c); return `<path d="M${x0} ${pad.t + 2} A ${r} ${Math.min(r, 18)} 0 0 0 ${x1} ${pad.t + 2}" fill="none" stroke="${tempColor(60 + c.range_c * 1.5)}" stroke-width="${on ? 2 : 1}" stroke-opacity="${on ? 1 : .25}" ${c.half ? 'stroke-dasharray="3 3"' : ''}${tipAttr(`${c.half ? 'Half' : 'Full'} cycle · range ${f(c.range_c, 1)} °C · weight ${f((c.range_c / 10) ** 2 * (c.half ? .5 : 1), 2)} · ${on ? 'counted' : 'outside this boundary'}`)}/>`; }).join('');
+    const arcs = rep.cycles.map(c => { const x0 = X(c.t_open), x1 = X(c.t_close), r = (x1 - x0) / 2, on = inReg(c); return `<path d="M${x0} ${pad.t + 2} A ${r} ${Math.min(r, 18)} 0 0 0 ${x1} ${pad.t + 2}" fill="none" stroke="${tempColor(60 + c.range_c * 1.5)}" stroke-width="${on ? 2 : 1}" stroke-opacity="${on ? 1 : .25}" ${c.half ? 'stroke-dasharray="3 3"' : ''}${tipAttr(`${c.half ? 'Half' : 'Full'} cycle · range ${f(c.range_c, 1)} °C · weight ${f(c.w != null ? c.w : (c.range_c / 10) ** 2 * (c.half ? .5 : 1), 2)} · ${on ? 'counted' : 'outside this boundary'}`)}/>`; }).join('');
     const ys = [40, 55, 70, 85, 92];
     $('tsvg').innerHTML = `<svg class="hg-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="session ${S.session} temperature trace">
       ${region.map(([a, b]) => `<rect x="${X(a)}" y="${pad.t}" width="${Math.max(1, X(b) - X(a))}" height="${h - pad.t - pad.b}" fill="#3d8bd9" fill-opacity=".13">${reduced() ? '' : '<animate attributeName="fill-opacity" from="0" to=".13" dur=".35s"/>'}</rect>`).join('')}
@@ -187,17 +187,22 @@ export async function boundaries() {
   await loadCampaign();
   const B = await getJSON(D + 'boundaries.json'), v = $('view');
   if (!B) { v.innerHTML = head('Boundaries', 'Not in this build', ''); return; }
-  v.innerHTML = head('Boundaries', 'Where a goal ends changes what it costs', 'Cycling is a property of the trace, not of a window: a cycle that starts in one goal and closes in a pause belongs to neither goal window. Three cooling schedules ran the same goals. Count only the goal windows and one schedule looks best; count the pauses too and the order changes.') +
-    `<div class="controls"><div class="hg-tabs" id="bb"><a href="#" data-m="goal" class="on">Count goal windows only</a><a href="#" data-m="session">Count the pauses too</a></div></div><div class="hg-two" id="bsch"></div><div id="brank"></div>
+  v.innerHTML = head('Boundaries', 'Where a goal ends changes what it costs', 'Cycling is a property of the continuous trace, not of a window: a cycle that starts in one goal and closes in a pause belongs to neither goal window. Cooling schedules ran the same goals. Measure only model execution and one schedule looks best; measure the whole schedule and the preferred one can change.') +
+    `<div class="controls"><div class="hg-tabs" id="bb"><a href="#" data-m="goal" class="on">Model execution only</a><a href="#" data-m="session">The whole schedule</a></div><div class="hg-tabs" id="bm"><a href="#" data-x="tcg" class="on">Cycling</a><a href="#" data-x="teg">Exposure</a></div></div><div class="hg-two" id="bsch"></div><div id="brank"></div><div id="bpairs"></div>
     <h2 class="hg-reveal">The cycling shortfall</h2><div class="hg-stats hg-reveal"><div class="hg-stat"><b data-count="${B.shortfall_pct}" data-dec="1" data-suf="%">0</b><p>median share of session cycling that no goal window holds, because its cycles break at goal boundaries</p></div></div>
     <h2 class="hg-reveal">Allocation and residual</h2><p class="hg-cap hg-reveal"><i>Conservation.</i> Session cycling is allocated to goals; what no goal can hold stays as a residual. The allocated values plus the residual equal the session total.</p><div id="balloc"></div>`;
-  let mode = 'goal';
+  let mode = 'goal', met = 'tcg';
   const render = () => {
     $('bsch').innerHTML = B.schedules.map(s => `<div class="panel chart"><b>${esc(s.name)}</b> <small class="status">pause ${s.pause_s} s</small>${lineChart({ series: [{ x: [...s.temp_c.keys()], y: s.temp_c, color: '#e8423a', width: 1.8 }], bands: s.goal_windows.map(([a, b]) => ({ x0: a, x1: b, color: '#3d8bd9', op: mode === 'goal' ? .2 : .06 })).concat(mode === 'session' ? [{ x0: 0, x1: s.temp_c.length, color: '#8b6cf0', op: .08 }] : []), xlab: 'seconds', ylab: '°C', h: 200 })}</div>`).join('');
-    const k = mode === 'goal' ? 'tcg_goal_sum' : 'tcg_session', ranked = [...B.schedules].sort((a, b) => a[k] / a.verified - b[k] / b.verified);
-    $('brank').innerHTML = `<div class="panel"><b>Cycling per successful goal, ${mode === 'goal' ? 'goal windows only' : 'including pauses'}</b>${hbar(ranked.map((s, i) => ({ label: `${i + 1}. ${s.name}`, v: s[k] / s.verified, color: i === 0 ? '#2fb57c' : '#3d8bd9', d: 3, tip: `${esc(s.name)}: ${f(s[k], 3)} over ${s.verified} verified goals` })))}</div>`;
+    const k = `${met}_${mode === 'goal' ? 'goal_sum' : 'session'}`, den = s => s.completed ?? s.verified;
+    const has = B.schedules.every(s => s[k] != null), ranked = [...B.schedules].sort((a, b) => a[k] / den(a) - b[k] / den(b));
+    $('brank').innerHTML = has ? `<div class="panel"><b>${met === 'tcg' ? 'Cycling' : 'Exposure'} per completed goal, ${mode === 'goal' ? 'model execution only' : 'the whole schedule'}</b> <small class="status">lowest first</small>${hbar(ranked.map((s, i) => ({ label: `${i + 1}. ${s.name}`, v: s[k] / den(s), color: i === 0 ? '#2fb57c' : '#3d8bd9', d: met === 'tcg' ? 3 : 1, tip: `${esc(s.name)}: ${f(s[k], 3)} over ${den(s)} completed goals` })))}</div>` : '<p class="status">This measure is not in the released schedule data.</p>';
+    const P = B.pairs || [];
+    if (P.length) { const rev = m => P.filter(p => p.metric === m && p.preferred_model_execution !== p.preferred_schedule).length, n = m => P.filter(p => p.metric === m).length;
+      $('bpairs').innerHTML = `<div class="panel"><b>Paired schedule comparisons</b> <small class="status">reversed by exposure in ${rev('exposure')} of ${n('exposure')}, by cycling in ${rev('cycling')} of ${n('cycling')}</small><div class="scroll"><table><thead><tr><th>Pair</th><th>Measure</th><th>Preferred, model execution</th><th>Preferred, whole schedule</th><th></th></tr></thead><tbody>${P.map(p => `<tr><td class="left">${esc(p.label)}</td><td class="left">${esc(p.metric)}</td><td class="left">${esc(p.preferred_model_execution)}</td><td class="left">${esc(p.preferred_schedule)}</td><td class="left" style="color:${p.preferred_model_execution !== p.preferred_schedule ? '#e06a3a' : '#2fb57c'}">${p.preferred_model_execution !== p.preferred_schedule ? 'reversed' : 'same'}</td></tr>`).join('')}</tbody></table></div></div>`; }
   };
   $('bb').querySelectorAll('a').forEach(a => a.onclick = e => { e.preventDefault(); mode = a.dataset.m; $('bb').querySelectorAll('a').forEach(x => x.classList.toggle('on', x === a)); render(); });
+  $('bm').querySelectorAll('a').forEach(a => a.onclick = e => { e.preventDefault(); met = a.dataset.x; $('bm').querySelectorAll('a').forEach(x => x.classList.toggle('on', x === a)); render(); });
   render();
   const al = B.allocation, tot = sum(al.map(x => x.allocated)) + B.residual, ok = Math.abs(tot - B.session_total) < 1e-6;
   $('balloc').innerHTML = `<div class="scroll"><table><thead><tr><th>Goal</th><th>Own window</th><th>Allocated</th></tr></thead><tbody>${al.map(x => `<tr><td>${x.goal_id}</td><td>${f(x.own, 3)}</td><td>${f(x.allocated, 3)}</td></tr>`).join('')}<tr><td class="left"><b>Residual</b></td><td></td><td>${f(B.residual, 3)}</td></tr><tr><td class="left"><b>Sum</b></td><td></td><td>${f(tot, 3)}</td></tr><tr><td class="left"><b>Session total</b></td><td></td><td>${f(B.session_total, 3)} <span style="color:${ok ? '#2fb57c' : '#e06a3a'}">${ok ? '✓ conserved' : '✕ does not add up'}</span></td></tr></tbody></table></div>`;

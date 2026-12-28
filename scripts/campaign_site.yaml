@@ -6,10 +6,26 @@ store_label: paper sandbox            # the store is shown by sandbox label only
 freeze_commit: 8512f9b
 release: v1.0-review
 
-# column map: site field <- column in the platform's per goal export (goals.csv). Edit the right side only.
+# export from the store (scripts/export_campaign.py): which experiments, which suites, display names of the model tokens
+export:
+  experiment_like: "p3v r%"
+  suites: [common, extended]          # checked tiers are never success and are not exported
+  gate_c: 55
+  stop_c: 92
+  ceiling_c: 95.2
+
+models:
+  # experiment token: [display name, precision, size in billions]
+  qwen30b_fp8: ["Qwen3 30B A3B", "FP8", 30]
+  mistral7b: ["Mistral 7B", "bf16", 7]
+  qwen4b_bf16: ["Qwen3 4B", "bf16", 4]
+  qwen4b_fp8: ["Qwen3 4B", "FP8", 4]
+  mistralsmall24b: ["Mistral Small 3.2 24B", "bf16", 24]
+
+# column map: site field <- column of goals_campaign.csv. Edit the right side only.
 columns:
-  id: goal_id
-  session: session_id
+  id: goal
+  session: session
   round: round
   model: model
   precision: precision
@@ -17,48 +33,41 @@ columns:
   engine: engine
   suite: suite
   wf: workflow
-  task: task_id
+  task: task
   completed: completed
-  verified: verified_correct
+  verified: verified
   attempts: attempts
   calls: model_calls
-  seconds: run_s
+  seconds: length_s
   lead_in: lead_in_s
-  energy_j: task_energy_j
   tokens: output_tokens
   start: start_c
   peak: peak_c
   rise: rise_c
-  rate: heating_rate_c_s
-  t85: time_above_85_s
-  t92: time_above_92_s
+  rate: heat_rate_c_s
+  t85: above_85_s
+  t92: above_92_s
   teg: teg
-  tcg: tcg
+  tcg: tcg_isolated
   teg_runs: teg_runs
   tcg_runs: tcg_runs
   swing: largest_swing_c
   fall: recovery_fall_c
   rexp: recovery_exposure
   coverage: coverage
+  reliable: reliable
   stop_breached: stop_breached
-  guard_overlap: guard_overlap
+  guard_overlap: stop_breached
   prev_peak: prev_peak_c
-  prev_len: prev_len_s
-  prev_pause: inter_goal_pause_s
-  t0: t0_s
+  prev_len: prev_length_s
+  prev_pause: prev_pause_s
+  t0: start_s
   t1: t1_s
   baseline_c: baseline_c
-# energy columns in microjoules are converted: name them here and leave energy_j unmapped
+  loaded_idle_c: loaded_idle_c
+  population: population
+# energy in microjoules (task energy, platform energy chain)
 energy_uj_column: task_energy_uj
-
-# campaign labels: experiment_goal "p3v r<R> <model> <suite>" is parsed by the export; these are display names
-models:
-  # store model name fragment: [display name, precision, size in billions]
-  "Qwen3-30B-A3B-FP8": ["Qwen3 30B A3B", "FP8", 30]
-  "Mistral-7B": ["Mistral 7B", "bf16", 7]
-  "Qwen3-4B-FP8": ["Qwen3 4B", "FP8", 4]
-  "Qwen3-4B": ["Qwen3 4B", "bf16", 4]
-  "Mistral-Small-3.2-24B": ["Mistral Small 3.2 24B", "bf16", 24]
 
 excluded_models:
   "Mistral Small 3.2 24B":
@@ -66,8 +75,8 @@ excluded_models:
     reason: "Did not complete the common suite under the policy: hard ceiling 95.2 C after 4 of 44 common goals in round 1."
 
 # thermal page links (set to the layout the thermal board run writes)
-goal_page: thermal/gb10/s{session}/goal_{id}.html
-session_page: thermal/gb10/s{session}/index.html
+goal_page: thermal/gb10/thermal_session_{session}.html
+session_page: thermal/gb10/thermal_session_{session}.html
 
 coverage_floor: 0.9
 bootstrap: {B: 2000, seed: 42}
@@ -87,14 +96,14 @@ parity_tolerance: 1.0e-9
 
 figures:
   fig1_pair: [2106, 102]   # earlier population (freeze/rules.yaml); replays appear when their sessions are exported
-  fig2_sessions: []        # fill with the three schedule sessions of Figure 2
+  fig2_sessions: []        # the schedule sessions of Figure 2 (export them with --figure-goals using one goal of each)
 
 callouts:
-  title: How much thermal stress does an AI goal leave on the chip?
-  subtitle: HotGoals measures the exposure and the cycling of every goal an AI system runs on a desktop accelerator, charges failed attempts to the goals that succeed, and keeps the accounting continuous across goal boundaries.
-  absCycMissMedPct: median share of session cycling that no goal window holds, because cycles break at goal boundaries
-  thrRevN: pause schedule pairs whose ranking reverses when the pauses are counted
-  thrSilentAgPct: of agentic thermal stress that the energy reading does not show
+  title: Can the machine sustain the work, and at what thermal cost?
+  subtitle: HotGoals measures how much useful work an AI system sustains and how much thermal stress accompanies it, per successful goal, with the thermal history of the whole session kept continuous.
+  absCycMissMedPct: median share of continuously measured cycling missed when cycles are counted inside each goal on its own
+  thrRevN: cooling schedule comparisons whose preferred schedule reversed when the whole schedule was measured, not only model execution
+  thrSilentAgPct: of agentic executions that never went above 85 °C still showed measurable thermal cycling
 
 links:
   code: "#verify"
