@@ -26,6 +26,7 @@ export function particles(canvas, temps) {
   const sky = () => { const gr = g.createRadialGradient(W * .7, H * .2, 0, W * .6, H * .4, Math.max(W, H)); gr.addColorStop(0, '#16224a'); gr.addColorStop(.35, '#0b1230'); gr.addColorStop(1, '#03050d'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     const neb = g.createRadialGradient(W * .22, H * .78, 0, W * .22, H * .78, W * .35); neb.addColorStop(0, 'rgba(139,108,240,.10)'); neb.addColorStop(1, 'rgba(139,108,240,0)'); g.fillStyle = neb; g.fillRect(0, 0, W, H); };
   const frame = now => {
+    if (canvas.clientWidth && Math.abs(canvas.clientWidth * (devicePixelRatio || 1) - W) > 1) size();
     const t = ((now ?? t0) - t0) / 1000; sky();
     const ox = (mouse.px - .5) * 18 * dpr, oy = (mouse.py - .5) * 12 * dpr, R = 150 * dpr;
     for (const s of S) {
@@ -41,6 +42,8 @@ export function particles(canvas, temps) {
     raf = vis && !reduced() ? requestAnimationFrame(frame) : null;
   };
   size(); addEventListener('resize', () => { size(); if (!raf) frame(); });
+  // a canvas sized while hidden (light theme) is 0 px wide: size it again whenever the theme changes, and restart the sky
+  new MutationObserver(() => { requestAnimationFrame(() => { size(); if (!raf) frame(); }); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   addEventListener('pointermove', e => { const r = canvas.getBoundingClientRect(); mouse = { x: (e.clientX - r.left) * dpr, y: (e.clientY - r.top) * dpr, px: (e.clientX - r.left) / r.width, py: (e.clientY - r.top) / r.height }; if (reduced()) frame(); });
   document.addEventListener('pointerleave', () => { mouse = { ...mouse, x: -1e4, y: -1e4 }; });
   new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis && !raf) frame(); }).observe(canvas);
