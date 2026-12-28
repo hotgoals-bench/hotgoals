@@ -28,6 +28,16 @@ def log(m):
     print(m, flush=True)
 
 
+def deep(v):
+    """clean() applied through dicts and lists; NaN and infinity become null."""
+    if isinstance(v, dict):
+        return {k: deep(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple)):
+        return [deep(x) for x in v]
+    v = clean(v)
+    return None if isinstance(v, float) and not math.isfinite(v) else v
+
+
 def clean(v):
     if v is None:
         return None
@@ -276,7 +286,8 @@ def main():
     if cfg.get("film"):
         files["film.json"] = cfg["film"]
     for k, v in files.items():
-        (out / k).write_text(json.dumps(v, separators=(",", ":"), default=clean))
+        # every value through clean(): a NaN anywhere would make the whole file invalid JSON for the browser; allow_nan=False fails loudly
+        (out / k).write_text(json.dumps(deep(v), separators=(",", ":"), default=clean, allow_nan=False))
     sha = {str(p.relative_to(out)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(out.rglob("*")) if p.is_file() and p.name != "manifest.json"}
     man = {"dataset": cfg["dataset"], "store_label": cfg.get("store_label"), "release": cfg.get("release"), "provisional": prov,
            "export_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "freeze_commit": cfg.get("freeze_commit"),
@@ -285,7 +296,7 @@ def main():
     stamp = pathlib.Path(a.replays) / "stamp.json" if a.replays else None
     if stamp and stamp.exists():
         man.update({k: v for k, v in json.loads(stamp.read_text()).items() if k in ("heatspan_version", "heatspan_param_hash", "baselines_c", "recovery_s")})
-    (out / "manifest.json").write_text(json.dumps(man, indent=1))
+    (out / "manifest.json").write_text(json.dumps(deep(man), indent=1, allow_nan=False))
     size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
     log(f"  wrote {len(sha) + 1} files, {size / 1e6:.1f} MB to {out}")
     return 1 if (par["fails"] and a.bench) else 0
