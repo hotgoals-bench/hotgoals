@@ -206,7 +206,7 @@ async function signatures(arg) {
   // goals grouped by task, each option names the goal, its setup and workflow; nothing is chosen until the reader picks
   const byTask = [...group(K, g => g.task)].sort((a, b) => a[0].localeCompare(b[0]));
   const opts = sel => `<option value="">choose a goal</option>` + byTask.map(([t, gs]) => `<optgroup label="${esc(t)}">${gs.map(g => `<option value="${g.id}"${g.id === sel ? ' selected' : ''}>${g.id} · ${esc(cfgName(g))} · ${wfLabel(g.wf)}</option>`).join('')}</optgroup>`).join('');
-  view().innerHTML = head('Signatures, characterisation', 'Ten entries of the earlier study', `<a href="#signatures">The campaign signature has 12 entries →</a> Like a handwritten signature, the temperature curve records how a goal ran. The ${SIG.length} entries reduce it to a fingerprint. Pick up to three goals to overlay, or browse typical signatures by goal type.`) +
+  view().innerHTML = head('Signatures, per execution', 'Ten entries per execution', `<a href="#signatures">The goal signature with 12 entries →</a> Like a handwritten signature, the temperature curve records how a goal ran. The ${SIG.length} entries reduce it to a fingerprint. Pick up to three goals to overlay, or browse typical signatures by goal type.`) +
     `<div class="controls">${[0, 1, 2].map(i => `<label>Goal ${i + 1}<select id="sg${i}">${opts(pick[i])}</select></label>`).join('')}</div><div id="sgout"></div>
     <h2>Gallery: the median signature of each goal type</h2><div class="gallery" id="gal"></div>`;
   const show = () => {

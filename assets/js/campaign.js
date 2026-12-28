@@ -22,8 +22,8 @@ export async function cLeaderboard(arg, earlier) {
   await loadCampaign();
   const v = document.getElementById('view');
   const tab = arg === 'earlier' ? 'earlier' : 'campaign';
-  const tabs = `<div class="hg-tabs" role="tablist"><a href="#leaderboard" class="${tab === 'campaign' ? 'on' : ''}" role="tab">Campaign (verified)</a><a href="#leaderboard/earlier" class="${tab === 'earlier' ? 'on' : ''}" role="tab">Characterisation (judged success)</a></div>`;
-  if (tab === 'earlier') { earlier(); v.insertAdjacentHTML('afterbegin', tabs + `<div class="hg-band"><b>The characterisation dataset.</b> 2,604 executions of 105 tasks across 8 model and serving configurations, with the pause schedules, the retry runs and the repeat study. It is the data behind the paper's thermal findings. Success here is judged, not verified, so it is shown apart from the verified campaign and never merged with it.</div>`); return; }
+  const tabs = `<div class="hg-tabs" role="tablist"><a href="#leaderboard" class="${tab === 'campaign' ? 'on' : ''}" role="tab">Goals, verified success</a><a href="#leaderboard/earlier" class="${tab === 'earlier' ? 'on' : ''}" role="tab">All executions, judged success</a></div>`;
+  if (tab === 'earlier') { earlier(); v.insertAdjacentHTML('afterbegin', tabs + `<div class="hg-band"><b>The characterisation dataset.</b> 2,604 executions of 105 tasks across 8 model and serving configurations, with the pause schedules, the retry runs and the repeat study. It is the data behind the paper's thermal findings. Success here is judged rather than verified, so this ranking is kept as its own tab and not merged into the verified one.</div>`); return; }
   const L = C.lb; if (!L) { v.innerHTML = head('Leaderboard', 'Campaign data not in this build', 'Run scripts/build_campaign_data.py.'); return; }
   const suites = [...new Set(L.rows.map(r => r.suite))], precs = [...new Set(L.rows.map(r => r.precision))];
   v.innerHTML = tabs + head('Leaderboard', 'Thermal cost per successful goal', 'One row per model and suite in the verified campaign: the same goals, the same seeded order per round, the same start level (55 °C) and the same guard policy, three rounds. Each row is the median over its goals; differences are read against the repeat spread and the 95% interval in each hover card, never on a single goal.') +
@@ -347,7 +347,7 @@ export async function cSignatures(arg) {
   const pick = (arg ? decodeURIComponent(arg).split(',').map(Number) : []).filter(i => C.byId.has(i)).slice(0, 3);
   const byTask = [...groupBy(G, g => g.task)].sort((a, b) => String(a[0]).localeCompare(String(b[0])));
   const opts = s => `<option value="">choose a goal</option>` + byTask.map(([t, gs]) => `<optgroup label="${esc(t)}">${gs.map(g => `<option value="${g.id}"${g.id === s ? ' selected' : ''}>${g.id} · ${esc(setupOf(g))} · round ${g.round}</option>`).join('')}</optgroup>`).join('');
-  v.innerHTML = head('Signatures', 'Every goal signs its heat', `The temperature curve of a goal reduces to ${SIG12.length} entries, the thermal signature. Pick up to three campaign goals to overlay, or browse the median signature of each goal type. <a href="#study">Earlier study →</a>`) + provisional() +
+  v.innerHTML = head('Signatures', 'Every goal signs its heat', `The temperature curve of a goal reduces to ${SIG12.length} entries, the thermal signature. Pick up to three campaign goals to overlay, or browse the median signature of each goal type. <a href="#esignatures">Signature of each execution (10 entries) →</a>`) + provisional() +
     `<div class="controls">${[0, 1, 2].map(i => `<label>Goal ${i + 1}<select id="sg${i}">${opts(pick[i])}</select></label>`).join('')}</div><div id="sgout"></div>
      <h2>Gallery: the median signature of each goal type</h2><p class="hg-cap">${sigCap()}</p><div class="hg-two" id="gal"></div>`;
   const show = () => {
@@ -365,15 +365,15 @@ export async function cSignatures(arg) {
 }
 
 
-// ---------- Archive: the earlier characterisation study, one hub page instead of seven menu entries
+// ---------- Characterisation: the paper's 2,604 executions, one hub page for its seven views
 export function studyHub() {
-  const P = [['#leaderboard/earlier', 'Configurations', 'every model and serving setup of the earlier study, ranked'],
+  const P = [['#leaderboard/earlier', 'Configurations', 'every model and serving setup, ranked on the characterisation data'],
     ['#egoals', 'Executions', 'all 2,604 executions with their curves'],
-    ['#esignatures', 'Signatures', 'the 10 entry signature used before the campaign (thresholds 80 and 90 °C, no cycling)'],
+    ['#esignatures', 'Signatures', 'the 10 entry signature of each execution'],
     ['#heatmap', 'Heat map', 'peak temperature by task and setup'],
     ['#schedules', 'Pause schedules', 'how cooling pauses between goals changed the heat'],
     ['#retries', 'Retries', 'what failed attempts cost'],
     ['#physics', 'Physics', 'heat follows power: rise against GPU power, and cooling time']];
-  $('view').innerHTML = head('Archive', 'Earlier study: 2,604 executions', 'Before the campaign, a characterisation study ran 2,604 executions on the same desktop GB10. It shaped the method and stays available as it was published. Its numbers are not part of the leaderboard: it predates continuous accounting, so it has no cycling and uses the 80 and 90 °C thresholds.') +
+  $('view').innerHTML = head('Characterisation', 'What drives the heat: 2,604 executions', 'The characterisation dataset of the paper: 2,604 executions across tasks, setups, retries and pause schedules. The leaderboard ranks setups on the benchmark campaign; the characterisation explains where the heat comes from. Its signature has the 10 entries recorded for these executions.') +
     `<div class="hg-two">${P.map(([h, t, d]) => `<a class="panel" href="${h}" style="display:block;text-decoration:none"><b>${t} →</b><p class="status" style="margin:6px 0 0">${d}</p></a>`).join('')}</div>`;
 }
