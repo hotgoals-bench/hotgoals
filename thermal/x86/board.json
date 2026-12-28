@@ -1,5 +1,5 @@
 {
- "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+ "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.10",
  "machines": [
   "X86-INTEL (20TDCTO1WW)"
  ],
@@ -16,8 +16,8 @@
    "stamp": {
     "heatspan": "1.2.0",
     "params": "1f961696df2760c0",
-    "yaml": "cd1d6b005ec6",
-    "code": "0287b052af46"
+    "yaml": "d9f1c8b5bcbf",
+    "code": "58125402a0c8"
    },
    "cells": [
     "<a href='thermal_session_1.html'>1</a>",
@@ -38,7 +38,7 @@
     "<span style='color:#ef4b55'>8</span>"
    ],
    "totals": {
-    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.10",
     "machines": [
      "X86-INTEL (20TDCTO1WW)"
     ],
@@ -56,8 +56,8 @@
    "stamp": {
     "heatspan": "1.2.0",
     "params": "1f961696df2760c0",
-    "yaml": "cd1d6b005ec6",
-    "code": "0287b052af46"
+    "yaml": "d9f1c8b5bcbf",
+    "code": "58125402a0c8"
    },
    "cells": [
     "<a href='thermal_session_2.html'>2</a>",
@@ -78,7 +78,7 @@
     "<span style='color:#ef4b55'>8</span>"
    ],
    "totals": {
-    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.10",
     "machines": [
      "X86-INTEL (20TDCTO1WW)"
     ],
@@ -96,8 +96,8 @@
    "stamp": {
     "heatspan": "1.2.0",
     "params": "1f961696df2760c0",
-    "yaml": "cd1d6b005ec6",
-    "code": "0287b052af46"
+    "yaml": "d9f1c8b5bcbf",
+    "code": "58125402a0c8"
    },
    "cells": [
     "<a href='thermal_session_3.html'>3</a>",
@@ -118,7 +118,7 @@
     "<span style='color:#ef4b55'>144</span>"
    ],
    "totals": {
-    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.10",
     "machines": [
      "X86-INTEL (20TDCTO1WW)"
     ],
@@ -136,8 +136,8 @@
    "stamp": {
     "heatspan": "1.2.0",
     "params": "1f961696df2760c0",
-    "yaml": "cd1d6b005ec6",
-    "code": "0287b052af46"
+    "yaml": "d9f1c8b5bcbf",
+    "code": "58125402a0c8"
    },
    "cells": [
     "<a href='thermal_session_4.html'>4</a>",
@@ -158,7 +158,7 @@
     "<span style='color:#ef4b55'>24</span>"
    ],
    "totals": {
-    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.10",
     "machines": [
      "X86-INTEL (20TDCTO1WW)"
     ],
@@ -176,8 +176,8 @@
    "stamp": {
     "heatspan": "1.2.0",
     "params": "1f961696df2760c0",
-    "yaml": "cd1d6b005ec6",
-    "code": "0287b052af46"
+    "yaml": "d9f1c8b5bcbf",
+    "code": "58125402a0c8"
    },
    "cells": [
     "<a href='thermal_session_5.html'>5</a>",
@@ -198,7 +198,7 @@
     "<span style='color:#ef4b55'>10</span>"
    ],
    "totals": {
-    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.10",
     "machines": [
      "X86-INTEL (20TDCTO1WW)"
     ],
@@ -216,8 +216,8 @@
    "stamp": {
     "heatspan": "1.2.0",
     "params": "1f961696df2760c0",
-    "yaml": "cd1d6b005ec6",
-    "code": "0287b052af46"
+    "yaml": "d9f1c8b5bcbf",
+    "code": "58125402a0c8"
    },
    "cells": [
     "<a href='thermal_session_6.html'>6</a>",
@@ -238,7 +238,7 @@
     "<span style='color:#ef4b55'>8</span>"
    ],
    "totals": {
-    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.10",
     "machines": [
      "X86-INTEL (20TDCTO1WW)"
     ],
@@ -256,8 +256,8 @@
    "stamp": {
     "heatspan": "1.2.0",
     "params": "1f961696df2760c0",
-    "yaml": "cd1d6b005ec6",
-    "code": "0287b052af46"
+    "yaml": "d9f1c8b5bcbf",
+    "code": "58125402a0c8"
    },
    "cells": [
     "<a href='thermal_session_7.html'>7</a>",
@@ -278,7 +278,7 @@
     "<span style='color:#ef4b55'>30</span>"
    ],
    "totals": {
-    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.10",
     "machines": [
      "X86-INTEL (20TDCTO1WW)"
     ],
@@ -296,8 +296,8 @@
    "stamp": {
     "heatspan": "1.2.0",
     "params": "1f961696df2760c0",
-    "yaml": "cd1d6b005ec6",
-    "code": "0287b052af46"
+    "yaml": "d9f1c8b5bcbf",
+    "code": "58125402a0c8"
    },
    "cells": [
     "<a href='thermal_session_8.html'>8</a>",
@@ -318,7 +318,7 @@
     "<span style='color:#ef4b55'>48</span>"
    ],
    "totals": {
-    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.10",
     "machines": [
      "X86-INTEL (20TDCTO1WW)"
     ],
@@ -336,8 +336,8 @@
    "stamp": {
     "heatspan": "1.2.0",
     "params": "1f961696df2760c0",
-    "yaml": "cd1d6b005ec6",
-    "code": "0287b052af46"
+    "yaml": "d9f1c8b5bcbf",
+    "code": "58125402a0c8"
    },
    "cells": [
     "<a href='thermal_session_9.html'>9</a>",
@@ -358,7 +358,7 @@
     "<span style='color:#ef4b55'>24</span>"
    ],
    "totals": {
-    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.10",
     "machines": [
      "X86-INTEL (20TDCTO1WW)"
     ],
@@ -376,8 +376,8 @@
    "stamp": {
     "heatspan": "1.2.0",
     "params": "1f961696df2760c0",
-    "yaml": "cd1d6b005ec6",
-    "code": "0287b052af46"
+    "yaml": "d9f1c8b5bcbf",
+    "code": "58125402a0c8"
    },
    "cells": [
     "<a href='thermal_session_10.html'>10</a>",
@@ -398,7 +398,7 @@
     "<span style='color:#ef4b55'>30</span>"
    ],
    "totals": {
-    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.10",
     "machines": [
      "X86-INTEL (20TDCTO1WW)"
     ],
@@ -416,8 +416,8 @@
    "stamp": {
     "heatspan": "1.2.0",
     "params": "1f961696df2760c0",
-    "yaml": "cd1d6b005ec6",
-    "code": "0287b052af46"
+    "yaml": "d9f1c8b5bcbf",
+    "code": "58125402a0c8"
    },
    "cells": [
     "<a href='thermal_session_11.html'>11</a>",
@@ -438,7 +438,7 @@
     "<span style='color:#ef4b55'>48</span>"
    ],
    "totals": {
-    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.10",
     "machines": [
      "X86-INTEL (20TDCTO1WW)"
     ],
@@ -456,8 +456,8 @@
    "stamp": {
     "heatspan": "1.2.0",
     "params": "1f961696df2760c0",
-    "yaml": "cd1d6b005ec6",
-    "code": "0287b052af46"
+    "yaml": "d9f1c8b5bcbf",
+    "code": "58125402a0c8"
    },
    "cells": [
     "<a href='thermal_session_12.html'>12</a>",
@@ -478,7 +478,7 @@
     "<span style='color:#ef4b55'>9</span>"
    ],
    "totals": {
-    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.10",
     "machines": [
      "X86-INTEL (20TDCTO1WW)"
     ],
@@ -496,8 +496,8 @@
    "stamp": {
     "heatspan": "1.2.0",
     "params": "1f961696df2760c0",
-    "yaml": "cd1d6b005ec6",
-    "code": "0287b052af46"
+    "yaml": "d9f1c8b5bcbf",
+    "code": "58125402a0c8"
    },
    "cells": [
     "<a href='thermal_session_13.html'>13</a>",
@@ -518,7 +518,7 @@
     "<span style='color:#ef4b55'>8</span>"
    ],
    "totals": {
-    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.10",
     "machines": [
      "X86-INTEL (20TDCTO1WW)"
     ],
