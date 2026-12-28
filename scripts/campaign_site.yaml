@@ -75,8 +75,38 @@ excluded_models:
     reason: "Did not complete the common suite under the policy: hard ceiling 95.2 C after 4 of 44 common goals in round 1."
 
 # thermal page links (set to the layout the thermal board run writes)
-goal_page: thermal/gb10/thermal_session_{session}.html
+goal_page: thermal/gb10/thermal_goal_{id}.html
 session_page: thermal/gb10/thermal_session_{session}.html
+# machines: the only place a machine is named. Menu, Home row, machine pages, Readings and the manifest come from here.
+# baselines_c: the values of config/thermal_laws.yaml for that machine key (one rule: p25 of the paper store's pre window idle).
+machines:
+  - key: gb10
+    name: Desktop NVIDIA GB10
+    depth: true
+    summary: "Measured in depth: the verified campaign, four models, three rounds"
+    description: "The machine measured in depth: the verified campaign, three rounds, four models. Every session and goal page below comes from the same thermal accounting as the leaderboard."
+    sensor: hottest SoC sensor (package maximum)
+    rate: "true update about 2 to 10 Hz, stored at 10 Hz"
+    hidden: ""
+    baselines_c: {"new firmware": 43.6, "old firmware": 49.30}
+  - key: x86
+    name: x86 laptop
+    depth: false
+    summary: The same accounting on an Intel laptop
+    description: "The same measurement method on a second kind of machine, to show that it carries over. Fewer sessions; the same accounting and the same baseline rule."
+    sensor: package sensor
+    rate: 1 Hz
+    hidden: heating rate (not reliable at this rate)
+    baselines_c: {"": 38.00}
+  - key: m4
+    name: Apple M4
+    depth: false
+    summary: The same accounting on an Apple M4
+    description: "The same measurement method on a third kind of machine. Goals whose in run sampler slowed under load are marked below the coverage floor: their single readings are shown, their exposure and cycling are muted."
+    sensor: hottest die sensor
+    rate: about 6 Hz between runs, about 1 Hz in runs (slower at peaks over 95 C)
+    hidden: time above 85 and 92 C where the sampler slowed
+    baselines_c: {"": 39.41}
 
 coverage_floor: 0.9
 bootstrap: {B: 2000, seed: 42}
@@ -113,10 +143,6 @@ links:
 
 readings:
   rule: The baseline is the 25th percentile of the store's idle before each workload window on the package sensor; a rising window is not idle and is excluded.
-  machines:
-    - {machine: desktop NVIDIA GB10, sensor: hottest SoC sensor (package maximum), rate: "true update about 2 to 10 Hz, stored at 10 Hz", hidden: ""}
-    - {machine: x86 laptop (Intel), sensor: package sensor, rate: 1 Hz, hidden: heating rate (not reliable at this rate)}
-    - {machine: Apple M4, sensor: hottest die sensor, rate: 1 Hz, hidden: time above 85 and 92 C}
 
 trust:
   exclusions:

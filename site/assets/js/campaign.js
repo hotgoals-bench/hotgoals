@@ -22,8 +22,8 @@ export async function cLeaderboard(arg, earlier) {
   await loadCampaign();
   const v = document.getElementById('view');
   const tab = arg === 'earlier' ? 'earlier' : 'campaign';
-  const tabs = `<div class="hg-tabs" role="tablist"><a href="#leaderboard" class="${tab === 'campaign' ? 'on' : ''}" role="tab">Campaign (verified)</a><a href="#leaderboard/earlier" class="${tab === 'earlier' ? 'on' : ''}" role="tab">Earlier studies (unverified)</a></div>`;
-  if (tab === 'earlier') { earlier(); v.insertAdjacentHTML('afterbegin', tabs + `<div class="hg-band"><b>Earlier, unverified populations.</b> The main population, the pause sweep and the repeat study ran before the campaign, with judged rather than verified success. They are shown apart and never merged with the campaign.</div>`); return; }
+  const tabs = `<div class="hg-tabs" role="tablist"><a href="#leaderboard" class="${tab === 'campaign' ? 'on' : ''}" role="tab">Campaign (verified)</a><a href="#leaderboard/earlier" class="${tab === 'earlier' ? 'on' : ''}" role="tab">Characterisation (judged success)</a></div>`;
+  if (tab === 'earlier') { earlier(); v.insertAdjacentHTML('afterbegin', tabs + `<div class="hg-band"><b>The characterisation dataset.</b> 2,604 executions of 105 tasks across 8 model and serving configurations, with the pause schedules, the retry runs and the repeat study. It is the data behind the paper's thermal findings. Success here is judged, not verified, so it is shown apart from the verified campaign and never merged with it.</div>`); return; }
   const L = C.lb; if (!L) { v.innerHTML = head('Leaderboard', 'Campaign data not in this build', 'Run scripts/build_campaign_data.py.'); return; }
   const suites = [...new Set(L.rows.map(r => r.suite))], precs = [...new Set(L.rows.map(r => r.precision))];
   v.innerHTML = tabs + head('Leaderboard', 'Thermal cost per successful goal', 'One row per model and suite in the verified campaign: the same goals, the same seeded order per round, the same start level (55 °C) and the same guard policy, three rounds. Each row is the median over its goals; differences are read against the repeat spread and the 95% interval in each hover card, never on a single goal.') +
@@ -57,7 +57,7 @@ export async function cLeaderboard(arg, earlier) {
 export async function cGoals(arg, earlierLink = '#egoals') {
   await loadCampaign();
   const v = $('view'), pre = arg ? decodeURIComponent(arg).split('|') : null;
-  v.innerHTML = head('Goals', 'Every campaign goal', `All ${C.goals.length} campaign goals. Each links to its thermal page and its replay. <a href="${earlierLink}">Goals of the earlier studies →</a>`) + provisional() +
+  v.innerHTML = head('Goals', 'Every campaign goal', `All ${C.goals.length} campaign goals. Each links to its thermal page and its replay. <a href="${earlierLink}">Executions of the characterisation dataset →</a>`) + provisional() +
     `<div class="controls"><label>Search<input id="gq" placeholder="goal id, task, model…" size="30"></label>${sel('gr', 'Round', { all: 'All', 1: '1', 2: '2', 3: '3' }, 'all')}${sel('go', 'Outcome', { all: 'All', verified: 'Verified', completed: 'Completed only', failed: 'Not completed' }, 'all')}${sel('gh', 'Heat', { all: 'All', h85: 'Above 85 °C', h92: 'Above 92 °C' }, 'all')}</div><p class="status" id="gn"></p><div id="gout"></div>`;
   const render = () => {
     const s = $('gq').value.toLowerCase();
@@ -71,7 +71,7 @@ export async function cGoals(arg, earlierLink = '#egoals') {
 export function goalTable(gs) {
   const cov = g => g.coverage != null && g.coverage < 0.9;
   return `<div class="scroll"><table><thead><tr>${['Goal', 'Round', 'Setup', 'Suite', 'Task', 'Outcome', 'Start °C', 'Peak °C', 'TEG', 'TCG', 'Energy kJ', 's', 'Open'].map(h => `<th data-sort>${h}</th>`).join('')}</tr></thead><tbody>` +
-    gs.map(g => `<tr><td data-v="${g.id}">${g.id}</td><td data-v="${g.round}">${g.round}</td><td class="left">${esc(setupOf(g))}</td><td class="left">${esc(g.population === 'figure' ? 'figure example (earlier study)' : g.suite)}</td><td class="left">${esc(g.task)}</td><td class="left" style="color:${OUTCOME[outcomeOf(g)]}">${outcomeLabel(g)}</td>` +
+    gs.map(g => `<tr><td data-v="${g.id}">${g.id}</td><td data-v="${g.round}">${g.round}</td><td class="left">${esc(setupOf(g))}</td><td class="left">${esc(g.population === 'figure' ? 'figure example (characterisation)' : g.suite)}</td><td class="left">${esc(g.task)}</td><td class="left" style="color:${OUTCOME[outcomeOf(g)]}">${outcomeLabel(g)}</td>` +
       `<td data-v="${g.start}" style="background:${tempColor(g.start)}33">${f(g.start, 1)}</td><td data-v="${g.peak}" style="background:${tempColor(g.peak)}33">${f(g.peak, 1)}</td>` +
       (cov(g) ? `<td colspan="2" class="hg-unrel">unreliable (coverage ${f(100 * g.coverage, 0)}%)</td>` : `<td data-v="${g.teg}"${tipAttr(`TEG ${f(g.teg, 2)} eq. s · start ${f(g.start, 1)} °C · ${baselineNote(g)}`)}>${f(g.teg, 1)}</td><td data-v="${g.tcg}">${f(g.tcg, 2)}</td>`) +
       `<td data-v="${g.energy_j}">${f(g.energy_j / 1000, 2)}</td><td data-v="${g.seconds}">${f(g.seconds, 0)}</td><td class="left"><a href="#trace/${g.session}/${g.id}">trace</a> · <a href="#replay/goal/${g.session}/${g.id}">replay</a>${g.page ? ` · <a href="${esc(g.page)}">page</a>` : ''}</td></tr>`).join('') + '</tbody></table></div>';
@@ -164,7 +164,7 @@ export async function traceView(arg) {
       ${[0, .25, .5, .75, 1].map(k => `<text x="${X(k * n)}" y="${h - 6}" text-anchor="middle">${f(k * n / 60, 0)} min</text>`).join('')}</svg>`;
     const teg = bnd === 'session' ? S.teg_session : bnd === 'goal' ? S.teg_goal_sum : sum(goals.map(g => g.teg_runs));
     const tcg = bnd === 'session' ? S.tcg_session : bnd === 'goal' ? S.tcg_goal_sum : sum(goals.map(g => g.tcg_runs));
-    $('tcards').innerHTML = [['Boundary', { session: 'whole session', goal: 'goal windows', runs: 'model runs' }[bnd]], ['TEG', f(teg, 1) + ' eq. s'], ['TCG', f(tcg, 2) + ' eq. 10 °C cycles'], ['Share of session cycling', S.tcg_session ? pct(tcg / S.tcg_session, 0) : '—'], ['Start', f(S.start, 1) + ' °C'], ['Baseline', f(rep.baseline_c, 2) + ' °C'], ['Goals', `${S.verified} verified of ${S.goals}`]].map(([k, x]) => `<div class="card"><small>${k}</small><b>${x}</b></div>`).join('');
+    $('tcards').innerHTML = (S.page ? `<a class="card" href="${esc(S.page)}"><small>Thermal page</small><b>session ${S.session} →</b></a>` : '') + [['Boundary', { session: 'whole session', goal: 'goal windows', runs: 'model runs' }[bnd]], ['TEG', f(teg, 1) + ' eq. s'], ['TCG', f(tcg, 2) + ' eq. 10 °C cycles'], ['Share of session cycling', S.tcg_session ? pct(tcg / S.tcg_session, 0) : '—'], ['Start', f(S.start, 1) + ' °C'], ['Baseline', f(rep.baseline_c, 2) + ' °C'], ['Goals', `${S.verified} verified of ${S.goals}`]].map(([k, x]) => `<div class="card"><small>${k}</small><b>${x}</b></div>`).join('');
     $('tsvg').querySelectorAll('[data-goal]').forEach(el => el.onclick = () => showGoal(+el.dataset.goal));
     if (g0 && goals.some(g => g.id === g0)) showGoal(g0);
   };
@@ -215,7 +215,37 @@ export async function readingsTop() {
   const r = await getJSON(D + 'readings.json'), b = C.man?.baselines_c || {};
   return `<div class="panel"><h3>Baselines used</h3><p class="hg-cap"><i>One rule for every machine.</i> ${esc(r?.rule || 'The baseline is the 25th percentile of the store\'s idle before each workload window on the package sensor; a rising window is not idle and is excluded.')} Every campaign run is after the firmware update, so campaign values use the new firmware baseline.</p>
     <div class="scroll"><table><thead><tr><th>Machine and state</th><th>Baseline °C</th></tr></thead><tbody>${Object.entries(b).map(([k, x]) => `<tr><td class="left">${esc(k)}</td><td data-v="${x}">${f(x, 2)}</td></tr>`).join('')}</tbody></table></div>
-    ${r?.machines ? `<h3>Portability</h3><div class="scroll"><table><thead><tr><th>Machine</th><th>Sensor</th><th>Rate</th><th>Not shown</th></tr></thead><tbody>${r.machines.map(m => `<tr><td class="left">${esc(m.machine)}</td><td class="left">${esc(m.sensor)}</td><td class="left">${esc(m.rate)}</td><td class="left">${esc(m.hidden || '')}</td></tr>`).join('')}</tbody></table></div>` : ''}</div>`;
+    ${await machineCards(r?.machines || [])}
+    ${r?.machines?.length ? `<h3>Portability</h3><div class="scroll"><table><thead><tr><th>Machine</th><th>Sensor</th><th>Rate</th><th>Not shown</th></tr></thead><tbody>${r.machines.map(m => `<tr><td class="left">${esc(m.name)}</td><td class="left">${esc(m.sensor)}</td><td class="left">${esc(m.rate)}</td><td class="left">${esc(m.hidden || '')}</td></tr>`).join('')}</tbody></table></div>` : ''}</div>`;
+}
+
+// ---------- Machines: one page per machine, its summary and every session and goal page of its board run
+export async function machinesView(arg) {
+  await loadCampaign();
+  const r = (await getJSON(D + 'readings.json')) || {}, ms = r.machines || [], v = $('view');
+  if (!ms.length) { v.innerHTML = head('Machines', 'No machines in this build', ''); return; }
+  const m = ms.find(x => x.key === arg) || ms[0], b = await getJSON(`thermal/${m.key}/board.json`);
+  const bl = Object.entries(m.baselines_c || {}).map(([st, x]) => `${f(x, 2)} °C${st ? ' (' + esc(st) + ')' : ''}`).join(', ') || '—';
+  const n = x => (typeof x === 'number' ? f(x, Number.isInteger(x) ? 0 : 1) : esc(x ?? '—'));
+  v.innerHTML = `<div class="hg-tabs">${ms.map(x => `<a href="#machines/${esc(x.key)}" class="${x.key === m.key ? 'on' : ''}">${esc(x.name)}</a>`).join('')}</div>` +
+    head('Machine', esc(m.name), esc(m.description || '')) +
+    `<div class="cards">${[['Sessions', n(b?.sessions)], ['Goals', n(b?.goals)], ['Completed', n(b?.completed)], ['Verified', n(b?.correct)], ['Highest peak', n(b?.peak_c) + ' °C'], ['Baseline', bl], ['Sensor', esc(m.sensor || '—')], ['Sampling', esc(m.rate || '—')]].map(([a, x]) => `<div class="card"><small>${a}</small><b>${x}</b></div>`).join('')}</div>
+    ${m.hidden ? `<div class="note"><b>Not shown for this machine:</b> ${esc(m.hidden)}.</div>` : ''}
+    ${m.depth ? `<p><a href="#leaderboard">Leaderboard →</a> · <a href="#goals">Campaign goals →</a> · <a href="#replay">Replays →</a></p>` : ''}
+    <h2>Every session and goal page</h2><p class="status">Each page is self contained and works offline. <a href="thermal/${esc(m.key)}/index.html">Open the list in its own tab →</a></p>
+    ${b ? `<iframe src="thermal/${esc(m.key)}/index.html" title="thermal pages of ${esc(m.name)}" style="width:100%;height:78vh;border:1px solid var(--hg-line);border-radius:14px;background:transparent"></iframe>` : '<p class="status">No thermal pages for this machine in this build.</p>'}`;
+}
+
+// one card per machine from its thermal board run (thermal/<key>/board.json), linked to its pages
+async function machineCards(ms) {
+  const cards = [];
+  for (const m of ms) {
+    const b = await getJSON(`thermal/${m.key}/board.json`);
+    if (!b) continue;
+    const n = x => (typeof x === 'number' ? f(x, Number.isInteger(x) ? 0 : 1) : esc(x ?? '—'));
+    cards.push(`<a class="hg-card" href="#machines/${esc(m.key)}"><h3>${esc(m.name)}</h3><small>${n(b.sessions)} sessions · ${n(b.goals)} goals · ${n(b.completed)} completed · ${n(b.correct)} verified · peak ${n(b.peak_c)} °C</small><br><small>Open the machine →</small></a>`);
+  }
+  return cards.length ? `<h3>Machines</h3><p class="hg-cap"><i>Same method, ${cards.length} machines.</i> Each machine's thermal pages come from the same accounting run on its own store, with its own baseline.</p><div class="hg-cards4">${cards.join('')}</div>` : '';
 }
 
 // ---------- Plan: thermal card per task and setup, and the start-or-wait calculator

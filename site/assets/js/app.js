@@ -5,7 +5,7 @@ import { scatter, goalTrace, radar, spark, hbars, heat, heatScale, heatCurve } f
 import { runVerification } from './verify.js';
 import { learnView } from './learn.js';
 import { initTips, reveal } from './kit.js';
-import { cLeaderboard, cGoals, goalThermal, cCompare, traceView, boundaries, readingsTop, plan, trustTop, verifyTop, analysis, dataTop } from './campaign.js';
+import { cLeaderboard, cGoals, goalThermal, cCompare, traceView, boundaries, readingsTop, plan, trustTop, verifyTop, analysis, dataTop, machinesView } from './campaign.js';
 import { replayView } from './replay.js';
 import { landing } from './landing.js';
 
@@ -58,7 +58,7 @@ async function earlierHome(el) {
   const star = K.filter(g => g.trace).reduce((x, y) => (y.teg > (x?.teg ?? -1) ? y : x), null);
   el.innerHTML = `
     ${cards([['Goals', fmt(K.length)], ['Setups', nC, 'model and serving engine'], ['Tasks', nT], ['Entries per signature', SIG.length], ['Median peak, agent', fmt(ag.peak, 1) + ' °C', 'single call ' + fmt(li.peak, 1) + ' °C']])}
-    <p class="status">These come from the earlier, unverified populations (main population, pause sweep, repeat study), kept apart from the campaign.</p>
+    <p class="status">These come from the characterisation dataset (2,604 executions, 8 configurations, judged success), kept apart from the verified campaign.</p>
     <div class="grid3">
       <div class="panel finding"><div class="eyebrow">Energy is not exposure</div><div class="big grad">${pair ? `${signed(100 * (pair.tB / pair.tA - 1), 0)}% exposure` : 'Same energy'}</div><p>${pair ? `Two executions of one agentic task used ${fmt(pair.eA, 1)} and ${fmt(pair.eB, 1)} kJ, almost the same chip energy, but their thermal exposure differed by ${fmt(Math.abs(100 * (pair.tB / pair.tA - 1)), 0)}%. The curve, not the energy, sets the exposure.` : 'The paper\'s example pair appears here when its values are in the release.'}</p><a href="#goals">Open the goals →</a></div>
       <div class="panel finding"><div class="eyebrow">Model size is not heat</div><div class="big grad">${mis && qw ? fmt(mis / qw, 1) + '×' : '—'}</div><p>Exposure per scheduled hour of the smaller Mistral 7B against Qwen3 30B in the pause sessions. A small model that serves goals faster keeps the GPU busier and the chip hotter.</p><a href="#schedules">See the schedules →</a></div>
@@ -335,16 +335,20 @@ const addTop = html => { const lead = view().querySelector('.lead') || view().qu
 const home = () => landing(view(), earlierHome);
 const ROUTES = { home, tasks: tasksView, task: tasksView, leaderboard: a => cLeaderboard(a, leaderboard), row: a => rowView(decodeURIComponent(a)),
   compare: cCompare, levers: compare, goals: cGoals, egoals: goals, goal, signatures, retries, heatmap, schedules, physics,
-  goalthermal: goalThermal, trace: traceView, replay: replayView, boundaries, plan, analysis,
-  machine: async () => { machine(); addTop(await readingsTop()); }, readings: async () => { machine(); addTop(await readingsTop()); },
+  goalthermal: goalThermal, trace: traceView, replay: replayView, boundaries, plan, analysis, machines: machinesView,
+  machine: () => ROUTES.readings(), readings: async () => { machine(); const e = view().querySelector('.eyebrow'), h = view().querySelector('h1'), l = view().querySelector('.lead');
+    if (e) e.textContent = 'Readings'; if (h) h.textContent = 'Sensors, baselines and machines'; if (l) l.textContent = 'Which temperature every number uses, the baseline of each machine and firmware state, and the three machines the method runs on. The desktop GB10 is measured in depth; its thermal card follows the machine list.';
+    view().querySelectorAll('.note').forEach(n => { if (/More machines/.test(n.textContent)) n.remove(); });
+    addTop(await readingsTop()); },
   trust: async () => { trust(); addTop(await trustTop()); },
   verify: async () => { await runVerification(view(), { head, table, cards, sortable }); addTop(await verifyTop()); },
-  learn: () => learnView(view(), { head, table, sortable }), science, guide, data: async () => { await data(); addTop(await dataTop()); } };
-const NAV_OF = { row: 'leaderboard', goal: 'egoals', task: 'tasks', levers: 'compare', machine: 'readings' };
+  learn: async () => { await learnView(view(), { head, table, sortable }); const e = view().querySelector('.eyebrow'), h = view().querySelector('h1'); if (e) e.textContent = 'Query the data'; if (h && /learn/i.test(h.textContent)) h.textContent = 'Query the released data with SQL'; }, science, guide, data: async () => { await data(); addTop(await dataTop()); } };
+const NAV_OF = { row: 'leaderboard/earlier', goal: 'egoals', task: 'tasks', levers: 'compare', machine: 'readings' };
 async function route() {
   const [p, ...rest] = (location.hash.slice(1) || 'home').split('/');
   const arg = rest.join('/');
-  document.querySelectorAll('nav a').forEach(a => a.toggleAttribute('aria-current', a.hash === '#' + (NAV_OF[p] || p)));
+  const full = location.hash.slice(1) || 'home';
+  document.querySelectorAll('nav a').forEach(a => a.toggleAttribute('aria-current', a.hash === '#' + full || (!document.querySelector(`nav a[href="#${CSS.escape(full)}"]`) && a.hash === '#' + (NAV_OF[p] || p))));
   document.body.dataset.route = ROUTES[p] ? p : 'home';
   try { await (ROUTES[p] || home)(arg); } catch (e) { console.error(e); view().innerHTML = head('Error', 'Something went wrong', esc(e.message)); }
   reveal(view()); scrollTo({ top: 0 });
@@ -360,6 +364,10 @@ function machineSelect() {
   $('theme').before(sel);
 }
 initTips();
+import('./kit.js').then(async k => { const r = await k.getJSON(k.D + 'readings.json'); const ms = r?.machines || [];
+  const nav = document.getElementById('navmachines'); if (nav) nav.outerHTML = ms.map(m => `<a href="#machines/${k.esc(m.key)}">${k.esc(m.name)}</a>`).join('\n');
+  const ft = document.getElementById('footmachines'); if (ft && ms.length) ft.textContent = 'machines: ' + ms.map(m => m.name + (m.depth ? ' (in depth)' : '')).join(', ');
+  if (location.hash.startsWith('#machines')) route(); });
 import('./landing.js').then(async m => { const k = await import('./kit.js'); const t = await k.getJSON(k.D + 'particles.json'); const c = document.getElementById('hgsky'); if (c && t?.length) m.particles(c, t); });
 loadCore().then(async () => { machineSelect(); const sv = await json('data/suite/version.json', true); if (sv) $('ver').textContent += ` · suite ${sv.suite} (${sv.fingerprint})`; const man = await json('data/manifest.json', true); if (man?.release) $('ver').textContent = man.release; addEventListener('hashchange', route); route(); })
   .catch(e => { view().innerHTML = `<h1>Could not load the data</h1><p>${esc(e.message)}. If you opened the file directly, serve the folder instead: <code>python -m http.server</code> in <code>site/</code>.</p>`; });

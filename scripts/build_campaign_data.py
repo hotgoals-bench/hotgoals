@@ -268,7 +268,7 @@ def main():
     for name, obj in (("ramp.json", ramp_shape(a.ramp)), ("boundaries.json", bounds_shape(a.boundaries))):
         if obj is not None:
             files[name] = obj
-    files["readings.json"] = cfg.get("readings") or {}
+    files["readings.json"] = dict(cfg.get("readings") or {}, machines=cfg.get("machines") or [])
     files["trust.json"] = cfg.get("trust") or {}
     files["analysis.json"] = cfg.get("analysis") or {}
     files["links.json"] = cfg.get("links") or {}
@@ -281,7 +281,7 @@ def main():
     man = {"dataset": cfg["dataset"], "store_label": cfg.get("store_label"), "release": cfg.get("release"), "provisional": prov,
            "export_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "freeze_commit": cfg.get("freeze_commit"),
            "heatspan_version": None, "heatspan_param_hash": None,
-           "baselines_c": {"GB10 old firmware": 49.30, "GB10 new firmware": 43.6, "x86": 38.00, "M4": 39.41}, "files": sha}
+           "baselines_c": {(m["name"] + (" " + st if st else "")): v for m in (cfg.get("machines") or []) for st, v in (m.get("baselines_c") or {}).items()}, "files": sha}
     stamp = pathlib.Path(a.replays) / "stamp.json" if a.replays else None
     if stamp and stamp.exists():
         man.update({k: v for k, v in json.loads(stamp.read_text()).items() if k in ("heatspan_version", "heatspan_param_hash", "baselines_c")})
