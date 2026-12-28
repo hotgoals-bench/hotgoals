@@ -5,7 +5,7 @@ import { scatter, goalTrace, radar, spark, hbars, heat, heatScale, heatCurve } f
 import { runVerification } from './verify.js';
 import { learnView } from './learn.js';
 import { initTips, reveal } from './kit.js';
-import { cLeaderboard, cGoals, goalThermal, cCompare, traceView, boundaries, readingsTop, plan, trustTop, verifyTop, analysis, dataTop, machinesView, cSignatures } from './campaign.js';
+import { cLeaderboard, cGoals, goalThermal, cCompare, traceView, boundaries, readingsTop, plan, trustTop, verifyTop, analysis, dataTop, machinesView, cSignatures, studyHub } from './campaign.js';
 import { replayView } from './replay.js';
 import { landing } from './landing.js';
 
@@ -334,7 +334,7 @@ async function data() {
 const addTop = html => { const lead = view().querySelector('.lead') || view().querySelector('h1'); (lead || view()).insertAdjacentHTML(lead ? 'afterend' : 'afterbegin', html); };
 const home = () => landing(view(), earlierHome);
 const ROUTES = { home, tasks: tasksView, task: tasksView, leaderboard: a => cLeaderboard(a, leaderboard), row: a => rowView(decodeURIComponent(a)),
-  compare: cCompare, levers: compare, goals: cGoals, egoals: goals, goal, signatures: cSignatures, esignatures: signatures, retries, heatmap, schedules, physics,
+  compare: cCompare, levers: compare, goals: cGoals, egoals: goals, goal, signatures: cSignatures, esignatures: signatures, study: studyHub, retries, heatmap, schedules, physics,
   goalthermal: goalThermal, trace: traceView, replay: replayView, boundaries, plan, analysis, machines: machinesView,
   machine: () => ROUTES.readings(), readings: async () => { machine(); const e = view().querySelector('.eyebrow'), h = view().querySelector('h1'), l = view().querySelector('.lead');
     if (e) e.textContent = 'Readings'; if (h) h.textContent = 'Sensors, baselines and machines'; if (l) l.textContent = 'Which temperature every number uses, the baseline of each machine and firmware state, and the three machines the method runs on. The desktop GB10 is measured in depth; its thermal card follows the machine list.';
