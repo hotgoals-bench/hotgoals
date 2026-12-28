@@ -6,11 +6,13 @@ import { C, D, loadCampaign, getGz, esc, f, tempColor, OUTCOME, reduced, sel } f
 
 const $ = id => document.getElementById(id);
 const SPEEDS = [1, 10, 60, 300];
-const LANES = [['goal', 'Goals'], ['attempt', 'Attempts'], ['call', 'Model calls'], ['tool', 'Tools and waits'], ['guard', 'Guard']];
-const laneOf = e => ({ goal_start: 'goal', goal_end: 'goal', attempt: 'attempt', retry: 'attempt', prefill: 'call', decode: 'call', tool: 'tool', rest: 'tool', gate_wait: 'tool', guard_stop: 'guard', guard_resume: 'guard' }[e.kind]);
-const EVC = { prefill: '#8b6cf0', decode: '#3d8bd9', tool: '#33c3d6', rest: '#5b7bb5', gate_wait: '#5b7bb5', retry: '#e0a83a', attempt: '#9db0d6', guard_stop: '#e8423a', guard_resume: '#2fb57c', session_start: '#9db0d6', session_end: '#9db0d6' };
+const LANES = [['goal', 'Goals'], ['attempt', 'Attempts'], ['call', 'Model runs and calls'], ['tool', 'Tools, waits, pauses'], ['guard', 'Guard']];
+const laneOf = e => ({ goal_start: 'goal', goal_end: 'goal', attempt: 'attempt', retry: 'attempt', prefill: 'call', decode: 'call', run: 'call', tool: 'tool', rest: 'tool', gate_wait: 'tool', guard_stop: 'guard', guard_resume: 'guard' }[e.kind]);
+const EVC = { run: '#3d8bd9', prefill: '#8b6cf0', decode: '#3d8bd9', tool: '#33c3d6', rest: '#5b7bb5', gate_wait: '#5b7bb5', retry: '#e0a83a', attempt: '#9db0d6', guard_stop: '#e8423a', guard_resume: '#2fb57c', session_start: '#9db0d6', session_end: '#9db0d6' };
 
 // windows for each level: [t0, t1, label]
+// weight of one cycle: the library's own when given, else (range/10)^2 with a half cycle counting 0.5
+export const cw = c => c.w != null ? c.w : (c.range_c / 10) ** 2 * (c.half ? 0.5 : 1);
 export function windowsOf(rep, level) {
   const ev = rep.events, n = rep.temp_c.length;
   const goalEnds = new Map(ev.filter(e => e.kind === 'goal_end').map(e => [e.goal_id, e]));
@@ -55,14 +57,21 @@ export class Replay {
     // samples k with w0 <= k < t are counted; cumulative arrays are inclusive of their index
     const r = this.rep, i = Math.min(this.w1 - 1, Math.ceil(this.t) - 1), i0 = this.w0 - 1, iNow = Math.min(r.temp_c.length - 1, Math.floor(this.t));
     const cum = (arr, j) => j < 0 ? 0 : arr[Math.min(arr.length - 1, j)] ?? 0;
-    const teg = cum(r.exposure_cum, i) - cum(r.exposure_cum, i0), en = cum(r.energy_cum_j, i) - cum(r.energy_cum_j, i0);
-    const cyc = r.cycles.filter(c => c.t_open >= this.w0 && c.t_close < this.w1 && c.t_close <= this.t);
-    const tcg = cyc.reduce((s, c) => s + (c.range_c / 10) ** 2 * (c.half ? 0.5 : 1), 0);
+    const ev0 = r.events.filter(e => e.t >= this.w0 && e.t <= this.t);
+    const ended = ev0.filter(e => e.kind === 'goal_end');
+    // per second exposure from the thermal library; without it the counter steps at each goal's end
+    let teg = r.exposure_cum ? cum(r.exposure_cum, i) - cum(r.exposure_cum, i0) : ended.reduce((s, e) => s + (r.goal_values?.[e.goal_id]?.teg ?? 0), 0);
+    const en = r.energy_cum_j ? cum(r.energy_cum_j, i) - cum(r.energy_cum_j, i0) : ended.reduce((s, e) => s + (e.energy_j || 0), 0);
+    const cyc = r.cycles.filter(c => c.t_open >= this.w0 && c.t_close <= this.w1 && c.t_close <= this.t);
+    let tcg = cyc.reduce((s, c) => s + cw(c), 0);
+    // at the end of a goal window the counters show the goal's released values exactly (parity with the leaderboard)
+    const gv = this.win[3] != null && this.t >= this.w1 - 1e-9 ? r.goal_values?.[this.win[3]] : null;
+    if (gv) { if (gv.teg != null) teg = gv.teg; if (gv.tcg != null) tcg = gv.tcg; }
     let above = 0; for (let k = this.w0; k <= i; k++) if (r.temp_c[k] > 85) above++;
-    const ev = r.events.filter(e => e.t >= this.w0 && e.t <= this.t);
+    const ev = ev0;
     const tok = ev.filter(e => e.kind === 'decode' && e.end <= this.t + 1e-9).reduce((s, e) => s + (e.tokens || 0), 0);
     const ends = ev.filter(e => e.kind === 'goal_end');
-    return { teg, tcg, above, en, tok, done: ends.filter(e => e.completed).length, ver: ends.filter(e => e.verified).length, temp: r.temp_c[iNow], pw: r.power_w[iNow] };
+    return { teg, tcg, above, en, tok, done: ends.filter(e => e.completed).length, ver: ends.filter(e => e.verified).length, temp: r.temp_c[iNow], pw: (r.power_w || [])[iNow] };
   }
   background(W, H, dpr) {
     const r = this.rep, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
@@ -87,10 +96,10 @@ export class Replay {
     g.font = `${9.5 * dpr}px Manrope`;
     LANES.forEach(([, lab], li) => { const y = li * 18 * dpr + 3 * dpr, tw = g.measureText(lab).width; g.fillStyle = 'rgba(11,16,32,.78)'; g.fillRect(1 * dpr, y + 1 * dpr, tw + 6 * dpr, 13 * dpr); g.fillStyle = '#c7d4f2'; g.fillText(lab, 4 * dpr, y + 11 * dpr); });
     // power
-    const pmax = Math.max(...r.power_w.slice(this.v0, this.v1).filter(x => x != null), 1), py = H - 16 * dpr;
+    const pw_ = (r.power_w || []).slice(this.v0, this.v1).filter(x => x != null), pmax = Math.max(...pw_, 1), py = H - 16 * dpr;
     g.strokeStyle = '#33c3d6'; g.lineWidth = 1.2 * dpr; g.beginPath(); let pen = false;
-    for (let k = this.v0; k < this.v1; k++) { const p = r.power_w[k]; if (p == null) { pen = false; continue; } const x = X(k), y = py - p / pmax * (pw - 6 * dpr); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; } g.stroke();
-    g.fillStyle = '#33c3d6'; g.font = `${9.5 * dpr}px Manrope`; g.fillText(`package power (max ${f(pmax, 0)} W)`, 3 * dpr, H - 3 * dpr);
+    for (let k = this.v0; k < this.v1 && pw_.length; k++) { const p = r.power_w[k]; if (p == null) { pen = false; continue; } const x = X(k), y = py - p / pmax * (pw - 6 * dpr); pen ? g.lineTo(x, y) : g.moveTo(x, y); pen = true; } g.stroke();
+    g.fillStyle = '#33c3d6'; g.font = `${9.5 * dpr}px Manrope`; g.fillText(pw_.length ? `package power (max ${f(pmax, 0)} W)` : 'package power not in this release', 3 * dpr, H - 3 * dpr);
     return { cv, X, Y, plot };
   }
   draw() {
@@ -148,7 +157,7 @@ export async function replayView(arg) {
   const sid = +parts[1] || C.sessions[0]?.session, gid = +parts[2] || null;
   v.innerHTML = `<div class="eyebrow">Replay</div><h1>Play a recording back</h1><p class="lead">The hottest-sensor trace advances with the cursor; goals, attempts, model calls (prefill and decode), tools, rests and guard stops run above it; package power below. Counters accumulate as it plays and rainflow cycles appear the moment they close. Keyboard: space, arrows, 1 to 4 for speed.</p>
     <div class="controls">${sel('rl', 'Level', { session: 'Session', goal: 'Goal', attempt: 'Attempt', run: 'Model run', call: 'Model call' }, level)}${sel('rs', 'Session', Object.fromEntries(C.sessions.map(s => [s.session, `${s.session} · r${s.round} · ${s.model} ${s.precision} · ${s.suite}`])), sid)}<label>Window<select id="rw"></select></label></div>
-    <div class="chips"><a href="#replay/fig1"><button>Figure 1 pair</button></a> <a href="#replay/fig2"><button>Figure 2 schedules</button></a> <a href="#replay/rounds/${gid || ''}"><button>Same goal in three rounds</button></a></div>
+    <div class="chips">${(C.figs.fig1_pair || []).every(g => C.byId.has(g)) ? '<a href="#replay/fig1"><button>Figure 1 pair</button></a> ' : ''}<a href="#replay/fig2"><button>Figure 2 schedules</button></a> <a href="#replay/rounds/${gid || ''}"><button>Same goal in three rounds</button></a></div>
     <div class="hg-rp" id="rp"><p class="status">Loading…</p></div>`;
   let player;
   const load = async () => {

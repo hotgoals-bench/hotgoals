@@ -201,18 +201,25 @@ async function tasksView(arg) {
 
 // ---------- Signatures
 async function signatures(arg) {
-  const K = S.kept, ref = sigRef(K), ids = (arg ? decodeURIComponent(arg).split(',').map(Number) : []).filter(i => S.byId.has(i)).slice(0, 3);
-  const pick = ids.length ? ids : [K.reduce((a, b) => (b.teg > a.teg ? b : a), K[0])?.id, K.find(g => g.wf === 'linear')?.id].filter(Boolean);
+  const K = S.kept, ref = sigRef(K), pick = (arg ? decodeURIComponent(arg).split(',').map(Number) : []).filter(i => S.byId.has(i)).slice(0, 3);
   const colors = ['var(--accent)', 'var(--cool)', 'var(--hot)'];
-  view().innerHTML = head('Signatures', 'Every goal signs its heat', 'Like a handwritten signature, the temperature curve records how a goal ran. The ten entries reduce it to a fingerprint. Overlay up to three goals, or browse typical signatures by goal type.') +
-    `<div class="controls"><label>Goal ids (comma separated, up to 3)<input id="ids" value="${pick.join(',')}" size="24"></label><button class="primary" id="go">Compare</button></div>
-    <div class="grid2"><div class="panel chart">${radar(SIG.map(x => x[1]), pick.map((id, i) => ({ vals: sigNorm(S.byId.get(id), ref), color: colors[i], label: 'goal ' + id })))}<div class="legend">${pick.map((id, i) => `<span><i style="background:${colors[i]}"></i><a href="#goal/${id}">goal ${id}</a> · ${esc(S.byId.get(id).task)} · ${wfLabel(S.byId.get(id).wf)}</span>`).join('')}</div></div>
-    <div class="panel">${table(['Entry', ...pick.map(id => 'Goal ' + id)], SIG.map(([k, l, u]) => [{ h: `<b>${l}</b>`, v: l, left: true }, ...pick.map(id => fmt(S.byId.get(id)[k], u === '°C/s' ? 2 : u === '°C' ? 1 : 0))]))}</div></div>
+  // goals grouped by task, each option names the goal, its setup and workflow; nothing is chosen until the reader picks
+  const byTask = [...group(K, g => g.task)].sort((a, b) => a[0].localeCompare(b[0]));
+  const opts = sel => `<option value="">choose a goal</option>` + byTask.map(([t, gs]) => `<optgroup label="${esc(t)}">${gs.map(g => `<option value="${g.id}"${g.id === sel ? ' selected' : ''}>${g.id} · ${esc(cfgName(g))} · ${wfLabel(g.wf)}</option>`).join('')}</optgroup>`).join('');
+  view().innerHTML = head('Signatures', 'Every goal signs its heat', `Like a handwritten signature, the temperature curve records how a goal ran. The ${SIG.length} entries reduce it to a fingerprint. Pick up to three goals to overlay, or browse typical signatures by goal type.`) +
+    `<div class="controls">${[0, 1, 2].map(i => `<label>Goal ${i + 1}<select id="sg${i}">${opts(pick[i])}</select></label>`).join('')}</div><div id="sgout"></div>
     <h2>Gallery: the median signature of each goal type</h2><div class="gallery" id="gal"></div>`;
-  $('go').onclick = () => { location.hash = 'signatures/' + encodeURIComponent($('ids').value.replace(/\s/g, '')); };
+  const show = () => {
+    const ids = [0, 1, 2].map(i => +$('sg' + i).value).filter(Boolean);
+    history.replaceState(null, '', '#signatures' + (ids.length ? '/' + ids.join(',') : ''));
+    $('sgout').innerHTML = ids.length ? `<div class="grid2"><div class="panel chart">${radar(SIG.map(x => x[1]), ids.map((id, i) => ({ vals: sigNorm(S.byId.get(id), ref), color: colors[i], label: 'goal ' + id })))}<div class="legend">${ids.map((id, i) => `<span><i style="background:${colors[i]}"></i><a href="#goal/${id}">goal ${id}</a> · ${esc(S.byId.get(id).task)} · ${wfLabel(S.byId.get(id).wf)}</span>`).join('')}</div></div>
+      <div class="panel">${table(['Entry', ...ids.map(id => 'Goal ' + id)], SIG.map(([k, l, u]) => [{ h: `<b>${l}</b>`, v: l, left: true }, ...ids.map(id => fmt(S.byId.get(id)[k], u === '°C/s' ? 2 : u === '°C' ? 1 : 0))]))}</div></div>` : '<p class="status">Choose one to three goals above to overlay their signatures.</p>';
+    sortable($('sgout'));
+  };
+  [0, 1, 2].forEach(i => $('sg' + i).onchange = show);
+  show();
   const types = [...group(K, g => g.type)].sort((a, b) => b[1].length - a[1].length);
   $('gal').innerHTML = types.map(([t, gs]) => { const vals = SIG.map(([k]) => { const v = median(gs.map(g => g[k])), r = ref[k]; return (v - r.lo) / ((r.hi - r.lo) || 1); }); return `<div class="panel"><b>${esc(t)}</b> <small class="status">${gs.length} goals · peak ${fmt(median(gs.map(g => g.peak)), 1)} °C</small>${radar(SIG.map(x => x[1].split(' ')[0]), [{ vals, color: heat(Math.min(1, median(gs.map(g => g.peak - 50)) / 45)), label: t }], { size: 220 })}</div>`; }).join('');
-  sortable();
 }
 
 // ---------- Heat map
@@ -338,6 +345,7 @@ async function route() {
   const [p, ...rest] = (location.hash.slice(1) || 'home').split('/');
   const arg = rest.join('/');
   document.querySelectorAll('nav a').forEach(a => a.toggleAttribute('aria-current', a.hash === '#' + (NAV_OF[p] || p)));
+  document.body.dataset.route = ROUTES[p] ? p : 'home';
   try { await (ROUTES[p] || home)(arg); } catch (e) { console.error(e); view().innerHTML = head('Error', 'Something went wrong', esc(e.message)); }
   reveal(view()); scrollTo({ top: 0 });
 }
@@ -352,5 +360,6 @@ function machineSelect() {
   $('theme').before(sel);
 }
 initTips();
+import('./landing.js').then(async m => { const k = await import('./kit.js'); const t = await k.getJSON(k.D + 'particles.json'); const c = document.getElementById('hgsky'); if (c && t?.length) m.particles(c, t); });
 loadCore().then(async () => { machineSelect(); const sv = await json('data/suite/version.json', true); if (sv) $('ver').textContent += ` · suite ${sv.suite} (${sv.fingerprint})`; const man = await json('data/manifest.json', true); if (man?.release) $('ver').textContent = man.release; addEventListener('hashchange', route); route(); })
   .catch(e => { view().innerHTML = `<h1>Could not load the data</h1><p>${esc(e.message)}. If you opened the file directly, serve the folder instead: <code>python -m http.server</code> in <code>site/</code>.</p>`; });

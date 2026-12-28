@@ -1,0 +1,2216 @@
+{
+ "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+ "machines": [
+  "GB10 (GN100)"
+ ],
+ "sessions": 55,
+ "goals": 748,
+ "completed": 634,
+ "correct": 603,
+ "failed_midway": 114,
+ "retries": 0,
+ "law_rows_failing": 3546,
+ "peak_c": 94.4,
+ "session_rows": {
+  "497": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_497.html'>497</a>",
+    "GB10 (GN100)",
+    "Qwen3 30B A3B Instruct 2507 FP8 (vLLM GPU)",
+    "96",
+    "38",
+    "38",
+    "38",
+    "0",
+    "0",
+    "5804.4",
+    "151.15",
+    "152.7",
+    "3.98",
+    "87.2",
+    "0",
+    "<span style='color:#ef4b55'>190</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 38,
+    "completed": 38,
+    "correct": 38,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 87.2,
+    "law_rows_failing": 190
+   }
+  },
+  "498": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_498.html'>498</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "57.4",
+    "0.15",
+    "n/a",
+    "n/a",
+    "51.7",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 51.7,
+    "law_rows_failing": 3
+   }
+  },
+  "500": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_500.html'>500</a>",
+    "GB10 (GN100)",
+    "Qwen3 30B A3B Instruct 2507 FP8 (vLLM GPU)",
+    "68",
+    "20",
+    "8",
+    "7",
+    "12",
+    "0",
+    "4072.4",
+    "117.44",
+    "581.8",
+    "16.78",
+    "80.7",
+    "0",
+    "<span style='color:#ef4b55'>80</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 20,
+    "completed": 8,
+    "correct": 7,
+    "failed_midway": 12,
+    "retries": 0,
+    "peak_c": 80.7,
+    "law_rows_failing": 80
+   }
+  },
+  "501": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_501.html'>501</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "43.8",
+    "0.14",
+    "n/a",
+    "n/a",
+    "50.7",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 50.7,
+    "law_rows_failing": 3
+   }
+  },
+  "503": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_503.html'>503</a>",
+    "GB10 (GN100)",
+    "Qwen3 30B A3B Instruct 2507 FP8 (vLLM GPU)",
+    "68",
+    "22",
+    "22",
+    "22",
+    "0",
+    "0",
+    "3522.7",
+    "96.59",
+    "160.1",
+    "4.39",
+    "91.8",
+    "6",
+    "<span style='color:#ef4b55'>88</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 22,
+    "completed": 22,
+    "correct": 22,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 91.8,
+    "law_rows_failing": 88
+   }
+  },
+  "504": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_504.html'>504</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "108.3",
+    "4.24",
+    "n/a",
+    "n/a",
+    "62.5",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 62.5,
+    "law_rows_failing": 3
+   }
+  },
+  "506": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_506.html'>506</a>",
+    "GB10 (GN100)",
+    "Qwen3 30B A3B Instruct 2507 FP8 (vLLM GPU)",
+    "47",
+    "8",
+    "8",
+    "4",
+    "0",
+    "0",
+    "1189.6",
+    "38.80",
+    "297.4",
+    "9.70",
+    "72.9",
+    "0",
+    "<span style='color:#ef4b55'>32</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 8,
+    "completed": 8,
+    "correct": 4,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 72.9,
+    "law_rows_failing": 32
+   }
+  },
+  "507": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_507.html'>507</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "47.2",
+    "0.17",
+    "n/a",
+    "n/a",
+    "51.7",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 51.7,
+    "law_rows_failing": 3
+   }
+  },
+  "509": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_509.html'>509</a>",
+    "GB10 (GN100)",
+    "Mistral 7B Instruct (vLLM GPU)",
+    "128",
+    "38",
+    "38",
+    "36",
+    "0",
+    "0",
+    "31850.4",
+    "272.77",
+    "884.7",
+    "7.58",
+    "91.7",
+    "1277",
+    "<span style='color:#ef4b55'>197</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 38,
+    "completed": 38,
+    "correct": 36,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 91.7,
+    "law_rows_failing": 197
+   }
+  },
+  "510": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_510.html'>510</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "20.3",
+    "0.00",
+    "n/a",
+    "n/a",
+    "48.7",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 48.7,
+    "law_rows_failing": 3
+   }
+  },
+  "512": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_512.html'>512</a>",
+    "GB10 (GN100)",
+    "Mistral 7B Instruct (vLLM GPU)",
+    "89",
+    "22",
+    "22",
+    "22",
+    "0",
+    "0",
+    "13535.3",
+    "187.32",
+    "615.2",
+    "8.51",
+    "94.4",
+    "276",
+    "<span style='color:#ef4b55'>93</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 22,
+    "completed": 22,
+    "correct": 22,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 94.4,
+    "law_rows_failing": 93
+   }
+  },
+  "513": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_513.html'>513</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "-28.6",
+    "0.17",
+    "n/a",
+    "n/a",
+    "44.7",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 44.7,
+    "law_rows_failing": 3
+   }
+  },
+  "515": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_515.html'>515</a>",
+    "GB10 (GN100)",
+    "Qwen3 4B Instruct 2507 FP8 (vLLM GPU, quantization pair)",
+    "96",
+    "38",
+    "38",
+    "38",
+    "0",
+    "0",
+    "4303.1",
+    "138.71",
+    "113.2",
+    "3.65",
+    "84.0",
+    "0",
+    "<span style='color:#ef4b55'>190</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 38,
+    "completed": 38,
+    "correct": 38,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 84.0,
+    "law_rows_failing": 190
+   }
+  },
+  "516": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_516.html'>516</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "18.9",
+    "0.16",
+    "n/a",
+    "n/a",
+    "49.6",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 49.6,
+    "law_rows_failing": 3
+   }
+  },
+  "518": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_518.html'>518</a>",
+    "GB10 (GN100)",
+    "Qwen3 4B Instruct 2507 FP8 (vLLM GPU, quantization pair)",
+    "67",
+    "20",
+    "7",
+    "6",
+    "13",
+    "0",
+    "2780.8",
+    "110.68",
+    "463.5",
+    "18.45",
+    "80.0",
+    "0",
+    "<span style='color:#ef4b55'>80</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 20,
+    "completed": 7,
+    "correct": 6,
+    "failed_midway": 13,
+    "retries": 0,
+    "peak_c": 80.0,
+    "law_rows_failing": 80
+   }
+  },
+  "519": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_519.html'>519</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "-6.9",
+    "0.14",
+    "n/a",
+    "n/a",
+    "46.7",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 46.7,
+    "law_rows_failing": 3
+   }
+  },
+  "521": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_521.html'>521</a>",
+    "GB10 (GN100)",
+    "Qwen3 4B Instruct 2507 FP8 (vLLM GPU, quantization pair)",
+    "69",
+    "22",
+    "22",
+    "22",
+    "0",
+    "0",
+    "4421.8",
+    "116.06",
+    "201.0",
+    "5.28",
+    "87.7",
+    "29",
+    "<span style='color:#ef4b55'>88</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 22,
+    "completed": 22,
+    "correct": 22,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 87.7,
+    "law_rows_failing": 88
+   }
+  },
+  "522": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_522.html'>522</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "70.6",
+    "0.53",
+    "n/a",
+    "n/a",
+    "57.8",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 57.8,
+    "law_rows_failing": 3
+   }
+  },
+  "524": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_524.html'>524</a>",
+    "GB10 (GN100)",
+    "Qwen3 4B Instruct 2507 FP8 (vLLM GPU, quantization pair)",
+    "47",
+    "8",
+    "8",
+    "5",
+    "0",
+    "0",
+    "1430.5",
+    "45.91",
+    "286.1",
+    "9.18",
+    "77.1",
+    "0",
+    "<span style='color:#ef4b55'>32</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 8,
+    "completed": 8,
+    "correct": 5,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 77.1,
+    "law_rows_failing": 32
+   }
+  },
+  "525": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_525.html'>525</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "48.0",
+    "0.20",
+    "n/a",
+    "n/a",
+    "52.0",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 52.0,
+    "law_rows_failing": 3
+   }
+  },
+  "527": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_527.html'>527</a>",
+    "GB10 (GN100)",
+    "Qwen3 4B Instruct 2507 bf16 (vLLM GPU, RAF pilot candidate)",
+    "116",
+    "38",
+    "38",
+    "37",
+    "0",
+    "0",
+    "20298.4",
+    "241.12",
+    "548.6",
+    "6.52",
+    "90.6",
+    "563",
+    "<span style='color:#ef4b55'>193</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 38,
+    "completed": 38,
+    "correct": 37,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 90.6,
+    "law_rows_failing": 193
+   }
+  },
+  "528": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_528.html'>528</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "92.7",
+    "0.17",
+    "n/a",
+    "n/a",
+    "53.7",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 53.7,
+    "law_rows_failing": 3
+   }
+  },
+  "530": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_530.html'>530</a>",
+    "GB10 (GN100)",
+    "Qwen3 4B Instruct 2507 bf16 (vLLM GPU, RAF pilot candidate)",
+    "76",
+    "20",
+    "7",
+    "6",
+    "13",
+    "0",
+    "7606.3",
+    "140.25",
+    "1267.7",
+    "23.37",
+    "85.6",
+    "4",
+    "<span style='color:#ef4b55'>80</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 20,
+    "completed": 7,
+    "correct": 6,
+    "failed_midway": 13,
+    "retries": 0,
+    "peak_c": 85.6,
+    "law_rows_failing": 80
+   }
+  },
+  "531": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_531.html'>531</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "47.3",
+    "0.17",
+    "n/a",
+    "n/a",
+    "51.7",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 51.7,
+    "law_rows_failing": 3
+   }
+  },
+  "533": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_533.html'>533</a>",
+    "GB10 (GN100)",
+    "Qwen3 4B Instruct 2507 bf16 (vLLM GPU, RAF pilot candidate)",
+    "79",
+    "22",
+    "22",
+    "22",
+    "0",
+    "0",
+    "10634.9",
+    "143.57",
+    "483.4",
+    "6.53",
+    "90.1",
+    "209",
+    "<span style='color:#ef4b55'>90</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 22,
+    "completed": 22,
+    "correct": 22,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 90.1,
+    "law_rows_failing": 90
+   }
+  },
+  "534": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_534.html'>534</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "46.9",
+    "0.17",
+    "n/a",
+    "n/a",
+    "51.7",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 51.7,
+    "law_rows_failing": 3
+   }
+  },
+  "536": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_536.html'>536</a>",
+    "GB10 (GN100)",
+    "Qwen3 4B Instruct 2507 bf16 (vLLM GPU, RAF pilot candidate)",
+    "50",
+    "8",
+    "8",
+    "5",
+    "0",
+    "0",
+    "2563.4",
+    "57.06",
+    "512.7",
+    "11.41",
+    "81.2",
+    "0",
+    "<span style='color:#ef4b55'>32</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 8,
+    "completed": 8,
+    "correct": 5,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 81.2,
+    "law_rows_failing": 32
+   }
+  },
+  "537": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_537.html'>537</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "60.7",
+    "0.26",
+    "n/a",
+    "n/a",
+    "53.1",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 53.1,
+    "law_rows_failing": 3
+   }
+  },
+  "541": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_541.html'>541</a>",
+    "GB10 (GN100)",
+    "Qwen3 4B Instruct 2507 bf16 (vLLM GPU, RAF pilot candidate)",
+    "111",
+    "38",
+    "38",
+    "37",
+    "0",
+    "0",
+    "9441.1",
+    "192.73",
+    "255.2",
+    "5.21",
+    "86.6",
+    "1",
+    "<span style='color:#ef4b55'>190</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 38,
+    "completed": 38,
+    "correct": 37,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 86.6,
+    "law_rows_failing": 190
+   }
+  },
+  "542": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_542.html'>542</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "-0.5",
+    "0.18",
+    "n/a",
+    "n/a",
+    "47.7",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 47.7,
+    "law_rows_failing": 3
+   }
+  },
+  "544": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_544.html'>544</a>",
+    "GB10 (GN100)",
+    "Qwen3 4B Instruct 2507 bf16 (vLLM GPU, RAF pilot candidate)",
+    "75",
+    "20",
+    "7",
+    "6",
+    "13",
+    "0",
+    "4928.1",
+    "138.64",
+    "821.3",
+    "23.11",
+    "80.1",
+    "0",
+    "<span style='color:#ef4b55'>80</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 20,
+    "completed": 7,
+    "correct": 6,
+    "failed_midway": 13,
+    "retries": 0,
+    "peak_c": 80.1,
+    "law_rows_failing": 80
+   }
+  },
+  "545": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_545.html'>545</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "-25.5",
+    "0.00",
+    "n/a",
+    "n/a",
+    "44.7",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 44.7,
+    "law_rows_failing": 3
+   }
+  },
+  "547": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_547.html'>547</a>",
+    "GB10 (GN100)",
+    "Qwen3 30B A3B Instruct 2507 FP8 (vLLM GPU)",
+    "95",
+    "38",
+    "38",
+    "38",
+    "0",
+    "0",
+    "2345.7",
+    "123.74",
+    "61.7",
+    "3.26",
+    "77.3",
+    "0",
+    "<span style='color:#ef4b55'>190</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 38,
+    "completed": 38,
+    "correct": 38,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 77.3,
+    "law_rows_failing": 190
+   }
+  },
+  "548": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_548.html'>548</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "-6.0",
+    "0.00",
+    "n/a",
+    "n/a",
+    "46.7",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 46.7,
+    "law_rows_failing": 3
+   }
+  },
+  "550": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_550.html'>550</a>",
+    "GB10 (GN100)",
+    "Qwen3 30B A3B Instruct 2507 FP8 (vLLM GPU)",
+    "68",
+    "20",
+    "8",
+    "7",
+    "12",
+    "0",
+    "1512.4",
+    "96.31",
+    "216.1",
+    "13.76",
+    "72.4",
+    "0",
+    "<span style='color:#ef4b55'>80</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 20,
+    "completed": 8,
+    "correct": 7,
+    "failed_midway": 12,
+    "retries": 0,
+    "peak_c": 72.4,
+    "law_rows_failing": 80
+   }
+  },
+  "551": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_551.html'>551</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "-26.0",
+    "0.00",
+    "n/a",
+    "n/a",
+    "44.7",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 44.7,
+    "law_rows_failing": 3
+   }
+  },
+  "553": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_553.html'>553</a>",
+    "GB10 (GN100)",
+    "Mistral 7B Instruct (vLLM GPU)",
+    "128",
+    "38",
+    "38",
+    "35",
+    "0",
+    "0",
+    "22252.2",
+    "279.19",
+    "635.8",
+    "7.98",
+    "90.9",
+    "573",
+    "<span style='color:#ef4b55'>190</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 38,
+    "completed": 38,
+    "correct": 35,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 90.9,
+    "law_rows_failing": 190
+   }
+  },
+  "554": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_554.html'>554</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "17.0",
+    "0.20",
+    "n/a",
+    "n/a",
+    "49.3",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 49.3,
+    "law_rows_failing": 3
+   }
+  },
+  "556": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_556.html'>556</a>",
+    "GB10 (GN100)",
+    "Qwen3 4B Instruct 2507 FP8 (vLLM GPU, quantization pair)",
+    "95",
+    "38",
+    "38",
+    "37",
+    "0",
+    "0",
+    "2816.5",
+    "119.10",
+    "76.1",
+    "3.22",
+    "77.4",
+    "0",
+    "<span style='color:#ef4b55'>190</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 38,
+    "completed": 38,
+    "correct": 37,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 77.4,
+    "law_rows_failing": 190
+   }
+  },
+  "557": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_557.html'>557</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "4.1",
+    "0.00",
+    "n/a",
+    "n/a",
+    "47.7",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 47.7,
+    "law_rows_failing": 3
+   }
+  },
+  "559": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_559.html'>559</a>",
+    "GB10 (GN100)",
+    "Qwen3 4B Instruct 2507 FP8 (vLLM GPU, quantization pair)",
+    "67",
+    "20",
+    "7",
+    "6",
+    "13",
+    "0",
+    "1358.2",
+    "87.50",
+    "226.4",
+    "14.58",
+    "73.2",
+    "0",
+    "<span style='color:#ef4b55'>80</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 20,
+    "completed": 7,
+    "correct": 6,
+    "failed_midway": 13,
+    "retries": 0,
+    "peak_c": 73.2,
+    "law_rows_failing": 80
+   }
+  },
+  "560": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_560.html'>560</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "-19.8",
+    "0.18",
+    "n/a",
+    "n/a",
+    "45.7",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 45.7,
+    "law_rows_failing": 3
+   }
+  },
+  "562": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_562.html'>562</a>",
+    "GB10 (GN100)",
+    "Qwen3 4B Instruct 2507 FP8 (vLLM GPU, quantization pair)",
+    "96",
+    "38",
+    "38",
+    "37",
+    "0",
+    "0",
+    "4816.8",
+    "137.47",
+    "130.2",
+    "3.72",
+    "80.0",
+    "0",
+    "<span style='color:#ef4b55'>190</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 38,
+    "completed": 38,
+    "correct": 37,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 80.0,
+    "law_rows_failing": 190
+   }
+  },
+  "563": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_563.html'>563</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "143.2",
+    "0.00",
+    "n/a",
+    "n/a",
+    "52.8",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 52.8,
+    "law_rows_failing": 3
+   }
+  },
+  "565": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_565.html'>565</a>",
+    "GB10 (GN100)",
+    "Qwen3 4B Instruct 2507 FP8 (vLLM GPU, quantization pair)",
+    "67",
+    "20",
+    "7",
+    "6",
+    "13",
+    "0",
+    "2743.2",
+    "105.55",
+    "457.2",
+    "17.59",
+    "78.7",
+    "0",
+    "<span style='color:#ef4b55'>80</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 20,
+    "completed": 7,
+    "correct": 6,
+    "failed_midway": 13,
+    "retries": 0,
+    "peak_c": 78.7,
+    "law_rows_failing": 80
+   }
+  },
+  "566": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_566.html'>566</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "-2.9",
+    "0.17",
+    "n/a",
+    "n/a",
+    "47.7",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 47.7,
+    "law_rows_failing": 3
+   }
+  },
+  "568": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_568.html'>568</a>",
+    "GB10 (GN100)",
+    "Mistral 7B Instruct (vLLM GPU)",
+    "129",
+    "38",
+    "38",
+    "36",
+    "0",
+    "0",
+    "22481.7",
+    "248.33",
+    "624.5",
+    "6.90",
+    "88.6",
+    "116",
+    "<span style='color:#ef4b55'>190</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 38,
+    "completed": 38,
+    "correct": 36,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 88.6,
+    "law_rows_failing": 190
+   }
+  },
+  "569": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_569.html'>569</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "157.2",
+    "0.00",
+    "n/a",
+    "n/a",
+    "54.3",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 54.3,
+    "law_rows_failing": 3
+   }
+  },
+  "571": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_571.html'>571</a>",
+    "GB10 (GN100)",
+    "Qwen3 4B Instruct 2507 bf16 (vLLM GPU, RAF pilot candidate)",
+    "111",
+    "38",
+    "38",
+    "37",
+    "0",
+    "0",
+    "12934.1",
+    "185.63",
+    "349.6",
+    "5.02",
+    "86.0",
+    "10",
+    "<span style='color:#ef4b55'>190</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 38,
+    "completed": 38,
+    "correct": 37,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 86.0,
+    "law_rows_failing": 190
+   }
+  },
+  "572": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_572.html'>572</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "162.9",
+    "0.00",
+    "n/a",
+    "n/a",
+    "53.7",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 53.7,
+    "law_rows_failing": 3
+   }
+  },
+  "574": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_574.html'>574</a>",
+    "GB10 (GN100)",
+    "Qwen3 4B Instruct 2507 bf16 (vLLM GPU, RAF pilot candidate)",
+    "75",
+    "20",
+    "7",
+    "6",
+    "13",
+    "0",
+    "5812.4",
+    "133.20",
+    "968.7",
+    "22.20",
+    "81.0",
+    "0",
+    "<span style='color:#ef4b55'>80</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 20,
+    "completed": 7,
+    "correct": 6,
+    "failed_midway": 13,
+    "retries": 0,
+    "peak_c": 81.0,
+    "law_rows_failing": 80
+   }
+  },
+  "575": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_575.html'>575</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "7.9",
+    "0.17",
+    "n/a",
+    "n/a",
+    "48.7",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 48.7,
+    "law_rows_failing": 3
+   }
+  },
+  "577": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_577.html'>577</a>",
+    "GB10 (GN100)",
+    "Qwen3 30B A3B Instruct 2507 FP8 (vLLM GPU)",
+    "95",
+    "38",
+    "38",
+    "38",
+    "0",
+    "0",
+    "5265.4",
+    "140.38",
+    "138.6",
+    "3.69",
+    "83.9",
+    "0",
+    "<span style='color:#ef4b55'>190</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 38,
+    "completed": 38,
+    "correct": 38,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 83.9,
+    "law_rows_failing": 190
+   }
+  },
+  "578": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_578.html'>578</a>",
+    "GB10 (GN100)",
+    "n/a",
+    "4",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "167.2",
+    "0.00",
+    "n/a",
+    "n/a",
+    "53.8",
+    "0",
+    "<span style='color:#ef4b55'>3</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 0,
+    "completed": 0,
+    "correct": 0,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 53.8,
+    "law_rows_failing": 3
+   }
+  },
+  "580": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "76d095e2a43da669",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_580.html'>580</a>",
+    "GB10 (GN100)",
+    "Qwen3 30B A3B Instruct 2507 FP8 (vLLM GPU)",
+    "68",
+    "20",
+    "8",
+    "7",
+    "12",
+    "0",
+    "2259.2",
+    "103.20",
+    "322.7",
+    "14.74",
+    "73.6",
+    "0",
+    "<span style='color:#ef4b55'>80</span>"
+   ],
+   "totals": {
+    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "GB10 (GN100)"
+    ],
+    "sessions": 1,
+    "goals": 20,
+    "completed": 8,
+    "correct": 7,
+    "failed_midway": 12,
+    "retries": 0,
+    "peak_c": 73.6,
+    "law_rows_failing": 80
+   }
+  }
+ }
+}

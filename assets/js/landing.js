@@ -15,7 +15,8 @@ export function markSVG(size = 74) {
 
 // space background: a deep starfield with slow parallax and twinkle. Under the cursor the stars warm up,
 // each taking the colour of one recorded campaign temperature (blue cool to red hot), then cool back as the cursor leaves.
-function particles(canvas, temps) {
+export function particles(canvas, temps) {
+  if (canvas.dataset.on) return; canvas.dataset.on = 1;
   const g = canvas.getContext('2d'); let W, H, dpr, raf = null, mouse = { x: -1e4, y: -1e4, px: 0, py: 0 }, vis = true, t0 = performance.now();
   const lo = Math.min(...temps), hi = Math.max(...temps);
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;  // deterministic sky
@@ -40,8 +41,8 @@ function particles(canvas, temps) {
     raf = vis && !reduced() ? requestAnimationFrame(frame) : null;
   };
   size(); addEventListener('resize', () => { size(); if (!raf) frame(); });
-  canvas.parentElement.addEventListener('pointermove', e => { const r = canvas.getBoundingClientRect(); mouse = { x: (e.clientX - r.left) * dpr, y: (e.clientY - r.top) * dpr, px: (e.clientX - r.left) / r.width, py: (e.clientY - r.top) / r.height }; if (reduced()) frame(); });
-  canvas.parentElement.addEventListener('pointerleave', () => { mouse = { ...mouse, x: -1e4, y: -1e4 }; });
+  addEventListener('pointermove', e => { const r = canvas.getBoundingClientRect(); mouse = { x: (e.clientX - r.left) * dpr, y: (e.clientY - r.top) * dpr, px: (e.clientX - r.left) / r.width, py: (e.clientY - r.top) / r.height }; if (reduced()) frame(); });
+  document.addEventListener('pointerleave', () => { mouse = { ...mouse, x: -1e4, y: -1e4 }; });
   new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis && !raf) frame(); }).observe(canvas);
   frame(); // under reduced motion this draws one still frame (and redraws on pointer move without animation)
 }
@@ -104,26 +105,26 @@ export async function landing(view, existingFindings) {
   const film = (await getJSON(D + 'film.json')) || null, ramp = await getJSON(D + 'ramp.json');
   const st = (k, dec, suf, cap, href, label) => `<div class="hg-stat"><b data-count="${keyNum(k) ?? ''}" data-dec="${dec}" data-suf="${suf}">${keyNum(k) == null ? '—' : '0'}</b><p>${cap}</p><a href="${href}">${label} →</a></div>`;
   const CAP = (await getJSON(D + 'callouts.json')) || {};
-  view.innerHTML = `<section class="hg-hero" aria-label="HotGoals"><canvas id="hgp" aria-hidden="true"></canvas><div class="in">${markSVG()}
+  view.innerHTML = `<section class="hg-hero" aria-label="HotGoals"><div class="in">${markSVG()}
       <div class="hg-word"><span class="h">Hot</span><span class="g">Goals</span></div>
-      <div class="hg-tag">Thermal stress · per successful goal · continuous accounting</div>
-      <h1>${esc(CAP.title || 'How much thermal stress does an AI goal leave on the chip?')}</h1>
-      <p class="sub">${esc(CAP.subtitle || 'HotGoals measures the exposure and the cycling of every goal an AI system runs on a desktop accelerator, charges failed attempts to the goals that succeed, and keeps the accounting continuous across goal boundaries.')}</p>
+      <div class="hg-tag">Thermal sustainability · per successful goal · continuous accounting</div>
+      <h1>${esc(CAP.title || 'Can the machine sustain the work, and at what thermal cost?')}</h1>
+      <p class="sub">${esc(CAP.subtitle || 'HotGoals measures how much useful work an AI system sustains and how much thermal stress accompanies it, per successful goal, with the thermal history of the whole session kept continuous.')}</p>
       <p class="anon">Anonymous authors</p>
       <div class="hg-btns"><a class="primary" href="#leaderboard"><img src="assets/logo.svg" alt="" width="20" height="20" style="filter:brightness(0) invert(1)">Leaderboard</a><a href="#replay">Replays</a><a href="${esc(links.dataset)}">Dataset</a><a href="${esc(links.code)}">Code</a><a href="${esc(links.reproduce)}">Run it on your machine</a></div></div></section>
     ${film ? `<section class="hg-sec hg-reveal"><h2>The project film</h2><p class="hg-cap"><i>Ninety seconds, no voice.</i> Recorded traces, the Figure 1 pair, the broken cycles, the three schedules and the leaderboard, drawn from the released data.</p>
       <video class="hg-film" id="hgf" muted playsinline preload="none" poster="${esc(film.poster)}" controls>${film.webm ? `<source src="${esc(film.webm)}" type="video/webm">` : ''}<source src="${esc(film.mp4)}" type="video/mp4"><track kind="captions" src="${esc(film.vtt)}" srclang="en" label="English" default></video>
       <p class="status">Download: ${film.mp4_2k ? `<a href="${esc(film.mp4_2k)}" download>2K</a>` : ''} ${film.mp4_4k ? `· <a href="${esc(film.mp4_4k)}" download>4K</a>` : ''}</p></section>` : ''}
     <section class="hg-sec"><h2 class="hg-reveal">Three numbers</h2><div class="hg-stats hg-reveal">
-      ${st('absCycMissMedPct', 1, '%', esc(CAP.absCycMissMedPct || 'median share of session cycling that no goal window holds: cycles break at goal boundaries'), '#boundaries', 'See the boundaries')}
-      <div class="hg-stat"><b><span data-count="${keyNum('thrRevN') ?? ''}">${keyNum('thrRevN') == null ? '—' : '0'}</span><small style="font-size:.4em;color:var(--hg-sub)"> of ${esc(key('absPausePairsN') ?? '—')}</small></b><p>${esc(CAP.thrRevN || 'pause schedule pairs whose ranking reverses when the pauses are counted')}</p><a href="#boundaries">See the reversal →</a></div>
-      ${st('thrSilentAgPct', 1, '%', esc(CAP.thrSilentAgPct || 'of agentic thermal stress that the energy reading does not show'), '#trace', 'Open the trace explorer')}</div></section>
+      ${st('absCycMissMedPct', 1, '%', esc(CAP.absCycMissMedPct || 'median share of continuously measured cycling missed when cycles are counted inside each goal on its own'), '#boundaries', 'See the boundaries')}
+      <div class="hg-stat"><b><span data-count="${keyNum('thrRevN') ?? ''}">${keyNum('thrRevN') == null ? '—' : '0'}</span><small style="font-size:.4em;color:var(--hg-sub)"> of ${esc(key('absPausePairsN') ?? '—')}</small></b><p>${esc(CAP.thrRevN || 'cooling schedule comparisons whose preferred schedule reversed when the whole schedule was measured')}</p><a href="#boundaries">See the reversal →</a></div>
+      ${st('thrSilentAgPct', 1, '%', esc(CAP.thrSilentAgPct || 'of agentic executions that never went above 85 °C still showed measurable thermal cycling'), '#trace', 'Open the trace explorer')}</div></section>
     ${ramp ? `<section class="hg-sec"><h2 class="hg-reveal">Why cycling needs order</h2><p class="hg-cap hg-reveal"><i>Same heat, different stress.</i> A and B spend the same time above every temperature, so their exposure is the same; they also have the same number of cycles and the same largest swing. Only the order differs, and the weighted cycling counts it.</p><div class="panel hg-reveal" id="ramp"></div></section>` : ''}
     <section class="hg-sec"><h2 class="hg-reveal">Six levels of observation</h2><p class="hg-cap hg-reveal"><i>One trace, six windows.</i> Every number on this site states which window it counts.</p><div id="lv"></div></section>
-    <section class="hg-sec hg-reveal"><h2>Watch it happen</h2><div class="hg-cards4"><a class="hg-card" href="#replay/fig1"><h3>Figure 1 replay</h3><small>Two goals at similar energy: exposure and cycling diverge as they play.</small></a><a class="hg-card" href="#replay/fig2"><h3>Figure 2 replay</h3><small>Three cooling schedules on one clock; the ranking flips when the pauses are counted.</small></a><a class="hg-card" href="#leaderboard"><h3>Leaderboard</h3><small>Verified campaign, four models, three rounds.</small></a><a class="hg-card" href="#plan"><h3>Plan a goal</h3><small>Predict the peak before you start.</small></a></div></section>
+    <section class="hg-sec hg-reveal"><h2>Watch it happen</h2><div class="hg-cards4">${(C.figs.fig1_pair || []).every(g => C.byId.has(g)) ? `<a class="hg-card" href="#replay/fig1"><h3>Figure 1 replay</h3><small>Two goals at similar energy: exposure and cycling diverge as they play.</small></a>` : `<a class="hg-card" href="#signatures/${(C.figs.fig1_pair || []).join(',')}"><h3>Figure 1 pair</h3><small>Two goals at similar energy with different thermal signatures, from the earlier studies.</small></a>`}<a class="hg-card" href="#replay/fig2"><h3>Figure 2 replay</h3><small>Three cooling schedules on one clock; the ranking flips when the pauses are counted.</small></a><a class="hg-card" href="#leaderboard"><h3>Leaderboard</h3><small>Verified campaign, four models, three rounds.</small></a><a class="hg-card" href="#compare/Qwen3%204B%7CFP8%7Ccommon%20agentic,Qwen3%204B%7Cbf16%7Ccommon%20agentic"><h3>FP8 against BF16</h3><small>Same model, two precisions, per verified successful goal.</small></a></div></section>
     <section class="hg-sec hg-reveal"><h2>Reproduce</h2><div class="hg-cards4"><a class="hg-card" href="#verify"><h3>Verify</h3><small>Check every file and every number in your browser</small></a><a class="hg-card" href="${esc(links.heatspan)}"><h3>HeatSpan</h3><small>The thermal library every number comes from</small></a><a class="hg-card" href="${esc(links.dataset)}"><h3>Dataset</h3><small>Goals, sessions, traces and replays with sha256</small></a><a class="hg-card" href="${esc(links.reproduce)}"><h3>Reproduce</h3><small>Recompute every number; run the benchmark on your machine</small></a></div></section>
     <section class="hg-sec"><h2 class="hg-reveal">Earlier findings, computed live</h2><div id="earlier"></div></section>`;
-  if (temps.length) particles($('hgp'), temps);
+  const sky = document.getElementById('hgsky'); if (sky && temps.length) particles(sky, temps);
   if (ramp) rampExplainer($('ramp'), ramp);
   levels($('lv')).then(() => reveal(view));
   const vid = $('hgf'); if (vid && !reduced()) new IntersectionObserver(es => es[0].isIntersecting ? vid.play().catch(() => {}) : vid.pause(), { threshold: .5 }).observe(vid);

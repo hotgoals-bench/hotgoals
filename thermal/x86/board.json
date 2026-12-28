@@ -1,0 +1,456 @@
+{
+ "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+ "machines": [
+  "X86-INTEL (20TDCTO1WW)"
+ ],
+ "sessions": 11,
+ "goals": 92,
+ "completed": 92,
+ "correct": 92,
+ "failed_midway": 0,
+ "retries": 0,
+ "law_rows_failing": 380,
+ "peak_c": 95.0,
+ "session_rows": {
+  "1": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "1f961696df2760c0",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_1.html'>1</a>",
+    "X86-INTEL (20TDCTO1WW)",
+    "TinyLlama 1B GGUF",
+    "6",
+    "2",
+    "2",
+    "2",
+    "0",
+    "0",
+    "919.8",
+    "56.87",
+    "459.9",
+    "28.44",
+    "95.0",
+    "36",
+    "<span style='color:#ef4b55'>8</span>"
+   ],
+   "totals": {
+    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "X86-INTEL (20TDCTO1WW)"
+    ],
+    "sessions": 1,
+    "goals": 2,
+    "completed": 2,
+    "correct": 2,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 95.0,
+    "law_rows_failing": 8
+   }
+  },
+  "2": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "1f961696df2760c0",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_2.html'>2</a>",
+    "X86-INTEL (20TDCTO1WW)",
+    "TinyLlama 1B GGUF",
+    "5",
+    "2",
+    "2",
+    "2",
+    "0",
+    "0",
+    "348.8",
+    "25.35",
+    "174.4",
+    "12.67",
+    "89.0",
+    "8",
+    "<span style='color:#ef4b55'>8</span>"
+   ],
+   "totals": {
+    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "X86-INTEL (20TDCTO1WW)"
+    ],
+    "sessions": 1,
+    "goals": 2,
+    "completed": 2,
+    "correct": 2,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 89.0,
+    "law_rows_failing": 8
+   }
+  },
+  "3": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "1f961696df2760c0",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_3.html'>3</a>",
+    "X86-INTEL (20TDCTO1WW)",
+    "TinyLlama 1B GGUF",
+    "111",
+    "36",
+    "36",
+    "36",
+    "0",
+    "0",
+    "11137.7",
+    "742.83",
+    "309.4",
+    "20.63",
+    "89.0",
+    "156",
+    "<span style='color:#ef4b55'>144</span>"
+   ],
+   "totals": {
+    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "X86-INTEL (20TDCTO1WW)"
+    ],
+    "sessions": 1,
+    "goals": 36,
+    "completed": 36,
+    "correct": 36,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 89.0,
+    "law_rows_failing": 144
+   }
+  },
+  "4": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "1f961696df2760c0",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_4.html'>4</a>",
+    "X86-INTEL (20TDCTO1WW)",
+    "TinyLlama 1B GGUF",
+    "79",
+    "6",
+    "6",
+    "6",
+    "0",
+    "0",
+    "879.3",
+    "128.73",
+    "146.5",
+    "21.46",
+    "88.0",
+    "1",
+    "<span style='color:#ef4b55'>24</span>"
+   ],
+   "totals": {
+    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "X86-INTEL (20TDCTO1WW)"
+    ],
+    "sessions": 1,
+    "goals": 6,
+    "completed": 6,
+    "correct": 6,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 88.0,
+    "law_rows_failing": 24
+   }
+  },
+  "6": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "1f961696df2760c0",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_6.html'>6</a>",
+    "X86-INTEL (20TDCTO1WW)",
+    "TinyLlama 1B GGUF",
+    "28",
+    "2",
+    "2",
+    "2",
+    "0",
+    "0",
+    "1459.7",
+    "75.63",
+    "729.9",
+    "37.82",
+    "92.0",
+    "40",
+    "<span style='color:#ef4b55'>8</span>"
+   ],
+   "totals": {
+    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "X86-INTEL (20TDCTO1WW)"
+    ],
+    "sessions": 1,
+    "goals": 2,
+    "completed": 2,
+    "correct": 2,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 92.0,
+    "law_rows_failing": 8
+   }
+  },
+  "7": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "1f961696df2760c0",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_7.html'>7</a>",
+    "X86-INTEL (20TDCTO1WW)",
+    "TinyLlama 1B GGUF",
+    "86",
+    "6",
+    "6",
+    "6",
+    "0",
+    "0",
+    "7556.3",
+    "199.79",
+    "1259.4",
+    "33.30",
+    "92.0",
+    "335",
+    "<span style='color:#ef4b55'>30</span>"
+   ],
+   "totals": {
+    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "X86-INTEL (20TDCTO1WW)"
+    ],
+    "sessions": 1,
+    "goals": 6,
+    "completed": 6,
+    "correct": 6,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 92.0,
+    "law_rows_failing": 30
+   }
+  },
+  "8": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "1f961696df2760c0",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_8.html'>8</a>",
+    "X86-INTEL (20TDCTO1WW)",
+    "TinyLlama 1B GGUF",
+    "39",
+    "12",
+    "12",
+    "12",
+    "0",
+    "0",
+    "2289.6",
+    "190.31",
+    "190.8",
+    "15.86",
+    "89.0",
+    "27",
+    "<span style='color:#ef4b55'>48</span>"
+   ],
+   "totals": {
+    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "X86-INTEL (20TDCTO1WW)"
+    ],
+    "sessions": 1,
+    "goals": 12,
+    "completed": 12,
+    "correct": 12,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 89.0,
+    "law_rows_failing": 48
+   }
+  },
+  "9": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "1f961696df2760c0",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_9.html'>9</a>",
+    "X86-INTEL (20TDCTO1WW)",
+    "TinyLlama 1B GGUF",
+    "79",
+    "6",
+    "6",
+    "6",
+    "0",
+    "0",
+    "1699.2",
+    "133.95",
+    "283.2",
+    "22.33",
+    "89.0",
+    "4",
+    "<span style='color:#ef4b55'>24</span>"
+   ],
+   "totals": {
+    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "X86-INTEL (20TDCTO1WW)"
+    ],
+    "sessions": 1,
+    "goals": 6,
+    "completed": 6,
+    "correct": 6,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 89.0,
+    "law_rows_failing": 24
+   }
+  },
+  "10": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "1f961696df2760c0",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_10.html'>10</a>",
+    "X86-INTEL (20TDCTO1WW)",
+    "TinyLlama 1B GGUF",
+    "85",
+    "6",
+    "6",
+    "6",
+    "0",
+    "0",
+    "6132.2",
+    "228.39",
+    "1022.0",
+    "38.06",
+    "92.0",
+    "212",
+    "<span style='color:#ef4b55'>30</span>"
+   ],
+   "totals": {
+    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "X86-INTEL (20TDCTO1WW)"
+    ],
+    "sessions": 1,
+    "goals": 6,
+    "completed": 6,
+    "correct": 6,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 92.0,
+    "law_rows_failing": 30
+   }
+  },
+  "11": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "1f961696df2760c0",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_11.html'>11</a>",
+    "X86-INTEL (20TDCTO1WW)",
+    "TinyLlama 1B GGUF",
+    "39",
+    "12",
+    "12",
+    "12",
+    "0",
+    "0",
+    "2092.8",
+    "203.44",
+    "174.4",
+    "16.95",
+    "89.0",
+    "30",
+    "<span style='color:#ef4b55'>48</span>"
+   ],
+   "totals": {
+    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "X86-INTEL (20TDCTO1WW)"
+    ],
+    "sessions": 1,
+    "goals": 12,
+    "completed": 12,
+    "correct": 12,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 89.0,
+    "law_rows_failing": 48
+   }
+  },
+  "13": {
+   "stamp": {
+    "heatspan": "1.2.0",
+    "params": "1f961696df2760c0",
+    "yaml": "cd1d6b005ec6",
+    "code": "65492bc8b834"
+   },
+   "cells": [
+    "<a href='thermal_session_13.html'>13</a>",
+    "X86-INTEL (20TDCTO1WW)",
+    "TinyLlama 1B GGUF",
+    "30",
+    "2",
+    "2",
+    "2",
+    "0",
+    "0",
+    "2868.4",
+    "67.67",
+    "1434.2",
+    "33.83",
+    "92.0",
+    "127",
+    "<span style='color:#ef4b55'>8</span>"
+   ],
+   "totals": {
+    "header": "store paper3-x86 \u00b7 schema 152 \u00b7 machine X86-INTEL (20TDCTO1WW) \u00b7 thermal_laws_v1.9",
+    "machines": [
+     "X86-INTEL (20TDCTO1WW)"
+    ],
+    "sessions": 1,
+    "goals": 2,
+    "completed": 2,
+    "correct": 2,
+    "failed_midway": 0,
+    "retries": 0,
+    "peak_c": 92.0,
+    "law_rows_failing": 8
+   }
+  }
+ }
+}
