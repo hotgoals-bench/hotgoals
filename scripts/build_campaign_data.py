@@ -7,13 +7,27 @@ Inputs
   --values values.tex     the paper's generated keys (\\setval{name}{value}); optional until the analysis is final
   --bench CSV             the pipeline's benchmark table, one row per model and suite; optional, enables parity
   --ramp JSON, --boundaries JSON   figure data in the site shape (see the docstrings of ramp_shape and bounds_shape)
+  --scope CSV             the analysis window's per model counts file, freeze/cost_counts_by_model.csv (population, model,
+                          model_complete, suite, task_id, workflow, in_b, submitted, never_started, with_verdict,
+                          verified_successes), or freeze/cost_scope.csv (no model column: scope only, counts n/a);
+                          one implementation of the rule for paper and site
+  --interrupted CSV       goals that overlap a guard stop (column goal or goal_id; freeze/guard_stopped_goals.csv): the
+                          "thermally interrupted" flag
   --config scripts/campaign_site.yaml
   --out site/data/campaign
 
-Leaderboard rules (SPEC section 5, analysis spec section 5): units are goals; rows are model, precision and suite; goals under the
-coverage floor or overlapping a guard stop are left out and counted; per success values divide the total over all kept goals by the
-verified goals; intervals bootstrap whole goals (B and seed from the config); rounds agree when the TESG rank of the row is the same in
-every round; Kendall tau is the mean over round pairs of the model order within the suite.
+Leaderboard rules (rule of Dec 29, 2026: which goals count): units are goals; rows are model, precision and suite.
+  A, heat (peak P50 and P95, start, time above 85 C): every goal that ran; exposure and cycling summaries only from goals at or
+     above the coverage floor, with the count left out.
+  With a verdict (rescore verdict pass or fail; a candidate crash has none), never started and the scope come from the
+  analysis window's scope file only; verified successes from the goals are checked against it.
+  B, cost per success (EpSG, TESG, TCSG): the cost of every goal in scope (task and workflow in the scope file), whatever its
+     verdict, below the floor or overlapping a guard stop included, divided by its verified successes; "undefined" (null with
+     verified_n 0) when there is none, never 0 or infinite. Beside each cost: in scope, with a verdict, verified, never started,
+     below the floor, thermally interrupted.
+  A goal overlapping a guard stop counts by its verdict and carries the thermally interrupted flag.
+Intervals bootstrap whole goals (B and seed from the config); rounds agree when the TESG rank of the row is the same in every round;
+Kendall tau is the mean over round pairs of the model order within the suite.
 The leaderboard is provisional until --bench and --values are given and every cell and key matches within the tolerance.
 """
 import argparse, datetime, glob, gzip, hashlib, json, math, pathlib, re, sys
@@ -79,14 +93,91 @@ def read_goals(paths, cfg):
         if k in out:
             out[k] = pd.to_numeric(out[k], errors="coerce")
     out = out[out["id"].notna() & out["session"].notna()]
+    out["model_token"] = out["model"].astype(str)             # the store's model name, as the scope file writes it
     # display names for models
     for frag, (name, prec, size) in (cfg.get("models") or {}).items():
         m = out["model"].astype(str).str.contains(re.escape(frag), regex=True) & ~out["model"].astype(str).isin([n for n, *_ in cfg["models"].values()])
         out.loc[m, ["model", "precision", "size_b"]] = [name, prec, size]
+        out.loc[m, "model_token"] = frag                 # the experiment token, as the scope and count files write it
+    excl = cfg.get("excluded_goal_ranges") or []
+    for lo, hi, why in excl:                             # e.g. the six task block: not rescored, never pooled
+        k = out["id"].between(int(lo), int(hi))
+        if k.any():
+            log(f"  left out goals {lo} to {hi} ({int(k.sum())}): {why}")
+            out = out[~k]
     out["suite"] = [f"{s} {w}" if s == "common" and isinstance(w, str) else (f"{s} agentic" if s == "extended" else s) for s, w in zip(out["suite"], out["wf"])]
     out = out.drop_duplicates("id").sort_values(["round", "session", "id"])
     log(f"  goals: {len(out)} from {len(files)} files")
     return out
+
+
+def _norm(x):
+    return str(x).strip().lower() if x is not None and not (isinstance(x, float) and math.isnan(x)) else ""
+
+
+def read_scope(path):
+    """{(task, workflow[, model]): row} of the scope file, campaign population only when the file has one; None without a file."""
+    if not path:
+        return None
+    df = pd.read_csv(path)
+    need = {"task_id", "workflow", "in_b"}
+    if need - set(df.columns):
+        sys.exit("scope file %s lacks columns %s" % (path, ", ".join(sorted(need - set(df.columns)))))
+    if "population" in df.columns and (df.population.astype(str).str.lower() == "campaign").any():
+        df = df[df.population.astype(str).str.lower() == "campaign"]
+    if "model_complete" in df.columns:                   # counts file: complete models only (the others are excluded models)
+        df = df[pd.to_numeric(df.model_complete, errors="coerce").fillna(0).astype(int) == 1]
+    has_model = "model" in df.columns
+    out = {}
+    for _, r in df.iterrows():
+        key = (_norm(r.task_id), _norm(r.workflow)) + ((_norm(r.model),) if has_model else ())
+        out[key] = {k: (None if isinstance(v, float) and math.isnan(v) else v) for k, v in r.items()}
+    log(f"  scope: {len(out)} task and workflow rows{' per model' if has_model else ''} from {path}")
+    return {"rows": out, "per_model": has_model}
+
+
+def read_interrupted(path):
+    """Set of goal ids that overlap a guard stop; None without a file (flag unknown, never assumed false)."""
+    if not path:
+        return None
+    df = pd.read_csv(path)
+    col = "goal" if "goal" in df.columns else "goal_id" if "goal_id" in df.columns else None
+    if col is None:
+        sys.exit("interrupted list %s needs a goal or goal_id column" % path)
+    ids = set(pd.to_numeric(df[col], errors="coerce").dropna().astype(int))
+    log(f"  thermally interrupted: {len(ids)} goals from {path}")
+    return ids
+
+
+def apply_scope(g, scope, interrupted):
+    """Adds in_b (bool), scope_case, unscoped (no row in the scope file) and interrupted (bool or None) to the goals."""
+    g = g.copy()
+    if scope is None:
+        g["in_b"], g["scope_case"], g["unscoped"] = True, None, False
+    else:
+        rows, pm = scope["rows"], scope["per_model"]
+        keys = [(_norm(t), _norm(w)) + ((_norm(m),) if pm else ()) for t, w, m in zip(g.task, g.wf, g.model_token if "model_token" in g else g.model)]
+        hit = [rows.get(k) for k in keys]
+        g["unscoped"] = [h is None for h in hit]
+        g["in_b"] = [bool(h is not None and truthy(h.get("in_b"))) for h in hit]
+        g["scope_case"] = [None if h is None else h.get("case") for h in hit]
+    g["interrupted"] = None if interrupted is None else g.id.astype(int).isin(interrupted)
+    return g
+
+
+def scope_sum(scope, column, model_tokens, pairs):
+    """A count column of the scope file summed over a row's (task, workflow) pairs and models; None without a per model
+    scope file. With a verdict, never started and verified successes come from the scope file only, so the site and the
+    paper use one implementation of the rule."""
+    if scope is None or not scope["per_model"]:
+        return None
+    tot, seen = 0, False
+    for (t, w, m), r in scope["rows"].items():
+        if m in model_tokens and (t, w) in pairs:
+            v = pd.to_numeric(r.get(column), errors="coerce")
+            if not pd.isna(v):
+                tot, seen = tot + int(v), True
+    return tot if seen else None
 
 
 def boot(gs, fn, B, seed):
@@ -103,13 +194,19 @@ def boot(gs, fn, B, seed):
 
 
 def per_success(gs, k):
+    """Total over the goals divided by verified successes; None without a success, or when any goal lacks the value
+    (no readings, reason no_valid_samples): a missing cost is never counted as zero (MIC-1)."""
     ok = int(gs.verified.sum())
-    return float(gs[k].sum()) / ok if ok else None
+    if not ok or gs[k].isna().any():
+        return None
+    return float(gs[k].sum()) / ok
 
 
 def per_completed(gs, k):
     d = int(gs.completed.sum())
-    return float(gs[k].sum()) / d if d else None
+    if not d or gs[k].isna().any():
+        return None
+    return float(gs[k].sum()) / d
 
 
 def kendall(a, b):
@@ -127,40 +224,62 @@ def kendall(a, b):
     return float(s) / (n * (n - 1) / 2)
 
 
-def leaderboard(g, cfg, hours=None):
+def leaderboard(g, cfg, hours=None, scope=None):
+    """Rows by the rule of Dec 29 (see the module docstring); returns (rows, excluded models, counts left out)."""
     B, seed, floor = cfg["bootstrap"]["B"], cfg["bootstrap"]["seed"], cfg.get("coverage_floor", 0.9)
     excl_models = cfg.get("excluded_models") or {}
     g = g[g.population.fillna("campaign") == "campaign"] if "population" in g else g
-    kept = g[(g.coverage.fillna(1) >= floor) & g.reliable & (~g.guard_overlap) & (~g.model.isin(excl_models))]
-    left_out = {"coverage": int((g.coverage.fillna(1) < floor).sum()), "unreliable": int((~g.reliable).sum()), "guard_overlap": int(g.guard_overlap.sum())}
-    rows = []
-    rank = {}  # (suite, round) -> ordered list of model keys by TESG
-    for (suite, rnd), x in kept.groupby(["suite", "round"]):
+    if "in_b" not in g:
+        g = apply_scope(g, None, None)
+    ran = g[g.reliable & (~g.model.isin(excl_models))]                 # A: every goal that ran (numbers present)
+    below = ran.coverage.fillna(1) < floor
+    left_out = {"unreliable": int((~g.reliable).sum()), "out_of_scope": int((~ran.in_b & ~ran.unscoped).sum()),
+                "unscoped": int(ran.unscoped.sum()), "below_floor": int(below.sum()),
+                "scope_file": scope is not None, "interrupted_list": bool("interrupted" in ran and ran.interrupted.notna().any())}
+    if left_out["unscoped"]:
+        log(f"  WARNING: {left_out['unscoped']} goals have no row in the scope file; they count for heat, not for cost per success")
+    rows, rank = [], {}
+    inb = ran[ran.in_b]
+    for (suite, rnd), x in inb.groupby(["suite", "round"]):
         t = [(f"{m}|{p}", per_success(y, "teg")) for (m, p), y in x.groupby(["model", "precision"])]
         rank[(suite, rnd)] = [k for k, v in sorted(t, key=lambda z: (z[1] is None, z[1] if z[1] is not None else 0))]
-    for (m, p, suite), gs in kept.groupby(["model", "precision", "suite"]):
+    for (m, p, suite), ga in ran.groupby(["model", "precision", "suite"]):
+        gb = ga[ga.in_b]                                              # B: cost per success
+        gf = ga[ga.coverage.fillna(1) >= floor]                       # A, exposure and cycling summaries
         k = f"{m}|{p}"
-        rounds = sorted(gs["round"].dropna().unique())
+        rounds = sorted(gb["round"].dropna().unique())
         pos = [rank[(suite, r)].index(k) for r in rounds if k in rank.get((suite, r), [])]
         taus = [kendall(rank[(suite, a)], rank[(suite, b)]) for i, a in enumerate(rounds) for b in rounds[i + 1:]]
         taus = [t for t in taus if t is not None]
-        pk = gs.peak.dropna()
-        row = {"model": m, "precision": p, "size_b": clean(gs.size_b.iloc[0]), "engine": gs.engine.iloc[0], "suite": suite, "wf": gs.wf.iloc[0],
-               "goals_run": int(len(gs)), "verified_n": int(gs.verified.sum()), "completed_n": int(gs.completed.sum()),
-               "success_rate": float(gs.verified.mean()), "completion_rate": float(gs.completed.mean()),
-               "epsg_j": per_success(gs, "energy_j"), "tesg": per_success(gs, "teg"), "tcsg": per_success(gs, "tcg"),
-               "epcg_j": per_completed(gs, "energy_j"), "tecg": per_completed(gs, "teg"), "tccg": per_completed(gs, "tcg"),
-               "tesg_runs": per_success(gs, "teg_runs") if gs.teg_runs.notna().any() else None,
-               "tcsg_runs": per_success(gs, "tcg_runs") if gs.tcg_runs.notna().any() else None,
+        pk = ga.peak.dropna()
+        tokens = {_norm(x) for x in (ga.model_token if "model_token" in ga else ga.model)}
+        pairs = {(_norm(t), _norm(w)) for t, w in zip(gb.task, gb.wf)}
+        row = {"model": m, "precision": p, "size_b": clean(ga.size_b.iloc[0]), "engine": ga.engine.iloc[0], "suite": suite, "wf": ga.wf.iloc[0],
+               "goals_run": int(len(ga)), "in_scope_n": int(len(gb)), "verified_n": int(gb.verified.sum()), "completed_n": int(gb.completed.sum()),
+               "with_verdict_n": scope_sum(scope, "with_verdict", tokens, pairs),
+               "never_started_n": scope_sum(scope, "never_started", tokens, pairs),
+               "scope_verified_n": scope_sum(scope, "verified_successes", tokens, pairs),
+               "below_floor_n": int((ga.coverage.fillna(1) < floor).sum()),
+               "interrupted_n": int(ga.interrupted.sum()) if "interrupted" in ga and ga.interrupted.notna().any() else None,
+               "stop_reached_n": int(ga.guard_overlap.sum()),
+               "missing_readings_n": int(gb.teg.isna().sum()),    # in scope goals without readings: costs incomplete
+               "success_rate": float(gb.verified.mean()) if len(gb) else None, "completion_rate": float(gb.completed.mean()) if len(gb) else None,
+               "epsg_j": per_success(gb, "energy_j"), "tesg": per_success(gb, "teg"), "tcsg": per_success(gb, "tcg"),
+               "epcg_j": per_completed(gb, "energy_j"), "tecg": per_completed(gb, "teg"), "tccg": per_completed(gb, "tcg"),
+               "tesg_runs": per_success(gb, "teg_runs") if gb.teg_runs.notna().all() and len(gb) else None,
+               "tcsg_runs": per_success(gb, "tcg_runs") if gb.tcg_runs.notna().all() and len(gb) else None,
+               "teg_per_goal_a": float(gf.teg.mean()) if gf.teg.notna().any() else None,
+               "tcg_per_goal_a": float(gf.tcg.mean()) if gf.tcg.notna().any() else None, "a_floor_left_out": int(len(ga) - len(gf)),
                "peak_p50": float(pk.median()) if len(pk) else None, "peak_p95": float(np.percentile(pk, 95)) if len(pk) else None,
-               "above85_s": float(gs.t85.sum()), "start_p50": float(gs.start.median()),
-               "verified_per_h": (int(gs.verified.sum()) / (sum((hours or {}).get(int(s), 0) for s in gs.session.unique()) / 3600.0))
-                                 if hours and sum((hours or {}).get(int(s), 0) for s in gs.session.unique()) > 0 else None,
+               "above85_s": float(ga.t85.sum()), "start_p50": float(ga.start.median()),
+               "verified_per_h": (int(gb.verified.sum()) / (sum((hours or {}).get(int(s), 0) for s in ga.session.unique()) / 3600.0))
+                                 if hours and sum((hours or {}).get(int(s), 0) for s in ga.session.unique()) > 0 else None,
                "rounds_agree": len(pos) == len(rounds) and len(set(pos)) == 1, "kendall_tau": float(np.mean(taus)) if taus else None,
-               "baseline_c": clean(gs.baseline_c.dropna().iloc[0]) if gs.baseline_c.notna().any() else None,
-               "loaded_idle_c": clean(gs.loaded_idle_c.median()) if "loaded_idle_c" in gs and gs.loaded_idle_c.notna().any() else None, "boundary": "goal windows",
-               "ci": {"tesg": boot(gs, lambda x: per_success(x, "teg"), B, seed), "tcsg": boot(gs, lambda x: per_success(x, "tcg"), B, seed),
-                      "epsg_j": boot(gs, lambda x: per_success(x, "energy_j"), B, seed), "success_rate": boot(gs, lambda x: float(x.verified.mean()), B, seed)}}
+               "baseline_c": clean(ga.baseline_c.dropna().iloc[0]) if ga.baseline_c.notna().any() else None,
+               "loaded_idle_c": clean(ga.loaded_idle_c.median()) if "loaded_idle_c" in ga and ga.loaded_idle_c.notna().any() else None, "boundary": "goal windows",
+               "ci": {"tesg": boot(gb, lambda x: per_success(x, "teg"), B, seed), "tcsg": boot(gb, lambda x: per_success(x, "tcg"), B, seed),
+                      "epsg_j": boot(gb, lambda x: per_success(x, "energy_j"), B, seed),
+                      "success_rate": boot(gb, lambda x: float(x.verified.mean()), B, seed)}}
         rows.append({k2: (clean(v) if not isinstance(v, dict) else v) for k2, v in row.items()})
     excluded = []
     for name, e in excl_models.items():
@@ -168,7 +287,12 @@ def leaderboard(g, cfg, hours=None):
         if len(x) or e:
             excluded.append({"model": name, "precision": x.precision.iloc[0] if len(x) else "", "suite": ", ".join(sorted(x.suite.unique())) if len(x) else "common",
                              "goals_run": int(len(x)), "of": e.get("of"), "reason": e["reason"]})
-    log(f"  leaderboard: {len(rows)} rows, {len(excluded)} excluded models; left out goals {left_out}")
+    diff = [(r["model"], r["suite"], r["verified_n"], r["scope_verified_n"]) for r in rows
+            if r.get("scope_verified_n") is not None and r["scope_verified_n"] != r["verified_n"]]
+    left_out["verified_mismatch"] = len(diff)
+    for d in diff:
+        log(f"  WARNING: verified successes differ from the scope file for {d[0]} {d[1]}: goals {d[2]}, scope {d[3]}")
+    log(f"  leaderboard: {len(rows)} rows, {len(excluded)} excluded models; counts {left_out}")
     return rows, excluded, left_out
 
 
@@ -222,6 +346,8 @@ def main():
     ap.add_argument("--bench")
     ap.add_argument("--ramp")
     ap.add_argument("--boundaries")
+    ap.add_argument("--scope", help="the analysis window's scope file (cost per success: which task and workflow count)")
+    ap.add_argument("--interrupted", help="goals overlapping a guard stop (thermally interrupted flag)")
     ap.add_argument("--config", default=str(ROOT / "scripts/campaign_site.yaml"))
     ap.add_argument("--out", default=str(ROOT / "site/data/campaign"))
     a = ap.parse_args()
@@ -229,6 +355,8 @@ def main():
     out = pathlib.Path(a.out)
     (out / "replay").mkdir(parents=True, exist_ok=True)
     g = read_goals(a.goals, cfg)
+    scope = read_scope(a.scope)
+    g = apply_scope(g, scope, read_interrupted(a.interrupted))
     values = read_values(a.values)
     rdir0 = pathlib.Path(a.replays) if a.replays else None
     hours = {}
@@ -236,9 +364,9 @@ def main():
         for rp in rdir0.glob("s*.json.gz"):
             with gzip.open(rp, "rt") as fh:
                 hours[int(rp.name[1:].split(".")[0])] = len(json.load(fh)["temp_c"])     # seconds on the 1 s grid
-    rows, excluded, left_out = leaderboard(g, cfg, hours)
+    rows, excluded, left_out = leaderboard(g, cfg, hours, scope)
     par = parity(rows, a.bench, values, cfg)
-    prov = not par["pass"]
+    prov = not par["pass"] or scope is None
     log(f"  parity: {'passed' if par['pass'] else 'not passed (provisional)'}; {len(par['fails'])} issues")
 
     keys = [k for k in cfg["columns"]] + (["energy_j"] if "energy_j" not in cfg["columns"] else [])

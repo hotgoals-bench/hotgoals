@@ -3,6 +3,7 @@
 # Earlier studies (unchanged):  export BENCH_STORE=/path/to/store.db PIPELINE=/path/to/analysis/pipeline VALUES_TEX=/path/to/values.tex
 # Campaign (review release):    export CAMPAIGN_GOALS="/path/to/export/goals_*.csv" CAMPAIGN_REPLAYS=/path/to/export/replays
 #                               optional: CAMPAIGN_BENCH=/path/to/benchmark_table.csv CAMPAIGN_RAMP=... CAMPAIGN_BOUNDS=... THERMAL_SRC="DIR:gb10 DIR:x86 DIR:m4"
+#                               cost per success (rule of Dec 29): CAMPAIGN_SCOPE=/path/to/cost_scope.csv CAMPAIGN_INTERRUPTED=/path/to/interrupted.csv
 set -euo pipefail
 RELEASE=${RELEASE:-v1.0-review}
 if [ -n "${BENCH_STORE:-}" ] && [ -n "${PIPELINE:-}" ]; then
@@ -18,7 +19,8 @@ fi
 if [ -n "${CAMPAIGN_GOALS:-}" ]; then
   echo "== campaign: building site/data/campaign"
   python3 scripts/build_campaign_data.py --goals $CAMPAIGN_GOALS ${CAMPAIGN_REPLAYS:+--replays "$CAMPAIGN_REPLAYS"} ${VALUES_TEX:+--values "$VALUES_TEX"} \
-    ${CAMPAIGN_BENCH:+--bench "$CAMPAIGN_BENCH"} ${CAMPAIGN_RAMP:+--ramp "$CAMPAIGN_RAMP"} ${CAMPAIGN_BOUNDS:+--boundaries "$CAMPAIGN_BOUNDS"}
+    ${CAMPAIGN_BENCH:+--bench "$CAMPAIGN_BENCH"} ${CAMPAIGN_RAMP:+--ramp "$CAMPAIGN_RAMP"} ${CAMPAIGN_BOUNDS:+--boundaries "$CAMPAIGN_BOUNDS"} \
+    ${CAMPAIGN_SCOPE:+--scope "$CAMPAIGN_SCOPE"} ${CAMPAIGN_INTERRUPTED:+--interrupted "$CAMPAIGN_INTERRUPTED"}
 fi
 if [ -n "${THERMAL_SRC:-}" ]; then
   echo "== thermal pages"
