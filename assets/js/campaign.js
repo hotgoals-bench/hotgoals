@@ -11,7 +11,7 @@ const baselineNote = g => `baseline ${f(g.baseline_c ?? C.man?.baselines_c?.['GB
 // ---------- Leaderboard (campaign)
 const LBCOLS = [
   // key, label, decimals, direction ('low' lower is better, 'high' higher is better, '' neutral), per-success key, per-completion key
-  ['goals_run', 'Goals run', 0, ''],
+  ['counts', 'Goals in scope · with a verdict · verified', 0, ''],
   ['success_rate', 'Verified success', 1, 'high'],
   ['epsg_j', 'EpSG (kJ)', 2, 'low', 'epsg_j', 'epcg_j'],
   ['tesg', 'TESG (eq. s)', 1, 'low', 'tesg', 'tecg'],
@@ -22,33 +22,37 @@ export async function cLeaderboard(arg, earlier) {
   await loadCampaign();
   const v = document.getElementById('view');
   const tab = arg === 'earlier' ? 'earlier' : 'campaign';
-  const tabs = `<div class="hg-tabs" role="tablist"><a href="#leaderboard" class="${tab === 'campaign' ? 'on' : ''}" role="tab">Goals, verified success</a><a href="#leaderboard/earlier" class="${tab === 'earlier' ? 'on' : ''}" role="tab">All executions, judged success</a></div>`;
-  if (tab === 'earlier') { earlier(); v.insertAdjacentHTML('afterbegin', tabs + `<div class="hg-band"><b>The characterisation dataset.</b> 2,604 executions of 105 tasks across 8 model and serving configurations, with the pause schedules, the retry runs and the repeat study. It is the data behind the paper's thermal findings. Success here is judged rather than verified, so this ranking is kept as its own tab and not merged into the verified one.</div>`); return; }
+  const tabs = `<div class="hg-tabs" role="tablist"><a href="#leaderboard" class="${tab === 'campaign' ? 'on' : ''}" role="tab">Goals, verified success</a><a href="#leaderboard/earlier" class="${tab === 'earlier' ? 'on' : ''}" role="tab">All executions, recorded success</a></div>`;
+  if (tab === 'earlier') { earlier(); v.insertAdjacentHTML('afterbegin', tabs + `<div class="hg-band"><b>The characterisation dataset.</b> 2,604 executions of 105 tasks across 8 model and serving configurations, with the pause schedules, the retry runs and the repeat study. It is the data behind the benchmark's thermal findings. Success here comes from the scoring used in the characterisation studies, a different procedure from the verified rescore of the comparison campaign, so this ranking is kept separate.</div>`); return; }
   const L = C.lb; if (!L) { v.innerHTML = head('Leaderboard', 'Campaign data not in this build', 'Run scripts/build_campaign_data.py.'); return; }
   const suites = [...new Set(L.rows.map(r => r.suite))], precs = [...new Set(L.rows.map(r => r.precision))];
-  v.innerHTML = tabs + head('Leaderboard', 'Thermal cost per successful goal', 'One row per model and suite in the verified campaign: the same goals, the same seeded order per round, the same start level (55 °C) and the same guard policy, three rounds. Each row is the median over its goals; differences are read against the repeat spread and the 95% interval in each hover card, never on a single goal.') +
+  v.innerHTML = tabs + head('Leaderboard', 'Thermal cost per successful goal', 'One row per model and suite in the verified campaign: the same goals, the same seeded order per round, the same start level (55 °C) and the same guard policy, three rounds. Each cost per success is a ratio of totals: the cost of every goal in scope, wrong answers and goals without a verdict included, divided by its verified successes; peak columns are the median and 95th percentile over every goal that ran. Differences are read against the repeat spread and the 95% interval in each hover card, never on a single goal.') +
     provisional() +
     `<div class="controls">${sel('lsuite', 'Suite', { all: 'All suites', ...Object.fromEntries(suites.map(s => [s, s])) }, 'all')}${sel('lwf', 'Workflow', { all: 'Both', linear: 'Single call', agentic: 'Agentic' }, 'all')}${sel('lprec', 'Precision', { all: 'All', ...Object.fromEntries(precs.map(p => [p, p])) }, 'all')}${sel('lsize', 'Model size', { all: 'All sizes', small: 'Up to 8B', large: 'Above 8B' }, 'all')}${sel('lper', 'Divide by', { success: 'Successful goals', completion: 'Completed goals' }, 'success')}${sel('lbnd', 'Boundary', { goal: 'Goal windows', runs: 'Model runs' }, 'goal')}<button id="ldl">Download CSV</button></div><div id="lout"></div>`;
   const render = () => {
     const per = $('lper').value, bnd = $('lbnd').value;
     const rows = L.rows.filter(r => ($('lsuite').value === 'all' || r.suite === $('lsuite').value) && ($('lwf').value === 'all' || r.wf === $('lwf').value) && ($('lprec').value === 'all' || r.precision === $('lprec').value) && ($('lsize').value === 'all' || ($('lsize').value === 'small' ? r.size_b <= 8 : r.size_b > 8)));
-    const val = (r, c) => { let k = c[0]; if (per === 'completion' && c[5]) k = c[5]; if (bnd === 'runs' && (k === 'tesg' || k === 'tcsg')) k = k + '_runs'; const x = r[k]; return k === 'epsg_j' || k === 'epcg_j' ? (x == null ? null : x / 1000) : typeof x === 'boolean' ? (x ? 1 : 0) : x; };
+    const PERSUCC = new Set(['epsg_j', 'tesg', 'tcsg', 'tesg_runs', 'tcsg_runs']);
+    const undef = (r, c) => PERSUCC.has(c[0]) && per !== 'completion' && r.verified_n === 0;
+    const incomplete = (r, c) => PERSUCC.has(c[0]) && (r.missing_readings_n || 0) > 0 && !undef(r, c);
+    const counts = r => `${r.in_scope_n ?? r.goals_run} · ${r.with_verdict_n ?? 'n/a'} · ${r.verified_n}`;
+    const val = (r, c) => { if (c[0] === 'counts') return r.verified_n; let k = c[0]; if (per === 'completion' && c[5]) k = c[5]; if (bnd === 'runs' && (k === 'tesg' || k === 'tcsg')) k = k + '_runs'; const x = r[k]; return k === 'epsg_j' || k === 'epcg_j' ? (x == null ? null : x / 1000) : typeof x === 'boolean' ? (x ? 1 : 0) : x; };
     const best = LBCOLS.map(c => { if (!c[3]) return null; const xs = rows.map(r => val(r, c)).filter(x => x != null); return xs.length ? (c[3] === 'low' ? Math.min(...xs) : Math.max(...xs)) : null; });
     const ci = (r, c) => r.ci?.[c[0]];
-    const card = (r, c, x) => { const iv = ci(r, c); return `<b>${esc(r.model)} ${esc(r.precision)} · ${esc(r.suite)}</b><br><span class="k">${esc(c[1])}</span> ${x == null ? '—' : f(x, c[2])}${iv ? `<br><span class="k">95% interval</span> ${f(c[0] === 'epsg_j' ? iv[0] / 1000 : c[0] === 'success_rate' ? 100 * iv[0] : iv[0], c[2])} to ${f(c[0] === 'epsg_j' ? iv[1] / 1000 : c[0] === 'success_rate' ? 100 * iv[1] : iv[1], c[2])} (bootstrap over whole goals, B 2000, seed 42)` : ''}<br><span class="k">n</span> ${r.goals_run} goals · ${r.verified_n} verified · ${r.completed_n ?? '—'} completed<br><span class="k">boundary</span> ${bnd === 'runs' ? 'model runs' : 'goal windows'} · <span class="k">baseline</span> ${f(r.baseline_c, 2)} °C<br><span class="k">median start</span> ${f(r.start_p50, 1)} °C · <span class="k">loaded idle</span> ${f(r.loaded_idle_c, 1)} °C`; };
+    const card = (r, c, x) => { const iv = ci(r, c); return `<b>${esc(r.model)} ${esc(r.precision)} · ${esc(r.suite)}</b><br><span class="k">${esc(c[1])}</span> ${undef(r, c) ? 'undefined (no verified success)' : incomplete(r, c) ? `incomplete (${r.missing_readings_n} goals without readings)` : c[0] === 'counts' ? counts(r) : x == null ? '—' : f(x, c[2])}${iv ? `<br><span class="k">95% interval</span> ${f(c[0] === 'epsg_j' ? iv[0] / 1000 : c[0] === 'success_rate' ? 100 * iv[0] : iv[0], c[2])} to ${f(c[0] === 'epsg_j' ? iv[1] / 1000 : c[0] === 'success_rate' ? 100 * iv[1] : iv[1], c[2])} (bootstrap over whole goals, B 2000, seed 42)` : ''}<br><span class="k">goals</span> ${r.goals_run} ran · ${r.in_scope_n ?? r.goals_run} in scope · ${r.with_verdict_n ?? 'n/a'} with a verdict · ${r.verified_n} verified · ${r.never_started_n ?? 'n/a'} never started<br><span class="k">kept and counted</span> ${r.below_floor_n ?? 0} below the coverage floor · ${r.interrupted_n ?? 'n/a'} thermally interrupted<br><span class="k">boundary</span> ${bnd === 'runs' ? 'model runs' : 'goal windows'} · <span class="k">baseline</span> ${f(r.baseline_c, 2)} °C<br><span class="k">median start</span> ${f(r.start_p50, 1)} °C · <span class="k">loaded idle</span> ${f(r.loaded_idle_c, 1)} °C`; };
     const th = LBCOLS.map(c => `<th scope="col" data-sort>${esc(c[1])}${c[3] ? `<span class="hg-dir">${c[3] === 'low' ? 'lower is better' : 'higher is better'}</span>` : ''}</th>`).join('');
     const body = rows.map(r => `<tr><td class="left"><b>${esc(r.model)}</b> ${esc(r.precision)}<br><small>${esc(r.suite)} · <a href="#goals/${encodeURIComponent(rowId(r))}">goals</a> · <a href="#compare/${encodeURIComponent(rowId(r))}">compare</a></small></td>` + LBCOLS.map((c, i) => {
       let x = val(r, c); if (c[0] === 'success_rate' && x != null) x = 100 * x;
-      const shown = c[0] === 'rounds_agree' ? (r.rounds_agree ? 'yes' : 'no') : c[0] === 'success_rate' ? f(x, 1) + '%' : f(x, c[2]);
+      const shown = c[0] === 'counts' ? counts(r) : undef(r, c) ? 'undefined' : incomplete(r, c) ? 'incomplete' : c[0] === 'rounds_agree' ? (r.rounds_agree ? 'yes' : 'no') : c[0] === 'success_rate' ? f(x, 1) + '%' : f(x, c[2]);
       const isBest = best[i] != null && val(r, c) === best[i];
       return `<td data-v="${x ?? ''}" class="${isBest ? 'best' : ''}"${tipAttr(card(r, c, x))}>${shown}</td>`;
     }).join('') + '</tr>').join('');
     const ex = (L.excluded || []).map(e => `<tr><td class="left"><b>${esc(e.model)}</b> ${esc(e.precision || '')}<br><small>${esc(e.suite)}</small></td><td>${e.goals_run} of ${e.of ?? '—'}</td><td class="left" colspan="${LBCOLS.length - 1}">${esc(e.reason)}</td></tr>`).join('');
     $('lout').innerHTML = `<div class="scroll"><table><thead><tr><th scope="col" data-sort>Model and suite</th>${th}</tr></thead><tbody>${body}</tbody></table></div>
       ${ex ? `<div class="hg-band"><b>Excluded or incomplete</b><div class="scroll"><table><tbody>${ex}</tbody></table></div></div>` : ''}
-      <div class="note"><b>How to read it.</b> TESG and TCSG divide the thermal exposure and the cycling of every goal (failures included) by the goals whose answer passed its verifier. Exposure is in equivalent seconds above the machine baseline; cycling in equivalent 10 °C cycles (rainflow, half cycle 0.5, weight (range/10)², ranges under 5 °C ignored). The two are reported side by side and never merged. Bold is the best value in each column among the rows shown. Hover any cell for its n, interval, boundary and baseline.</div>`;
+      <div class="note"><b>How to read it.</b> EpSG, TESG and TCSG divide the energy, the thermal exposure and the cycling of every goal in scope (wrong answers, goals without a verdict, goals below the coverage floor and goals interrupted by a guard stop included) by the goals whose answer passed its verifier; with no verified success the value is undefined, never zero. Which tasks are in scope is set per task and workflow, the same for every model. Peak and time above 85 °C come from every goal that ran. Exposure is in equivalent seconds above the machine baseline; cycling in equivalent 10 °C cycles (rainflow, half cycle 0.5, weight (range/10)², ranges under 5 °C ignored). The two are reported side by side and never merged. Bold is the best value in each column among the rows shown. Hover any cell for its n, interval, boundary and baseline.</div>`;
     sortTable($('lout'));
-    $('ldl').onclick = () => download('hotgoals_campaign_leaderboard.csv', [['model', 'precision', 'suite', ...LBCOLS.map(c => c[1])], ...rows.map(r => [r.model, r.precision, r.suite, ...LBCOLS.map(c => val(r, c))])]);
+    $('ldl').onclick = () => download('hotgoals_campaign_leaderboard.csv', [['model', 'precision', 'suite', ...LBCOLS.map(c => c[1])], ...rows.map(r => [r.model, r.precision, r.suite, ...LBCOLS.map(c => c[0] === 'counts' ? counts(r) : undef(r, c) ? 'undefined' : incomplete(r, c) ? 'incomplete' : val(r, c))])]);
   };
   v.querySelectorAll('select').forEach(n => n.onchange = render); render();
 }
@@ -183,7 +187,7 @@ export async function traceView(arg) {
   draw();
 }
 
-// ---------- Boundaries: the schedule reversal (Figure 2), the cycling shortfall, the allocation and its residual
+// ---------- Boundaries: the schedule reversal, the cycling shortfall, the allocation and its residual
 export async function boundaries() {
   await loadCampaign();
   const B = await getJSON(D + 'boundaries.json'), v = $('view');
@@ -286,7 +290,7 @@ export async function verifyTop() {
   await loadCampaign();
   const p = await getJSON(D + 'parity.json'), m = C.man;
   const rows = Object.entries(m?.files || {});
-  const out = `<div class="panel"><h3>Campaign files and parity</h3><p>${p ? `Parity against the paper's pipeline: <b style="color:${p.pass ? '#2fb57c' : '#e06a3a'}">${p.pass ? 'passed' : 'failed'}</b> · ${p.cells_checked ?? 0} leaderboard cells and ${p.keys_checked ?? 0} keys within ${p.tolerance ?? '1e-9'} · ${esc(p.date || '')}` : 'Parity has not been run for this build (provisional).'}</p>
+  const out = `<div class="panel"><h3>Campaign files and parity</h3><p>${p ? `Parity against the independent analysis pipeline: <b style="color:${p.pass ? '#2fb57c' : '#e06a3a'}">${p.pass ? 'passed' : 'failed'}</b> · ${p.cells_checked ?? 0} leaderboard cells and ${p.keys_checked ?? 0} keys within ${p.tolerance ?? '1e-9'} · ${esc(p.date || '')}` : 'Parity has not been run for this build (provisional).'}</p>
     <p>HeatSpan ${esc(m?.heatspan_version)} · parameters ${esc(m?.heatspan_param_hash)} · campaign freeze ${esc(m?.freeze_commit)} · exported ${esc(m?.export_date)}</p>
     <button id="vh">Check the sha256 of every campaign file</button> <span id="vhr" class="status"></span></div>`;
   setTimeout(() => { const b = document.getElementById('vh'); if (!b) return; b.onclick = async () => {
@@ -297,19 +301,19 @@ export async function verifyTop() {
 export async function analysis() {
   await loadCampaign();
   const a = await getJSON(D + 'analysis.json'), v = $('view');
-  v.innerHTML = head('Analysis', 'The paper\'s figures and tables', 'Each figure with the released file it is drawn from. Figures are drawn by the paper\'s pipeline; the values printed in the paper are the keys listed on the Verify page.') +
+  v.innerHTML = head('Analysis', 'Figures and tables from the released data', 'Each figure with the released file it is drawn from. Every value a figure prints is a key listed on the Verify page.') +
     (a?.figures?.length ? `<div class="hg-cards4">${a.figures.map(x => `<div class="hg-card hg-reveal">${x.image ? `<img src="${esc(x.image)}" alt="${esc(x.title)}" style="width:100%;border-radius:10px">` : ''}<h3>${esc(x.title)}</h3><small>source: <code>${esc(x.source)}</code></small></div>`).join('')}</div>` : '<p class="status">No figure list in this build.</p>');
   reveal(v);
 }
 export async function dataTop() {
   await loadCampaign();
   const m = C.man;
-  return `<div class="panel"><h3>Campaign dataset card</h3><p>${esc(m?.dataset)}: ${C.goals.length} goals in ${C.sessions.length} sessions, three rounds. Store shown by sandbox name only: ${esc(m?.store_label || 'paper sandbox')}. Units: temperature °C (hottest sensor), exposure eq. s above the machine baseline, cycling eq. 10 °C cycles, energy J, time s, clock UTC. Licences: code MIT, data CC BY 4.0.</p>
+  return `<div class="panel"><h3>Campaign dataset card</h3><p>${esc(m?.dataset)}: ${C.goals.length} goals in ${C.sessions.length} sessions, three rounds. Store shown by sandbox name only: ${esc(m?.store_label || 'release store')}. Units: temperature °C (hottest sensor), exposure eq. s above the machine baseline, cycling eq. 10 °C cycles, energy J, time s, clock UTC. Licences: code MIT, data CC BY 4.0.</p>
     <div class="scroll"><table><thead><tr><th>File</th><th>sha256</th></tr></thead><tbody>${Object.entries(m?.files || {}).slice(0, 60).map(([k, h]) => `<tr><td class="left"><a href="${D + esc(k)}" download>${esc(k)}</a></td><td class="left"><code>${esc(h.slice(0, 16))}…</code></td></tr>`).join('')}</tbody></table></div></div>`;
 }
 
 
-// ---------- Thermal signature: the paper's 12 spokes, each a mid rank percentile among the reliable campaign goals
+// ---------- Thermal signature: the 12 spokes, each a mid rank percentile among the reliable campaign goals
 export const SIG12 = [['start', 'Start', '°C', 1], ['peak', 'Peak', '°C', 1], ['rise', 'Rise', '°C', 1], ['rate', 'Heating rate', '°C/s', 2],
   ['t85', 'Above 85', 's', 0], ['t92', 'Above 92', 's', 0], ['teg', 'Exposure', 'eq. s', 1], ['tcg', 'Cycling', 'eq. 10 °C cycles', 2],
   ['swing', 'Largest swing', '°C', 1], ['attempts', 'Attempts', '', 0], ['fall', 'Recovery fall', '°C', 1], ['rexp', 'Recovery exp.', 'eq. s', 1]];
@@ -365,7 +369,7 @@ export async function cSignatures(arg) {
 }
 
 
-// ---------- Characterisation: the paper's 2,604 executions, one hub page for its seven views
+// ---------- Characterisation: the 2,604 executions, one hub page for its seven views
 export function studyHub() {
   const P = [['#leaderboard/earlier', 'Configurations', 'every model and serving setup, ranked on the characterisation data'],
     ['#egoals', 'Executions', 'all 2,604 executions with their curves'],
@@ -374,6 +378,6 @@ export function studyHub() {
     ['#schedules', 'Pause schedules', 'how cooling pauses between goals changed the heat'],
     ['#retries', 'Retries', 'what failed attempts cost'],
     ['#physics', 'Physics', 'heat follows power: rise against GPU power, and cooling time']];
-  $('view').innerHTML = head('Characterisation', 'What drives the heat: 2,604 executions', 'The characterisation dataset of the paper: 2,604 executions across tasks, setups, retries and pause schedules. The leaderboard ranks setups on the benchmark campaign; the characterisation explains where the heat comes from. Its signature has the 10 entries recorded for these executions.') +
+  $('view').innerHTML = head('Characterisation', 'What drives the heat: 2,604 executions', 'The characterisation dataset: 2,604 executions across tasks, setups, retries and pause schedules. The leaderboard ranks setups on the benchmark campaign; the characterisation explains where the heat comes from. Its signature has the 10 entries recorded for these executions.') +
     `<div class="hg-two">${P.map(([h, t, d]) => `<a class="panel" href="${h}" style="display:block;text-decoration:none"><b>${t} →</b><p class="status" style="margin:6px 0 0">${d}</p></a>`).join('')}</div>`;
 }
