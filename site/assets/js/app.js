@@ -14,6 +14,7 @@ import { decide, pareto, tray, pinButton, wirePins } from './decide.js';
 import { contributeV2, community } from './community.js';
 import { profiles, objectives, contribute, verificationTop, datasetCard, sessionChecks, explain, reproduce, runLocal } from './phase3.js';
 import { landing } from './landing.js';
+import { sessionsPage, setsPage, firmwarePage, walkthroughs, schedulesFinal } from './chunk3.js';
 
 const $ = id => document.getElementById(id);
 const view = () => $('view');
@@ -244,6 +245,7 @@ function heatmap() {
 
 // ---------- Schedules
 async function schedules() {
+  if (S.consts?.export === 'final') return schedulesFinal(view());   // the final export: schedules from boundaries.json
   const d = await loadSessions(); const R = d?.rows || [];
   view().innerHTML = head('Schedules', 'What a pause buys, and what it costs', 'The pause sweep ran the same goals with no pause or a pause of 150, 500 or 1500 s between goals. Waiting time counts in the hour; session exposure includes goals, pauses and cooling; TESG counts exposure inside the execution windows per successful goal.') + '<div id="out"></div>';
   if (!R.length) { $('out').innerHTML = '<p class="status">sessions.json is not in this build.</p>'; return; }
@@ -449,7 +451,7 @@ function BASELINES() {
   return gb.length ? gb.map(([k, v]) => `${v} °C ${k.replace(/^.*GB10\s*/, '').replace('old firmware', 'before the firmware update').replace('new firmware', 'after it')}`).join(', ') : '49.8 °C before the firmware update, 43.6 °C after it';
 }
 // the characterisation dataset on this site is the first export; say so wherever it is shown
-const FIRST_ONLY = new Set(['schedules', 'physics']);   // still read from the first export's session and physics files
+const FIRST_ONLY = new Set(['physics']);   // still read from the first export's session and physics files
 const CHAR_ROUTES = new Set(['study', 'heatmap', 'schedules', 'retries', 'physics', 'task', 'tasks', 'esignatures', 'levers', 'goalthermal']);
 function charBanner(p, arg) {
   const final = S.consts?.export === 'final';
@@ -476,6 +478,7 @@ const ROUTES = { home, tasks: tasksView, task: tasksView, leaderboard: async a =
     addTop(await readingsTop()); },
   trust: async () => { trust(); addTop(await trustTop()); },
   verify: async () => { await runVerification(view(), { head, table, cards, sortable }); addTop(await verifyTop()); addTop(await verificationTop()); },
+  sessions: sessionsPage, sets: setsPage, firmware: firmwarePage, walkthroughs,
   profiles, objectives, contribute: contributeV2, community, explain, reproduce, run: runLocal,
   learn: async () => { await learnView(view(), { head, table, sortable }); const e = view().querySelector('.eyebrow'), h = view().querySelector('h1'); if (e) e.textContent = 'Query the data'; if (h && /learn/i.test(h.textContent)) h.textContent = 'Query the released data with SQL'; }, science: async () => { await science(); view().insertAdjacentHTML('beforeend', sessionChecks()); }, guide, data: async () => { await data(); addTop(await dataTop()); addTop(await datasetCard()); } };
 const NAV_OF = { row: 'leaderboard', goal: 'goals', task: 'tasks', levers: 'compare', machine: 'readings' };

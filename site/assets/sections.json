@@ -52,6 +52,12 @@
      "purpose": "Follow one session from the whole session down to a model call and its inference phases, with the status of every value"
     },
     {
+     "route": "sessions",
+     "title": "Sessions",
+     "kind": "answers",
+     "purpose": "Every session in one list, with links to its replay, accounts and levels."
+    },
+    {
      "route": "goals",
      "title": "Goals",
      "kind": "verifies",
@@ -93,6 +99,12 @@
      "purpose": "Successful goals per hour against thermal cost per successful goal, with the frontier"
     },
     {
+     "route": "sets",
+     "title": "Comparison sets",
+     "kind": "decides",
+     "purpose": "Save any configurations to a file and compare them against a later release."
+    },
+    {
      "route": "objectives",
      "title": "Explore by objective",
      "kind": "decides",
@@ -103,6 +115,12 @@
      "title": "Workload and thermal profiles",
      "kind": "answers",
      "purpose": "What the measurements show about how AI work loads the device, and what is not claimed."
+    },
+    {
+     "route": "firmware",
+     "title": "Firmware and GPU power",
+     "kind": "answers",
+     "purpose": "The two firmware states compared on matched model and task pairs."
     },
     {
      "route": "schedules",
@@ -168,6 +186,12 @@
   {
    "name": "Resources",
    "pages": [
+    {
+     "route": "walkthroughs",
+     "title": "Walkthroughs",
+     "kind": "answers",
+     "purpose": "Six paths through the site, one per kind of reader."
+    },
     {
      "route": "data",
      "title": "Dataset",

@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 
 ROUTES = ["home", "leaderboard", "leaderboard/earlier", "goalthermal", "compare", "tasks", "goals", "egoals", "trace", "replay", "replay/fig2",
           "boundaries", "plan", "machines/gb10", "machines/x86", "machines/m4", "signatures", "signatures/1,2", "esignatures", "study", "heatmap", "readings", "science", "physics", "schedules", "retries", "trust", "verify", "analysis",
-          "learn", "data", "guide", "glossary", "leaderboard/characterisation", "goals/characterisation", "signatures/characterisation", "compare/characterisation", "reproduce", "run", "community", "decide", "decide/sr=95&tesg=300", "pareto", "observe", "observe/509/call/3", "observe/509/infer/4", "boundaries/509/2", "profiles", "objectives", "objectives/similar", "objectives/heating", "contribute", "explain", "goal/3098"]
+          "learn", "data", "guide", "glossary", "leaderboard/characterisation", "goals/characterisation", "signatures/characterisation", "compare/characterisation", "reproduce", "run", "community", "decide", "decide/sr=95&tesg=300", "pareto", "observe", "observe/509/call/3", "observe/509/infer/4", "sessions", "sessions/characterisation", "sets", "firmware", "walkthroughs", "boundaries/497/0", "boundaries/509/2", "profiles", "objectives", "objectives/similar", "objectives/heating", "contribute", "explain", "goal/3098"]
 # retired routes must land on the one page of their concept (S16)
 RETIRED = {"egoals": "#goals/characterisation", "esignatures": "#signatures/characterisation", "levers": "#compare/characterisation"}
 # words the public pages never show (the paper's vocabulary); allowed only inside these phrases
