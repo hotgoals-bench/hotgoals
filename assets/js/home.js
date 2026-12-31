@@ -13,7 +13,7 @@ const FINDINGS = () => [
   K('absCycMissMedPct') != null && { big: `${f(K('absCycMissMedPct'), 1)}%`, title: 'Cycling crosses goal boundaries',
     text: `Counting goals independently missed a median of ${f(K('absCycMissMedPct'), 1)}% of continuous cycling across ${f(K('absCycSessN'), 0)} sessions containing ${f(K('absCycGoalsN'), 0)} goals.`, href: '#boundaries', link: 'Explore continuous accounting' },
   K('thrRevN') != null && { big: `${f(K('thrRevN'), 0)} of ${f(K('absPausePairsN'), 0)}`, title: 'The preferred schedule can reverse',
-    text: `Measuring the complete schedule changed which cooling policy appeared cheaper by exposure per completed goal in ${f(K('thrRevN'), 0)} of ${f(K('absPausePairsN'), 0)} paired comparisons.`, href: '#schedules', link: 'Compare cooling schedules' },
+    text: `Measuring the complete schedule changed which cooling policy appeared cheaper by exposure per completed goal in ${f(K('thrRevN'), 0)} of ${f(K('absPausePairsN'), 0)} paired comparisons.`, href: '#boundaries/schedules', link: 'Compare cooling schedules' },
   K('thrSilentAgCycPosN') != null && { big: `${f(K('thrSilentAgCycPosN'), 0)} of ${f(K('thrSilentAgN'), 0)}`, title: 'Below 85 °C, cycling persists',
     text: `Of ${f(K('thrSilentAgN'), 0)} agentic executions that stayed below 85 °C, ${f(K('thrSilentAgCycPosN'), 0)} exhibited measurable thermal cycling.`, href: '#signatures', link: 'Inspect thermal signatures' },
 ].filter(Boolean);
