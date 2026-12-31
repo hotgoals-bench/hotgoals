@@ -1,0 +1,76 @@
+{
+ "counts": {
+  "goals": 640,
+  "goals_without_attempts": 0,
+  "attempts": 640,
+  "agent_phases": 2761,
+  "model_calls": 2520,
+  "inference_phases": 0,
+  "calls_without_start": 0
+ },
+ "columns": {
+  "attempts.csv": [
+   "session",
+   "goal_id",
+   "attempt",
+   "outcome",
+   "t0",
+   "t1",
+   "rel_t0",
+   "rel_t1"
+  ],
+  "agent_phases.csv": [
+   "session",
+   "goal_id",
+   "attempt",
+   "seq",
+   "phase",
+   "event_type",
+   "tool_name",
+   "tool_success",
+   "t0",
+   "t1",
+   "rel_t0",
+   "rel_t1"
+  ],
+  "model_calls.csv": [
+   "session",
+   "goal_id",
+   "attempt",
+   "call",
+   "step_index",
+   "t0",
+   "t_first_token",
+   "t1",
+   "rel_t0",
+   "rel_t1",
+   "prompt_tokens",
+   "completion_tokens",
+   "cached_tokens",
+   "ttft_ms",
+   "tpot_ms",
+   "decode_ms",
+   "total_time_ms",
+   "engine_queue_ms",
+   "engine_prefill_active_ms",
+   "engine_decode_active_ms",
+   "status",
+   "finish_reason",
+   "ttft_null_reason"
+  ],
+  "inference_phases.csv": [
+   "session",
+   "goal_id",
+   "attempt",
+   "call",
+   "phase",
+   "t0",
+   "t1",
+   "rel_t0",
+   "rel_t1",
+   "active_ms",
+   "source"
+  ]
+ },
+ "clock": "t0/t1: seconds on the session replay clock; rel_t0/rel_t1: seconds from the goal's dispatch (first attempt start)"
+}

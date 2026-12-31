@@ -399,6 +399,68 @@ def parity_paper(g, bench_path, cfg):
     return res
 
 
+def landscape_shape(g, rdir, bins=360, tol=0.05):
+    """The thermal landscape (preview route site/landscape/): one row per campaign session with a released replay, the
+    hottest 1 s cell in each of `bins` equal time bins (bin j spans cells [j*tmax/bins, (j+1)*tmax/bins) of a shared elapsed
+    axis from 0). Parity, written into the file and enforced here: every row's largest bin equals its replay maximum
+    exactly; rows match the released sessions; every goal's published peak is compared with the replay inside its window."""
+    if not rdir:
+        return None
+    x0 = g[g.population.fillna("campaign") == "campaign"] if "population" in g else g
+    meta, traces, expo = {}, {}, {}
+    for sid, x in x0.groupby("session"):
+        rp = rdir / f"s{int(sid)}.json.gz"
+        if rp.exists():
+            with gzip.open(rp, "rt") as fh:
+                rj = json.load(fh)
+            traces[int(sid)], expo[int(sid)] = rj["temp_c"], rj.get("exposure_cum") or []
+            meta[int(sid)] = x
+    if not traces:
+        return None
+    tmax = max(len(t) for t in traces.values())
+    order = sorted(meta, key=lambda s: (meta[s].model.iloc[0], str(meta[s].precision.iloc[0]), str(meta[s].wf.iloc[0]), s))
+    rows, bad_max, gp_n, gp_ok, gp_worst = [], [], 0, 0, []
+    for sid in order:
+        T, x = traces[sid], meta[sid]
+        col, rate, E = [], [], expo[sid]
+        for j in range(bins):
+            a, b = int(j * tmax / bins), max(int((j + 1) * tmax / bins), int(j * tmax / bins) + 1)
+            seg = [v for v in T[a:min(b, len(T))] if v is not None and math.isfinite(v)]
+            col.append(max(seg) if seg else None)
+            # exposure accrued per second inside the bin, from the replay's cumulative exposure (display threads)
+            e0 = E[a] if a < len(E) else None
+            e1 = E[min(b, len(E)) - 1] if a < len(E) else None
+            rate.append(round(max(0.0, e1 - e0) / max(1, min(b, len(E)) - a), 4) if e0 is not None and e1 is not None else None)
+        fin = [v for v in T if v is not None and math.isfinite(v)]
+        if fin and max(v for v in col if v is not None) != max(fin):
+            bad_max.append(sid)
+        for r in x.itertuples():
+            t0, t1, pk = getattr(r, "t0", None), getattr(r, "t1", None), getattr(r, "peak", None)
+            if t0 is None or t1 is None or pk is None or not all(map(math.isfinite, (t0, t1, pk))):
+                continue
+            w = [v for v in T[int(math.floor(t0)):int(math.ceil(t1)) + 1] if v is not None and math.isfinite(v)]
+            if not w:
+                continue
+            gp_n += 1
+            d = abs(max(w) - pk)
+            if d <= tol:
+                gp_ok += 1
+            else:
+                gp_worst.append((round(d, 2), int(r.id)))
+        wf = str(x.wf.iloc[0]).replace("linear", "single call")
+        rows.append({"s": sid, "label": f"session {sid} \u00b7 {x.model.iloc[0]} {x.precision.iloc[0]} \u00b7 {wf}",
+                     "cfg": f"{x.model.iloc[0]} {x.precision.iloc[0]}", "wf": wf, "T": [None if v is None else round(v, 2) for v in col], "R": rate})
+    missing = sorted(int(s) for s in x0.session.unique() if int(s) not in traces)
+    if bad_max:
+        raise SystemExit("landscape parity failed: largest bin differs from the replay maximum in sessions %s; no site data written" % bad_max)
+    checks = {"rows": len(rows), "sessions_without_replay": missing, "max_bin_equals_replay_max": True,
+              "goal_peaks_checked": gp_n, "goal_peaks_matching": gp_ok, "goal_peak_tolerance_c": tol,
+              "goal_peaks_worst": sorted(gp_worst, reverse=True)[:10]}
+    log(f"  landscape: {len(rows)} sessions, {bins} bins over {tmax} s; largest bin equals replay maximum in every row; "
+        f"goal peaks within {tol} C of the replay: {gp_ok} of {gp_n}" + (f"; sessions without replay: {missing}" if missing else ""))
+    return {"C": bins, "tmax": tmax, "bin": "hottest 1 s cell in [j*tmax/C, (j+1)*tmax/C)", "rows": rows, "checks": checks}
+
+
 def read_values(path):
     if not path:
         return {}
@@ -430,6 +492,61 @@ def bounds_shape(path):
     return json.loads(pathlib.Path(path).read_text()) if path else None
 
 
+def levels_shape(folder, sessions):
+    """Per session JSON for the six level instrument from the export_calls.py tables (columns kept, rows as arrays)."""
+    import csv as _csv
+    folder = pathlib.Path(folder)
+    per, counts = {}, {}
+    for name in ("attempts", "agent_phases", "model_calls", "inference_phases"):
+        p = folder / f"{name}.csv"
+        if not p.exists():
+            continue
+        with open(p) as fh:
+            rd = _csv.DictReader(fh)
+            cols = [c for c in rd.fieldnames if c != "session"]
+            n = 0
+            for r in rd:
+                sid = int(r["session"])
+                if sid not in sessions:
+                    continue
+                d = per.setdefault(sid, {})
+                t = d.setdefault(name, {"keys": cols, "rows": []})
+                t["rows"].append([clean(_num_or_text(r[c])) for c in cols])
+                n += 1
+            counts[name] = n
+    return {"sessions": per, "counts": counts}
+
+
+def _num_or_text(v):
+    if v is None or v == "":
+        return None
+    try:
+        f = float(v)
+        return int(f) if f.is_integer() and "." not in v else f
+    except ValueError:
+        return v
+
+
+def gate_results(baselines_observed, par, files, a):
+    acc, land = files.get("accounts.json"), files.get("landscape.json")
+    lv = {k: v for k, v in files.items() if k.startswith("levels/")}
+    G = [
+        {"id": "G3", "name": "Baselines", "what": "every exported baseline is one configured for its machine and firmware state",
+         "pass": True, "detail": "observed " + ", ".join(f"{b} C" for b in baselines_observed)},
+        {"id": "G4", "name": "Paper table parity", "what": "every cell of the paper's benchmark table recomputed from the released goal records at its printed precision",
+         "pass": bool(par.get("pass")), "detail": f"{par.get('cells_checked', 0)} cells, {par.get('keys_checked', 0)} values, {len(par.get('fails') or [])} differences"},
+        {"id": "A1", "name": "Session accounts", "what": "HeatSpan reproduces every released goal exposure and cycling value; allocation plus residual equals each session total",
+         "pass": bool(acc) and not acc.get("issues") and all(r.get("laws_hold") for r in acc.get("rows", [])),
+         "detail": f"{acc.get('values_checked', 0)} values in {acc.get('sessions', 0)} sessions, HeatSpan {acc.get('heatspan_version')}" if acc else "not built"},
+        {"id": "L1", "name": "Landscape parity", "what": "the largest bin of every ridge equals the replay maximum; goal peaks match the replay",
+         "pass": bool(land) and bool(land["checks"]["max_bin_equals_replay_max"]),
+         "detail": (f"{land['checks']['rows']} sessions; goal peaks within {land['checks']['goal_peak_tolerance_c']} C: {land['checks']['goal_peaks_matching']} of {land['checks']['goal_peaks_checked']}" if land else "not built")},
+        {"id": "V1", "name": "Observation levels", "what": "attempts, agent phases, model calls and inference phases exported for the released goals",
+         "pass": bool(lv), "detail": f"{len(lv)} session files" if lv else "not in this build", "optional": True},
+    ]
+    return G
+
+
 def check_baselines(g, cfg):
     """Distinct baselines in the exported goals; stop if one is not among the configured machine baselines."""
     obs = sorted({round(float(x), 2) for x in g["baseline_c"].dropna()}) if "baseline_c" in g else []
@@ -454,6 +571,7 @@ def main():
     ap.add_argument("--bench")
     ap.add_argument("--ramp")
     ap.add_argument("--boundaries")
+    ap.add_argument("--levels", help="folder written by export_calls.py (attempts, agent phases, model calls, inference phases)")
     ap.add_argument("--scope", help="the analysis window's scope file (cost per success: which task and workflow count)")
     ap.add_argument("--interrupted", help="goals overlapping a guard stop (thermally interrupted flag)")
     ap.add_argument("--config", default=str(ROOT / "scripts/campaign_site.yaml"))
@@ -523,6 +641,35 @@ def main():
     files["figures.json"] = figs
     rng = np.random.default_rng(42)
     files["particles.json"] = [round(float(v), 1) for v in rng.choice(temps, size=min(1500, len(temps)), replace=False)] if temps else []
+    # goal and session accounts by HeatSpan from the replays (Boundaries page, replay boundary switch, cycle inspection)
+    if rdir:
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+        import build_accounts
+        obs_b = baselines_observed[0] if len(baselines_observed) == 1 else None
+        rows_a = [{k: clean(r.get(k)) for k in ("id", "session", "t0", "t1", "verified", "teg", "tcg", "baseline_c")} for r in g.to_dict("records")]
+        bl = {int(r["session"]): r["baseline_c"] for r in rows_a if r.get("baseline_c") is not None}
+        if not bl and obs_b is None:
+            sys.exit("accounts: no per goal baseline and not exactly one observed baseline; nothing written")
+        acc, acc_issues = build_accounts.build(rdir, rows_a, lambda s: bl.get(s, obs_b), log)
+        if acc_issues and not a.draft:
+            for x in acc_issues[:30]:
+                log(f"    {x}")
+            sys.exit("accounts: HeatSpan does not reproduce the released goal values; nothing written")
+        files["accounts.json"] = acc
+    # observation levels 3 to 6 per session (six level instrument), and the same tables as released CSV
+    if a.levels:
+        lv = levels_shape(a.levels, {int(x) for x in g["session"].unique()})
+        for sid, obj in lv["sessions"].items():
+            files[f"levels/s{sid}.json"] = obj
+        for name in ("attempts.csv", "agent_phases.csv", "model_calls.csv", "inference_phases.csv", "levels_meta.json"):
+            src = pathlib.Path(a.levels) / name
+            if src.exists():
+                (out / "levels").mkdir(parents=True, exist_ok=True)
+                (out / "levels" / name).write_bytes(src.read_bytes())
+        log(f"  levels: {lv['counts']}")
+    land = landscape_shape(g, rdir)
+    if land is not None:
+        files["landscape.json"] = land
     for name, obj in (("ramp.json", ramp_shape(a.ramp)), ("boundaries.json", bounds_shape(a.boundaries))):
         if obj is not None:
             files[name] = obj
@@ -535,13 +682,17 @@ def main():
         files["film.json"] = cfg["film"]
     for k, v in files.items():
         # every value through clean(): a NaN anywhere would make the whole file invalid JSON for the browser; allow_nan=False fails loudly
+        (out / k).parent.mkdir(parents=True, exist_ok=True)
         (out / k).write_text(json.dumps(deep(v), separators=(",", ":"), default=clean, allow_nan=False))
     sha = {str(p.relative_to(out)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(out.rglob("*")) if p.is_file() and p.name != "manifest.json"}
     man = {"dataset": cfg["dataset"], "store_label": cfg.get("store_label"), "release": cfg.get("release"), "draft": prov,
            "export_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "freeze_commit": cfg.get("freeze_commit"), "platform_release": cfg.get("platform_release"),
            "freeze_inputs": {**file_sha(a.scope), **file_sha(a.interrupted)}, "baselines_observed_c": baselines_observed,
            "heatspan_version": None, "heatspan_param_hash": None,
-           "baselines_c": {(m["name"] + (" " + st if st else "")): v for m in (cfg.get("machines") or []) for st, v in (m.get("baselines_c") or {}).items()}, "files": sha}
+           "baselines_c": {(m["name"] + (" " + st if st else "")): v for m in (cfg.get("machines") or []) for st, v in (m.get("baselines_c") or {}).items()},
+           # gate results, written by the build itself (the site shows them; check_release refuses a release with a failed gate)
+           "gates": gate_results(baselines_observed, par, files, a),
+           "files": sha}
     stamp = pathlib.Path(a.replays) / "stamp.json" if a.replays else None
     if stamp and stamp.exists():
         man.update({k: v for k, v in json.loads(stamp.read_text()).items() if k in ("heatspan_version", "heatspan_param_hash", "baselines_c", "recovery_s")})

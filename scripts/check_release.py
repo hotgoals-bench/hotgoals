@@ -72,6 +72,9 @@ def main():
             j = json.loads(mf.read_text())
             if j.get("draft") or j.get("provisional"):
                 hits.append(f"{mf.relative_to(root)}: built with --draft or without parity; a draft is never released")
+            for gate in j.get("gates") or []:
+                if not gate.get("pass") and not gate.get("optional"):
+                    hits.append(f"gate {gate['id']} ({gate['name']}) failed: {gate.get('detail')}")
     nfiles = 0
     for p in root.rglob("*"):
         if not p.is_file() or any(part in SKIP_DIRS for part in p.relative_to(root).parts):

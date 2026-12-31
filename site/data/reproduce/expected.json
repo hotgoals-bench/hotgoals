@@ -1,0 +1,54 @@
+{
+ "params_hash": "8aeac671e926be5167ff58f246be9c850b471251aaf9698b48fbddd1507b15ef",
+ "version": "1.2.1",
+ "n_goals": 6,
+ "n_success": 5,
+ "exposure": 940.0743291955499,
+ "cycling": 33.65740000000002,
+ "cycling_goals_isolated": 16.01570000000001,
+ "observed_s": 736.0,
+ "goals": [
+  {
+   "id": "goal3092",
+   "exposure": 7.132780940572735,
+   "cycling_isolated": 0.9248000000000002,
+   "peak_c": 58.4,
+   "success": true
+  },
+  {
+   "id": "goal3093",
+   "exposure": 29.227581150844337,
+   "cycling_isolated": 2.3661499999999998,
+   "peak_c": 65.3,
+   "success": true
+  },
+  {
+   "id": "goal3094",
+   "exposure": 56.13355777124194,
+   "cycling_isolated": 2.4250000000000016,
+   "peak_c": 68.2,
+   "success": true
+  },
+  {
+   "id": "goal3096",
+   "exposure": 102.99436375910248,
+   "cycling_isolated": 1.868450000000001,
+   "peak_c": 69.0,
+   "success": true
+  },
+  {
+   "id": "goal3097",
+   "exposure": 417.9948309839016,
+   "cycling_isolated": 6.648450000000004,
+   "peak_c": 83.2,
+   "success": true
+  },
+  {
+   "id": "goal3098",
+   "exposure": 69.98277381213622,
+   "cycling_isolated": 1.7828500000000023,
+   "peak_c": 65.9,
+   "success": false
+  }
+ ]
+}

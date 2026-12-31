@@ -4,7 +4,7 @@ import { C, D, loadCampaign, getJSON, getGz, key, keyNum, esc, f, tempColor, rev
 import { windowsOf } from './replay.js';
 
 const $ = id => document.getElementById(id);
-const LINKS_DEFAULT = { code: '#verify', dataset: '#data', reproduce: '#guide', heatspan: '#science' };
+const LINKS_DEFAULT = { code: '#verify', dataset: '#data', reproduce: '#run', heatspan: '#science' };
 
 export function markSVG(size = 74) {
   // ring heats from blue to red and cools back in a 4 s loop; static under reduced motion (CSS)
@@ -88,7 +88,7 @@ function rampExplainer(host, R) {
   new IntersectionObserver(es => { if (es[0].isIntersecting && !reduced() && stage === 0 && p === 0 && !playing) host.querySelector('#rplay').click(); }, { threshold: .4 }).observe(host);
 }
 
-async function levels(host) {
+export async function levels(host) {
   const s = C.figs.fig2_sessions?.[0] ?? C.sessions[0]?.session, rep = s != null ? await getGz(`${D}replay/s${s}.json.gz`) : null;
   const L = [['call', 'Inference phase', 'prefill, then decode, inside one model call'], ['call', 'Model call', 'one request to the model'], ['attempt', 'Agent phase', 'model calls with the tool calls and waits between them'], ['attempt', 'Attempt', 'one try at the goal; a failed check starts another'], ['goal', 'Goal', 'every attempt, call, tool wait and retry for one task'], ['session', 'Session', 'goals in order with gates, rests and guard stops']];
   if (!rep) { host.innerHTML = ''; return; }
@@ -96,7 +96,7 @@ async function levels(host) {
   const sub = lvl => { if (lvl === 'session') return [0, rep.temp_c.length]; const ws = windowsOf(rep, lvl).filter(w => w[0] >= g[0] && w[1] <= g[1] + 1); return ws[0] ? [ws[0][0], ws[0][1]] : [g[0], g[1]]; };
   const n = rep.temp_c.length, W = 900, H = 120, X = t => t / n * W, lo = 40, hi = 96, Y = c => H - 8 - (c - lo) / (hi - lo) * (H - 16);
   let d = '', pen = false; rep.temp_c.forEach((c, i) => { if (c == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(c).toFixed(1); pen = true; });
-  host.innerHTML = `<div class="hg-two"><div class="hg-levels">${L.map(([k, a, b], i) => `<div class="hg-level hg-reveal" data-l="${k}" data-i="${i}" tabindex="0" style="margin-left:${(5 - i) * 14}px"><span>${i + 1}</span><div><b>${a}</b><br><small>${b}</small></div></div>`).join('')}</div>
+  host.innerHTML = `<div class="hg-two"><div class="hg-levels">${L.map(([k, a, b], i) => `<div class="hg-level" data-l="${k}" data-i="${i}" tabindex="0" style="margin-left:${(5 - i) * 14}px"><span>${i + 1}</span><div><b>${a}</b><br><small>${b}</small></div></div>`).join('')}</div>
     <div class="panel chart"><svg class="hg-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="observation window on a trace"><rect id="lvw" x="0" y="0" width="0" height="${H}" fill="#3d8bd9" fill-opacity=".22"/><path d="${d}" fill="none" stroke="#e8423a" stroke-width="1.4"/></svg><p class="status" id="lvt">Hover a level to see its window on a recorded session.</p></div></div>`;
   const rect = host.querySelector('#lvw');
   host.querySelectorAll('.hg-level').forEach(el => { const on = () => { host.querySelectorAll('.hg-level').forEach(x => x.classList.toggle('sel', x === el)); /* 'on' belongs to the reveal animation */ const [a, b] = sub(el.dataset.l); rect.setAttribute('x', X(a)); rect.setAttribute('width', Math.max(2, X(b) - X(a))); host.querySelector('#lvt').textContent = `${L[+el.dataset.i][1]}: ${f(b - a, 0)} s of session ${s}`; }; el.onpointerenter = on; el.onfocus = on; });
@@ -116,10 +116,9 @@ export async function landing(view, existingFindings) {
       <p class="sub">${esc(CAP.subtitle || 'HotGoals measures how much useful work an AI system sustains and how much thermal stress accompanies it, per successful goal, with the thermal history of the whole session kept continuous.')}</p>
       <p class="anon">Anonymous authors</p>
       <div class="hg-btns"><a class="primary" href="#leaderboard"><img src="assets/logo.svg" alt="" width="20" height="20" style="filter:brightness(0) invert(1)">Leaderboard</a><a href="#replay">Replays</a><a href="${esc(links.dataset)}">Dataset</a><a href="${esc(links.code)}">Code</a><a href="${esc(links.reproduce)}">Run it on your machine</a></div></div></section>
-    <section class="hg-sec hg-reveal" aria-label="thermal landscape"><h2>Every session, one landscape</h2><p class="hg-cap"><i>The whole campaign at once.</i> Each ridge is one recorded session; height and colour are the measured temperature, the hottest 1 s cell per column. Drag to turn, double click a ridge to open its replay. Sensor: hottest package zone; this is not a map of the die.</p>
-      <div class="scape" id="scape" role="img" aria-label="thermal landscape of every campaign session"></div>
-      <div class="legend scapeleg"><span>cooler</span><span class="ramp"></span><span>hotter</span></div></section>
-    ${film ? `<section class="hg-sec hg-reveal"><h2>The project film</h2><p class="hg-cap"><i>Ninety seconds, no voice.</i> Recorded traces, the Figure 1 pair, the broken cycles, the three schedules and the leaderboard, drawn from the released data.</p>
+    <section class="hg-sec" aria-label="thermal landscape"><h2>The measured thermal landscape of every session</h2><p class="hg-cap"><i>The whole campaign at once.</i> Each ridge is one recorded session, ordered by configuration; height and colour are the hottest 1 s reading of the package sensor in each time bin. Click a ridge to read it below; double click to open its replay.</p>
+      <div id="terrain"></div></section>
+    ${film ? `<section class="hg-sec hg-reveal"><h2>The project film</h2><p class="hg-cap"><i>Ninety seconds, no voice.</i> Recorded traces, the pair with the same energy and different heat, the broken cycles, the three schedules and the leaderboard, drawn from the released data.</p>
       <video class="hg-film" id="hgf" muted playsinline preload="none" poster="${esc(film.poster)}" controls>${film.webm ? `<source src="${esc(film.webm)}" type="video/webm">` : ''}<source src="${esc(film.mp4)}" type="video/mp4"><track kind="captions" src="${esc(film.vtt)}" srclang="en" label="English" default></video>
       <p class="status">Download: ${film.mp4_2k ? `<a href="${esc(film.mp4_2k)}" download>2K</a>` : ''} ${film.mp4_4k ? `· <a href="${esc(film.mp4_4k)}" download>4K</a>` : ''}</p></section>` : ''}
     ${MS.length ? `<section class="hg-sec hg-reveal"><h2>${MS.length === 1 ? 'One machine' : MS.length + ' machines'}, one method</h2><div class="hg-cards4">
@@ -131,33 +130,22 @@ export async function landing(view, existingFindings) {
       ${st('thrSilentAgPct', 1, '%', esc(CAP.thrSilentAgPct || 'of agentic executions that never went above 85 °C still showed measurable thermal cycling'), '#trace', 'Open the trace explorer')}</div></section>
     ${ramp ? `<section class="hg-sec"><h2 class="hg-reveal">Why cycling needs order</h2><p class="hg-cap hg-reveal"><i>Same heat, different stress.</i> A and B spend the same time above every temperature, so their exposure is the same; they also have the same number of cycles and the same largest swing. Only the order differs, and the weighted cycling counts it.</p><div class="panel hg-reveal" id="ramp"></div></section>` : ''}
     <section class="hg-sec"><h2 class="hg-reveal">Six levels of observation</h2><p class="hg-cap hg-reveal"><i>One trace, six windows.</i> Every number on this site states which window it counts.</p><div id="lv"></div></section>
-    <section class="hg-sec hg-reveal"><h2>Watch it happen</h2><div class="hg-cards4">${(C.figs.fig1_pair || []).every(g => C.byId.has(g)) ? `<a class="hg-card" href="#replay/fig1"><h3>Figure 1 replay</h3><small>Two goals at similar energy: exposure and cycling diverge as they play.</small></a>` : `<a class="hg-card" href="#signatures/${(C.figs.fig1_pair || []).join(',')}"><h3>Figure 1 pair</h3><small>Two goals at similar energy with different thermal signatures, from the characterisation dataset.</small></a>`}<a class="hg-card" href="#replay/fig2"><h3>Figure 2 replay</h3><small>Three cooling schedules on one clock; the ranking flips when the pauses are counted.</small></a><a class="hg-card" href="#leaderboard"><h3>Leaderboard</h3><small>Verified campaign, four models, three rounds.</small></a><a class="hg-card" href="#compare/Qwen3%204B%7CFP8%7Ccommon%20agentic,Qwen3%204B%7Cbf16%7Ccommon%20agentic"><h3>FP8 against BF16</h3><small>Same model, two precisions, per successful goal.</small></a></div></section>
-    <section class="hg-sec hg-reveal"><h2>Reproduce</h2><div class="hg-cards4"><a class="hg-card" href="#verify"><h3>Verify</h3><small>Check every file and every number in your browser</small></a><a class="hg-card" href="${esc(links.heatspan)}"><h3>HeatSpan</h3><small>The thermal library every number comes from</small></a><a class="hg-card" href="${esc(links.dataset)}"><h3>Dataset</h3><small>Goals, sessions, traces and replays with sha256</small></a><a class="hg-card" href="${esc(links.reproduce)}"><h3>Reproduce</h3><small>Recompute every number; run the benchmark on your machine</small></a></div></section>
+    <section class="hg-sec hg-reveal"><h2>Watch it happen</h2><div class="hg-cards4">${(C.figs.fig1_pair || []).every(g => C.byId.has(g)) ? `<a class="hg-card" href="#replay/fig1"><h3>Same energy, different heat</h3><small>Two goals at similar energy: exposure and cycling diverge as they play.</small></a>` : `<a class="hg-card" href="#signatures/${(C.figs.fig1_pair || []).join(',')}"><h3>Same energy, different heat</h3><small>Two goals at similar energy with different thermal signatures, from the characterisation dataset.</small></a>`}<a class="hg-card" href="#replay/fig2"><h3>Three pause schedules</h3><small>Three cooling schedules on one clock; the ranking flips when the pauses are counted.</small></a><a class="hg-card" href="#leaderboard"><h3>Leaderboard</h3><small>Verified campaign, four models, three rounds.</small></a><a class="hg-card" href="#compare/Qwen3%204B%7CFP8%7Ccommon%20agentic,Qwen3%204B%7Cbf16%7Ccommon%20agentic"><h3>FP8 against BF16</h3><small>Same model, two precisions, per successful goal.</small></a></div></section>
+    <section class="hg-sec hg-reveal"><h2>Reproduce</h2><div class="hg-cards4"><a class="hg-card" href="#verify"><h3>Verify</h3><small>Check every file and every number in your browser</small></a><a class="hg-card" href="${esc(links.heatspan)}"><h3>HeatSpan</h3><small>The thermal library every number comes from</small></a><a class="hg-card" href="${esc(links.dataset)}"><h3>Dataset</h3><small>Goals, sessions, traces and replays with sha256</small></a><a class="hg-card" href="#reproduce"><h3>Reproduce</h3><small>Recompute every number at four levels</small></a><a class="hg-card" href="#run"><h3>Run it on your machine</h3><small>Record your own workload and place it beside the leaderboard</small></a></div></section>
     <section class="hg-sec"><h2 class="hg-reveal">From the characterisation dataset</h2><div id="earlier"></div></section>`;
   // the atlas look: grid and equations only, no starfield (the old sky is retired)
   if (ramp) rampExplainer($('ramp'), ramp);
   levels($('lv')).then(() => reveal(view));
-  scape($('scape'));
+  scape($('terrain'));
   const vid = $('hgf'); if (vid && !reduced()) new IntersectionObserver(es => es[0].isIntersecting ? vid.play().catch(() => {}) : vid.pause(), { threshold: .5 }).observe(vid);
   reveal(view);
   if (existingFindings) await existingFindings($('earlier'));
 }
 
-// The thermal landscape (home): released replays only; WebGL is loaded when the section is near the screen.
+// The thermal landscape (home): the measured terrain of every campaign session (assets/js/terrain.js, data/campaign/landscape.json,
+// written and parity checked by the build). WebGL loads when the section is near the screen.
 async function scape(host) {
   if (!host) return;
-  const go = async () => {
-    const meta = new Map();
-    for (const g of C.goals) if (!meta.has(g.session)) meta.set(g.session, g);
-    const ids = [...meta.keys()].sort((a, b) => a - b), sessions = [];
-    await Promise.all(ids.map(async sid => { try { const r = await getGz(`${D}replay/s${sid}.json.gz`); const g = meta.get(sid); if (r?.temp_c?.length) sessions.push({ id: sid, label: `session ${sid} · ${g.model} ${g.precision} · ${PUB(g.suite)} · round ${g.round ?? ''}`, temp: r.temp_c, k: `${g.model}|${g.precision}|${sid}` }); } catch (e) { /* not released: left out */ } }));
-    if (!sessions.length) { host.innerHTML = '<p class="status">No replays in this release.</p>'; return; }
-    sessions.sort((a, b) => a.k.localeCompare(b.k, undefined, { numeric: true }));
-    try {
-      const { landscape } = await import('./landscape.js');
-      landscape(host, sessions, { onPick: s => (location.hash = '#replay/session/' + s.id), light: document.documentElement.dataset.theme === 'light', reduced: reduced() });
-    } catch (e) { host.innerHTML = '<p class="status">This browser cannot draw the 3D landscape (WebGL). The same data is in the Replay pages.</p>'; }
-  };
-  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); go(); } }, { rootMargin: '300px' }).observe(host);
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); import('./terrain.js').then(m => m.mount(host, { mode: 'campaign', base: D, link: '#' })).catch(() => { host.innerHTML = '<p class="status">This browser cannot draw the 3D landscape. The same readings are on the Replay pages.</p>'; }); } }, { rootMargin: '300px' }).observe(host);
 }
 const PUB = s => String(s || '').replace('linear', 'single call');

@@ -1,0 +1,14 @@
+id,start_s,end_s,kind,success
+goal3092,60.27,97.89,goal,1
+goal3093,101.65,173.03,goal,1
+goal3094,174.17,252.15,goal,1
+goal3096,314.53,402.95,goal,1
+goal3097,404.56,552.13,goal,1
+goal3098,554.69,617.51,goal,0
+rest1,97.89,101.65,pause,
+rest2,173.03,174.17,pause,
+rest3,252.15,314.53,pause,
+rest4,402.95,404.56,pause,
+rest5,552.13,554.69,pause,
+rest6,617.51,618.09,pause,
+rest7,729.19,730.65,pause,

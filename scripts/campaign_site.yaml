@@ -154,7 +154,7 @@ callouts:
 links:
   code: "#verify"
   dataset: "#data"
-  reproduce: "#guide"
+  reproduce: "#run"
   heatspan: "#science"
 
 readings:

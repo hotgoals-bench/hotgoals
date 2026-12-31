@@ -1,0 +1,51 @@
+/* the measured thermal terrain (home landscape and the 3D view on Replay); every selector scoped to .tg */
+.tg{--tg-line:#1e3150;--tg-line2:#33507a;--tg-gold:#e9b45a;--tg-gold2:#ffdca0;--tg-cyan:#41d1e6;--tg-ink:#eaf0f9;--tg-ink2:#a8b7cd;--tg-ink3:#6a7c99;
+  --tg-serif:'Source Serif 4',Georgia,serif;--tg-mono:'JetBrains Mono',ui-monospace,monospace;color:var(--tg-ink)}
+.tg .tg-plate{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;font:11px/1.6 var(--tg-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--tg-ink3);margin:6px 0 10px}
+.tg .tg-plate b{color:var(--tg-ink2);font-weight:400}.tg #tg_title2{text-transform:none;letter-spacing:0;color:var(--tg-ink2);font-size:12px}
+.tg .tg-scape{position:relative;height:min(72vh,720px);min-height:480px;border:1px solid var(--tg-line);overflow:hidden;background:#050a16}
+.tg .tg-scape::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px rgba(2,5,12,.85)}
+.tg .corner{position:absolute;width:18px;height:18px;border:1px solid var(--tg-gold);opacity:.75;z-index:3}
+.tg .corner.tl{left:8px;top:8px;border-right:0;border-bottom:0}.tg .corner.tr{right:8px;top:8px;border-left:0;border-bottom:0}
+.tg .corner.bl{left:8px;bottom:8px;border-right:0;border-top:0}.tg .corner.br{right:8px;bottom:8px;border-left:0;border-top:0}
+.tg .ann{font:12px/1.35 var(--tg-mono);color:var(--tg-ink);padding:0 0 4px;border-bottom:1px solid var(--tg-gold);white-space:nowrap;text-shadow:0 0 8px #000}
+.tg .ann em{font:italic 600 17px var(--tg-serif);color:var(--tg-gold2)}.tg .ann sub{font:12px var(--tg-serif)}
+.tg .ann small{display:block;font:10.5px var(--tg-mono);color:var(--tg-ink2);letter-spacing:.04em}
+.tg .ann.cool{border-color:var(--tg-cyan)}.tg .ann.cool em{color:var(--tg-cyan)}.tg .ann.eq{font:600 15px var(--tg-serif);border-color:rgba(233,180,90,.6)}
+.tg .tick{font:10.5px var(--tg-mono);color:var(--tg-ink3);letter-spacing:.06em}
+.tg .grp{font:10.5px var(--tg-mono);color:var(--tg-ink2);letter-spacing:.04em;white-space:nowrap;padding-right:8px;border-right:1px solid var(--tg-gold);transform:translateX(-50%)}
+.tg .tg-key{position:absolute;left:26px;top:24px;z-index:4;width:290px}
+.tg .tg-key h3{font:600 12px var(--tg-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--tg-gold);margin:0 0 8px}
+.tg .eqn{font:400 20px var(--tg-serif);color:var(--tg-ink);margin:2px 0}.tg .eqn i{color:var(--tg-gold2)}
+.tg .eqd{font-size:12px;color:var(--tg-ink2);margin:0 0 12px}
+.tg .scale{display:grid;grid-template-columns:12px 1fr;gap:10px;margin-top:6px}
+.tg .scale .bar{height:140px;background:linear-gradient(#ff5420,#ff9e33,#fadb94,#5cdbeb,#1a8cb3,#082a42);border:1px solid var(--tg-line2)}
+.tg .scale .lbl{display:flex;flex-direction:column;justify-content:space-between;font:11px var(--tg-mono);color:var(--tg-ink2)}
+.tg .scale .lbl b{color:var(--tg-ink);font-weight:400}
+.tg .iso{display:flex;gap:14px;font:11px var(--tg-mono);color:var(--tg-ink2);margin-top:12px}.tg .iso i{display:inline-block;width:16px;height:2px;vertical-align:middle;margin-right:6px}
+.tg .tg-tools{position:absolute;right:20px;top:18px;z-index:5;display:flex;gap:6px}
+.tg button,.tg select,.tg .tg-btn{font:12px/1.6 var(--tg-mono);background:rgba(8,20,38,.9);color:var(--tg-ink);border:1px solid var(--tg-line2);padding:7px 12px;cursor:pointer;text-decoration:none}
+.tg button[aria-pressed=true],.tg button:hover,.tg .tg-btn:hover,.tg select:hover{border-color:var(--tg-cyan);color:var(--tg-cyan)}
+.tg .tg-fig{position:absolute;left:26px;bottom:16px;z-index:4;font:11px var(--tg-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--tg-ink3)}
+.tg .tg-tip{position:absolute;z-index:6;pointer-events:none;display:none;background:rgba(4,9,20,.93);border:1px solid var(--tg-line2);padding:8px 12px;font:12px/1.5 var(--tg-mono);color:var(--tg-ink)}
+.tg .tg-tip i{color:var(--tg-cyan);font-style:normal}.tg .tg-tip .dim{color:var(--tg-ink3)}
+.tg .tg-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--tg-ink2);font:13px var(--tg-mono);z-index:6}.tg .tg-fallback[hidden]{display:none}
+.tg .tg-detail{border:1px solid var(--tg-line);margin-top:12px;padding:14px 20px 12px;background:rgba(8,16,32,.6)}
+.tg .tg-dhead{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.tg .tg-dhead h3{font:400 21px var(--tg-serif);margin:0;display:flex;gap:10px;align-items:center}.tg .tg-dhead h3 small{font:12px var(--tg-mono);color:var(--tg-gold);border:1px solid var(--tg-gold);padding:1px 6px}
+.tg .tg-high{font:16px var(--tg-mono);color:var(--tg-gold2);margin-left:auto}
+.tg .tg-trace{width:100%;height:170px;display:block;cursor:crosshair}.tg .tg-trace2{width:100%;height:200px;display:block;cursor:crosshair}
+.tg .tg-scrub{width:calc(100% - 84px);margin:0 26px 0 58px;accent-color:var(--tg-cyan)}
+.tg .tg-dkey{display:flex;justify-content:space-between;font:12px var(--tg-mono);color:var(--tg-ink2);flex-wrap:wrap;gap:8px}.tg .tg-datum{color:var(--tg-cyan)}
+.tg .tg-foot{display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;margin-top:12px;font-size:12.5px;color:var(--tg-ink2)}
+.tg .tg-foot h4{font:600 11px var(--tg-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--tg-gold);margin:0 0 4px}
+.tg .tg-parity{font:12px var(--tg-mono);color:var(--tg-ink2);margin-top:10px}
+.tg .tg-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--tg-ink2);font:13px var(--tg-mono)}
+@media (max-width:900px){.tg .tg-key{display:none}.tg .tg-foot{grid-template-columns:1fr}}
+html[data-theme=light] .tg .tg-detail{background:rgba(8,16,32,.92)}
+.tg3d{margin:8px 0 18px}.tg3d>h2{font:400 22px 'Source Serif 4',Georgia,serif;margin:0 0 4px}
+.tg .tg-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:13px var(--tg-mono);color:var(--tg-ink2);z-index:2}.tg .tg-loading[hidden]{display:none}
+/* hero mode (home): only the 3D stage; plate, traces and notes stay on the Replay and landscape pages */
+.tg.tg-hero .tg-plate,.tg.tg-hero .tg-detail,.tg.tg-hero .tg-foot,.tg.tg-hero .tg-parity{display:none}
+.tg.tg-hero .tg-scape{height:100%;min-height:0;border:0;background:transparent}
+.tg.tg-hero{height:100%}

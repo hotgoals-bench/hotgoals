@@ -2,7 +2,7 @@
 // per-session replay file; exposure and closed cycles are the thermal library's per-interval output, so the
 // browser only accumulates what was recorded. Gaps stay gaps. Counters at the end of a window equal the
 // goal's released values (parity test in tests/test_site.py).
-import { C, D, loadCampaign, getGz, esc, f, tempColor, OUTCOME, reduced, sel } from './kit.js';
+import { C, D, loadCampaign, getGz, getJSON, esc, f, tempColor, OUTCOME, reduced, sel } from './kit.js';
 
 const $ = id => document.getElementById(id);
 const SPEEDS = [1, 10, 60, 300];
@@ -19,8 +19,11 @@ export function windowsOf(rep, level) {
   if (level === 'session') return [[0, n, `Session ${rep.session}`]];
   if (level === 'goal') return ev.filter(e => e.kind === 'goal_start').map(e => [e.t, goalEnds.get(e.goal_id)?.t ?? n, `Goal ${e.goal_id}`, e.goal_id]);
   if (level === 'attempt') { const at = ev.filter(e => e.kind === 'attempt'); return at.map((e, i) => { const nx = at[i + 1]; const end = Math.min(nx && nx.goal_id === e.goal_id ? nx.t : Infinity, goalEnds.get(e.goal_id)?.t ?? n); return [e.t, end, `Goal ${e.goal_id} · ${e.label}`, e.goal_id]; }); }
-  if (level === 'run') return ev.filter(e => e.kind === 'run').map((e, i) => [e.t, e.end, `Model run ${i + 1} (goal ${e.goal_id})`, e.goal_id]);
-  if (level === 'call') { const p = ev.filter(e => e.kind === 'prefill'); return p.map((e, i) => { const d = ev.find(x => x.kind === 'decode' && x.t === e.end && x.goal_id === e.goal_id); return [e.t, d ? d.end : e.end, `Call ${i + 1} (goal ${e.goal_id}): prefill and decode`, e.goal_id]; }); }
+  // model runs and calls carry no goal id in the replay: their goal is the goal window that contains them
+  const gw = ev.filter(e => e.kind === 'goal_start').map(e => [e.t, goalEnds.get(e.goal_id)?.t ?? n, e.goal_id]);
+  const goalAt = (e) => e.goal_id ?? (gw.find(([a, b]) => e.t >= a - 0.5 && e.t <= b + 0.5) || [])[2];
+  if (level === 'run') return ev.filter(e => e.kind === 'run').map((e, i) => { const g = goalAt(e); return [e.t, e.end, `Model run ${i + 1}` + (g != null ? ` (goal ${g})` : ''), g]; });
+  if (level === 'call') { const p = ev.filter(e => e.kind === 'prefill'); return p.map((e, i) => { const d = ev.find(x => x.kind === 'decode' && x.t === e.end && x.goal_id === e.goal_id); const g = goalAt(e); return [e.t, d ? d.end : e.end, `Call ${i + 1}` + (g != null ? ` (goal ${g})` : '') + ': prefill and decode', g]; }); }
   return [[0, n, 'all']];
 }
 
@@ -157,18 +160,58 @@ export async function replayView(arg) {
   const sid = +parts[1] || C.sessions[0]?.session, gid = +parts[2] || null;
   v.innerHTML = `<div class="eyebrow">Replay</div><h1>Play a recording back</h1><p class="lead">The hottest-sensor trace advances with the cursor; goals, attempts, model calls (prefill and decode), tools, rests and guard stops run above it; package power below. Counters accumulate as it plays and rainflow cycles appear the moment they close. Keyboard: space, arrows, 1 to 4 for speed.</p>
     <div class="controls">${sel('rl', 'Level', { session: 'Session', goal: 'Goal', attempt: 'Attempt', run: 'Model run', call: 'Model call' }, level)}${sel('rs', 'Session', Object.fromEntries(C.sessions.map(s => [s.session, `${s.session} · r${s.round} · ${s.model} ${s.precision} · ${s.suite}`])), sid)}<label>Window<select id="rw"></select></label></div>
-    <div class="chips">${(C.figs.fig1_pair || []).every(g => C.byId.has(g)) ? '<a href="#replay/fig1"><button>Figure 1 pair</button></a> ' : ''}<a href="#replay/fig2"><button>Figure 2 schedules</button></a> <a href="#replay/rounds/${gid || ''}"><button>Same goal in three rounds</button></a></div>
-    <div class="hg-rp" id="rp"><p class="status">Loading…</p></div>`;
-  let player;
+    <div class="chips">${(C.figs.fig1_pair || []).every(g => C.byId.has(g)) ? '<a href="#replay/fig1"><button>Same energy, different heat</button></a> ' : ''}<a href="#replay/fig2"><button>Three pause schedules</button></a> <a href="#replay/rounds/${gid || ''}"><button>Same goal in three rounds</button></a></div>
+    <div class="hg-rp" id="rp"><p class="status">Loading…</p></div>
+    <section class="panel rpacc" id="rpacc" aria-label="accounting boundary"></section>
+    <section class="tg3d" aria-label="the session in 3D"><h2>The same session in 3D</h2><p class="status" id="tg3dcap"></p><div id="tg3d"></div></section>`;
+  let player, pickGid = gid;
+  // the 3D view of the session: one ridge per goal; selecting a goal there plays that goal below (level Goal)
+  // the 3D view follows the Level, Session and Window menus: one ridge per window of the chosen level (goals at Session level);
+  // selecting a ridge selects the same entry in the Window menu and plays it above
+  const mount3d = (rep, ws) => {
+    const lv = $('rl').value, wins = lv === 'session' ? windowsOf(rep, 'goal') : ws, lvn = lv === 'session' ? 'goal' : lv;
+    $('tg3dcap').textContent = `One ridge per ${{ goal: 'goal', attempt: 'attempt', run: 'model run', call: 'model call' }[lvn] || 'goal'} of session ${$('rs').value} (${wins.length}), each aligned at its own start, following the Level and Session menus above. Click a ridge to play it above.`;
+    return when3d(() => import('./terrain.js').then(m => m.mount($('tg3d'), { mode: 'replay', base: D, link: '#', sid: +$('rs').value, sessionMenu: false, session: false, level: lvn, windows: wins, rep, goals: C.goals, manifest: C.man,
+    onPick: row => { if (lv === 'session') { $('rl').value = 'goal'; pickGid = row.goalOf?.id ?? null; load().then(() => $('rp').scrollIntoView({ behavior: 'smooth', block: 'start' })); return; }
+      $('rw').value = String(row.idx); $('rw').onchange(); $('rp').scrollIntoView({ behavior: 'smooth', block: 'start' }); } })).catch(() => { $('tg3d').innerHTML = '<p class="status">This browser cannot draw the 3D view; the player above has the same readings.</p>'; }));
+  };
+  // the player comes first; the 3D view is drawn only when its section is about to scroll into view
+  let io = null;
+  const when3d = f => new Promise(res => { io?.disconnect(); io = new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); res(f()); } }, { rootMargin: '200px' }); io.observe($('tg3d')); });
   const load = async () => {
     const rep = await getGz(`${D}replay/s${$('rs').value}.json.gz`);
     if (!rep) { $('rp').innerHTML = '<p class="status">No replay file for this session.</p>'; return; }
     const ws = windowsOf(rep, $('rl').value);
-    $('rw').innerHTML = ws.map((w, i) => `<option value="${i}"${w[3] === gid ? ' selected' : ''}>${esc(w[2])}</option>`).join('');
-    const start = () => { player?.pause(); $('rp').innerHTML = ''; const box = document.createElement('div'); $('rp').appendChild(box); player = new Replay(box, rep, ws[+$('rw').value || 0]); controls($('rp'), [player]); };
-    $('rw').onchange = start; start();
+    $('rw').innerHTML = ws.map((w, i) => `<option value="${i}"${w[3] === pickGid ? ' selected' : ''}>${esc(w[2])}</option>`).join('');
+    const start = () => { player?.pause(); $('rp').innerHTML = ''; const box = document.createElement('div'); $('rp').appendChild(box); const w = ws[+$('rw').value || 0]; player = new Replay(box, rep, w); controls($('rp'), [player]);
+      accPanel(+$('rs').value, $('rl').value, w);
+      // shareable: the address always names the level, session and goal on screen
+      history.replaceState(null, '', `#replay/${$('rl').value}/${$('rs').value}${w && w[3] != null ? '/' + w[3] : ''}`); };
+    $('rw').onchange = start; start(); mount3d(rep, ws);
   };
-  $('rl').onchange = load; $('rs').onchange = load; load();
+  $('rl').onchange = load; $('rs').onchange = () => { pickGid = null; load(); }; load();
+}
+
+// The accounting boundary switch: the same window in the goal account (inside its own start and end) and in the
+// session account (continuous trace, cycles shared by the windows their legs pass through), from accounts.json.
+let ACC = null;
+async function accPanel(sid, level, w) {
+  const host = $('rpacc'); if (!host) return;
+  ACC ??= (await getJSON(D + 'accounts.json')) || { rows: [] };
+  const r = ACC.rows.find(x => x.session === sid);
+  if (!r) { host.innerHTML = '<p class="status">No session account for this session in this build.</p>'; return; }
+  const g = w && w[3] != null ? r.goals.find(x => x.id === w[3]) : null, mode = host.dataset.mode || 'goal';
+  const res = Object.values(r.residual_by_kind || {}).reduce((a, b) => a + (b || 0), 0);
+  const cyc = g ? r.cycles.map((c, i) => ({ ...c, rank: i })).filter(c => c.goals.includes(g.id)) : [];
+  const body = g ? (mode === 'goal'
+      ? `<p>Goal ${g.id} counted inside its own window: exposure <b>${f(g.exposure, 2)} eq. s</b>, cycling <b>${f(g.cycling_isolated, 3)}</b>. Heat and cycles that continue after the goal ends are not in these numbers.</p>`
+      : `<p>Goal ${g.id} in the session account: allocated cycling <b>${f(g.cycling_allocated, 3)}</b> (on its own: ${f(g.cycling_isolated, 3)}), its share of the session's continuous cycles. ${cyc.length} listed cycles pass through this goal; ${cyc.filter(c => !c.inside_one_goal).length} of them cross a window boundary.</p>
+         ${cyc.length ? `<p class="status">Largest: ${cyc.slice(0, 5).map(c => `<a href="#boundaries/${sid}/${c.rank}">${f(c.range_c, 1)} °C, ${f(c.t0, 0)} to ${f(c.t1, 0)} s</a>`).join(' · ')}</p>` : ''}`)
+    : (mode === 'goal'
+      ? `<p>The ${r.goals.length} goals of session s${sid}, each counted on its own: exposure <b>${f(r.exposure_goals, 0)} eq. s</b>, cycling <b>${f(r.cycling_goals_isolated, 2)}</b>.</p>`
+      : `<p>The whole session s${sid} on the continuous trace: exposure <b>${f(r.exposure_session, 0)} eq. s</b>, cycling <b>${f(r.cycling_session, 2)}</b>, of which ${f(r.cycling_goals_allocated, 2)} is allocated to goals and ${f(res, 2)} stays with pauses and time between windows. The goals counted on their own miss ${f(r.shortfall_pct, 1)}% of it.</p>`);
+  host.innerHTML = `<div class="rpacc-h"><b>Accounting boundary</b><div class="hg-tabs"><a href="#" data-m="goal" class="${mode === 'goal' ? 'on' : ''}">Goal windows only</a><a href="#" data-m="session" class="${mode === 'session' ? 'on' : ''}">Whole session</a></div><a href="#boundaries/${sid}">Both accounts in full →</a></div>${body}`;
+  host.querySelectorAll('[data-m]').forEach(a => a.onclick = e => { e.preventDefault(); host.dataset.mode = a.dataset.m; accPanel(sid, level, w); });
 }
 
 async function sideBySide(kind, arg) {
@@ -178,7 +221,7 @@ async function sideBySide(kind, arg) {
   else if (kind === 'fig2') pairs = (C.figs.fig2_sessions || []).map(s => [s, null, `Session ${s}`]);
   else if (kind === 'rounds') { const g = C.byId.get(+arg) || C.goals[0]; pairs = C.goals.filter(x => x.task === g.task && x.model === g.model && x.precision === g.precision && x.suite === g.suite).sort((a, b) => a.round - b.round).slice(0, 3).map(x => [x.session, x.id, `Round ${x.round} · goal ${x.id}`]); }
   else pairs = arg.split(',').map(p => p.split(':').map(Number)).map(([s, g]) => [s, g || null, g ? `Goal ${g}` : `Session ${s}`]);
-  v.innerHTML = `<div class="eyebrow">Replay · side by side</div><h1>${{ fig1: 'Same energy, different heat (Figure 1)', fig2: 'Three schedules on one clock (Figure 2)', rounds: 'The same goal in three rounds' }[kind] || 'Side by side'}</h1>
+  v.innerHTML = `<div class="eyebrow">Replay · side by side</div><h1>${{ fig1: 'Same energy, different heat', fig2: 'Three pause schedules on one clock', rounds: 'The same goal in three rounds' }[kind] || 'Side by side'}</h1>
     <p class="lead">The replays share one clock from the start of each window. Watch the counters diverge.</p><div class="hg-rp" id="rp2"></div>`;
   const reps = await Promise.all(pairs.map(([s]) => getGz(`${D}replay/s${s}.json.gz`)));
   const host = $('rp2'), players = [];

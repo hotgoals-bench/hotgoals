@@ -1,0 +1,210 @@
+{
+ "note": "One list drives the navigation menus and the guide, so headings, order and purpose cannot disagree.",
+ "groups": [
+  {
+   "name": "Results",
+   "pages": [
+    {
+     "route": "leaderboard",
+     "title": "Leaderboard",
+     "kind": "answers",
+     "purpose": "Which configuration does the most successful work for the least exposure, cycling and energy."
+    },
+    {
+     "route": "compare",
+     "title": "Compare configurations",
+     "kind": "decides",
+     "purpose": "Two configurations on the tasks both ran, with the shared population stated."
+    },
+    {
+     "route": "goalthermal",
+     "title": "Task costs",
+     "kind": "answers",
+     "purpose": "Thermal cost of each task, goal by goal."
+    },
+    {
+     "route": "heatmap",
+     "title": "Heat map",
+     "kind": "answers",
+     "purpose": "Every task against every configuration at a glance."
+    }
+   ]
+  },
+  {
+   "name": "Explore",
+   "pages": [
+    {
+     "route": "replay",
+     "title": "Replay",
+     "kind": "verifies",
+     "purpose": "Play any session, goal, attempt, model run or call back, with the 3D view of the session."
+    },
+    {
+     "route": "observe",
+     "title": "Six levels of observation",
+     "kind": "answers",
+     "purpose": "Follow one session from the whole session down to a model call and its inference phases, with the status of every value"
+    },
+    {
+     "route": "goals",
+     "title": "Goals",
+     "kind": "verifies",
+     "purpose": "Every goal with its outcome, temperatures, exposure and cycling."
+    },
+    {
+     "route": "tasks",
+     "title": "Workload catalogue",
+     "kind": "verifies",
+     "purpose": "Exactly what each task asks and how it is verified."
+    },
+    {
+     "route": "signatures",
+     "title": "Signatures",
+     "kind": "answers",
+     "purpose": "The twelve entry thermal signature of every goal, compared side by side."
+    },
+    {
+     "route": "trace",
+     "title": "Trace explorer",
+     "kind": "verifies",
+     "purpose": "Any measured series of a session on one time axis."
+    }
+   ]
+  },
+  {
+   "name": "Engineering",
+   "pages": [
+    {
+     "route": "decide",
+     "title": "Decision explorer",
+     "kind": "decides",
+     "purpose": "Set limits on success, throughput, peak and thermal cost; see which configurations meet them and by how much"
+    },
+    {
+     "route": "pareto",
+     "title": "Throughput against cost",
+     "kind": "decides",
+     "purpose": "Successful goals per hour against thermal cost per successful goal, with the frontier"
+    },
+    {
+     "route": "objectives",
+     "title": "Explore by objective",
+     "kind": "decides",
+     "purpose": "Find the workloads with sustained heat, large excursions, rapid heating or long recovery."
+    },
+    {
+     "route": "profiles",
+     "title": "Workload and thermal profiles",
+     "kind": "answers",
+     "purpose": "What the measurements show about how AI work loads the device, and what is not claimed."
+    },
+    {
+     "route": "schedules",
+     "title": "Pause schedules",
+     "kind": "decides",
+     "purpose": "What a pause between goals buys in heat and what it costs in time."
+    },
+    {
+     "route": "retries",
+     "title": "Retries",
+     "kind": "decides",
+     "purpose": "What each added attempt costs."
+    },
+    {
+     "route": "physics",
+     "title": "Thermal behaviour",
+     "kind": "answers",
+     "purpose": "How temperature follows power and how fast the device cools."
+    },
+    {
+     "route": "plan",
+     "title": "Plan a goal",
+     "kind": "decides",
+     "purpose": "Will a goal of this length cross a temperature level from a given start."
+    }
+   ]
+  },
+  {
+   "name": "Methods",
+   "pages": [
+    {
+     "route": "science",
+     "title": "How the numbers are made",
+     "kind": "verifies",
+     "purpose": "From a temperature curve to exposure, cycling and cost per successful goal, with the session checks."
+    },
+    {
+     "route": "readings",
+     "title": "Sensors, baselines and machines",
+     "kind": "verifies",
+     "purpose": "Which sensor, resolution and idle baseline every number uses, per machine and firmware."
+    },
+    {
+     "route": "trust",
+     "title": "Measurement quality",
+     "kind": "verifies",
+     "purpose": "When a curve is complete enough to count."
+    },
+    {
+     "route": "verify",
+     "title": "Verification",
+     "kind": "verifies",
+     "purpose": "Integrity, recalculation and recomputation, with the gates and where reproducibility ends."
+    },
+    {
+     "route": "glossary",
+     "title": "Glossary",
+     "kind": "answers",
+     "purpose": "Every term in the paper's words."
+    }
+   ]
+  },
+  {
+   "name": "Resources",
+   "pages": [
+    {
+     "route": "data",
+     "title": "Dataset",
+     "kind": "verifies",
+     "purpose": "Every released file, its populations, versions and checksums."
+    },
+    {
+     "route": "reproduce",
+     "title": "Reproduce",
+     "kind": "verifies",
+     "purpose": "Four levels: check the files, recalculate aggregates, recompute from traces, analyse your own temperature log with HeatSpan."
+    },
+    {
+     "route": "run",
+     "title": "Run it on your machine",
+     "kind": "verifies",
+     "purpose": "Record your own AI workload with public tools and compare it with the leaderboard"
+    },
+    {
+     "route": "learn",
+     "title": "Query the data",
+     "kind": "verifies",
+     "purpose": "Ask your own questions of the released tables with SQL in the browser."
+    },
+    {
+     "route": "explain",
+     "title": "Learn the method",
+     "kind": "answers",
+     "purpose": "Explainers and guided tours on real traces."
+    },
+    {
+     "route": "contribute",
+     "title": "Contribute",
+     "kind": "decides",
+     "purpose": "Add a model, machine or workload: tracks, evidence and the validator."
+    },
+    {
+     "route": "guide",
+     "title": "Guide",
+     "kind": "answers",
+     "purpose": "This map of the site and how to read it."
+    }
+   ]
+  }
+ ]
+}
