@@ -2,3 +2,4 @@ release/
 __pycache__/
 *.pyc
 .venv/
+RELEASE_REPORT.md

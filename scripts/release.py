@@ -17,7 +17,7 @@ The configuration lives outside the repository (it holds machine paths, which ne
   headless_python: /path/to/venv/bin/python   # a Python with playwright, for the 2 theme check of every route
 
 Stops at the first failure. Publishing is automatic: a push to main runs the submissions workflow, which rebuilds the
-community results and publishes site/ to the gh-pages branch. Writes RELEASE_REPORT.md (gates, counts and test results; no paths) at the repository root.
+community results and publishes site/ to the gh-pages branch. Writes the release report to ~/hotgoals_release_report.md, outside the repository, so it is never committed.
 """
 from __future__ import annotations
 
@@ -31,6 +31,7 @@ import sys
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+REPORT = pathlib.Path.home() / "hotgoals_release_report.md"
 
 
 def run(step, cmd, log):
@@ -56,9 +57,9 @@ def report(log, failed=None):
         lines.append(f"- **{g['id']} {g['name']}**: {'passed' if g.get('pass') else ('not in this build' if g.get('optional') else 'FAILED')} ({g.get('detail', '')})")
     lines += ["", "## Steps", ""]
     for s in log:
-        lines.append(f"- {'passed' if s['ok'] else 'FAILED'}: {s['step']}" + (f" ({s['tail'][-1]})" if s['tail'] else ""))
-    (ROOT / "RELEASE_REPORT.md").write_text("\n".join(lines) + "\n")
-    print(f"\nwrote {ROOT / 'RELEASE_REPORT.md'}")
+        lines.append(f"- {'passed' if s['ok'] else 'FAILED'}: {s['step']}")      # step names only: tool output can hold paths
+    REPORT.write_text("\n".join(lines) + "\n")
+    print(f"\nwrote {REPORT} (outside the repository, never committed)")
 
 
 def main():
