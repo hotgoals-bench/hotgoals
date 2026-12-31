@@ -46,7 +46,7 @@ export function openEvidence(r, key, { bnd = 'goals' } = {}) {
       <dt>Method</dt><dd>HeatSpan ${esc(man.heatspan_version || '—')}, parameters <span class="num">${esc(String(man.heatspan_param_hash || '').slice(0, 12))}</span></dd>
       <dt>Interval</dt><dd>${ci ? `95 % bootstrap interval: <span class="num">${f(ci[0] * m.scale, 1)} to ${f(ci[1] * m.scale, 1)}</span>` : '—'}</dd>
       <dt>Verdict rule</dt><dd>reviewed correction, then the stored verifier assessment, else no verdict</dd>
-      <dt>Status</dt><dd>${man.draft ? 'local draft (not released)' : 'every release check passed'}; tolerance 1e-9 absolute and relative</dd>
+      <dt>Status</dt><dd>${man.draft ? 'local draft (not released)' : ((man.gates || []).length ? 'build gates: ' + man.gates.map(g => `${g.id} ${g.pass ? 'passed' : g.optional ? 'not in this build' : 'failed'}`).join(', ') + ' (details on Verify)' : 'built with parity against the paper table')}; this cell recomputed from goal records within 1e-9 absolute and relative</dd>
     </dl>
     <h3>The goals behind it</h3>
     <p class="status">${inScope.length} goals in scope in this release file, ${succ.length} successful. The download lists each goal's contribution to the numerator and whether it counts in the denominator.</p>

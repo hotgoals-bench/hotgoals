@@ -79,7 +79,7 @@ export function score(gs) {
   return {
     n: gs.length, tasks: ts.length, completed: sum(gs.map(g => g.completed)), judged: gs.filter(g => g.correct != null).length,
     correct: sum(gs.map(g => g.correct === 1 ? 1 : 0)),
-    tegPerGoal: ts.length ? tegSum / ts.length : null,
+    tegPerGoal: ts.length ? tegSum / ts.length : null, tegJudged, judgedTasks: judged.length,
     tegPerCompleted: comp ? tegSum / comp : null,
     tesg: ok ? tegJudged / ok : null,
     epsg: ok ? eJudged / ok : null, epcg: comp ? eSum / comp : null,

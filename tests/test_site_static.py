@@ -56,7 +56,7 @@ def test_phase2_pieces():
     ev = (SITE / "assets/js/evidence.js").read_text()
     assert "Verify this number" in ev and "recompute_cell.py" in ev
     camp = (SITE / "assets/js/campaign.js").read_text()
-    assert "data-ev=" in camp and "Comparison population." in camp
+    assert "data-ev=" in camp and "<b>Scope.</b>" in camp
     land = (SITE / "assets/js/landing.js").read_text()
     assert "toggle('on'" not in land, "six levels: 'on' is the reveal class"
     assert "landscape.js" in land

@@ -3,7 +3,7 @@
  "store_label": "release store",
  "release": "v1.0-review",
  "draft": false,
- "export_date": "2026-12-31 17:48 UTC",
+ "export_date": "2026-12-31 18:09 UTC",
  "freeze_commit": "61c87c5",
  "platform_release": "v2026.12.30",
  "freeze_inputs": {
@@ -67,7 +67,7 @@
   "goals.json": "424c3f756a97ebd371c705afe35a9c3c78100fada44de38a6419cae9779f358d",
   "keys.json": "aff11e2745e91e3f7a2066826c7e2bec30fd96868591f20fb92685f95afda13d",
   "landscape.json": "a135a1e116e4b2a7c60534c65aee3eee4afa3834528994701ad0344dd2e873f3",
-  "leaderboard.json": "d38c3c0f5bfaf0f2fa9121f25d981c086c75285b5b656d2dcaab4a5b1ebca338",
+  "leaderboard.json": "cc99cd6ae239c14f7624daeffa53d2b6e123536285a5c0386e3d5538ae8d7362",
   "levels/agent_phases.csv": "6ce22fc5f375766c5b01677567fbbac2d74bdcc72c1e33fad31994b805df015e",
   "levels/attempts.csv": "a44e06ad3cef9ac129e7ca3023a91d55bfe9551427ddaff3a699d1a862753141",
   "levels/inference_phases.csv": "42cac56821e5430de3caca8dfd59df8af38169b9a71bebc698ad9e3efa8e61f1",

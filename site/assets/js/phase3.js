@@ -156,12 +156,26 @@ export async function verificationTop() {
   const man = C.man || {}, gates = man.gates || null;
   const G = [['G1', 'identity', 'machine, session, goal and population ids'], ['G2', 'outcomes', 'eligibility and resolved verdicts'], ['G3', 'measurements', 'every per goal value against the reference'], ['G4', 'aggregation', 'numerators, denominators, every leaderboard cell, paper keys'], ['G5', 'replay', 'replay endpoints equal the published values'], ['G6', 'integrity', 'every file matches the manifest'], ['G7', 'publication', 'anonymity, links, accessibility, clean build']];
   const st = k => gates && gates[k] ? esc(gates[k]) : (k === 'G7' ? 'run on the published repository before the tag' : 'checked before release');
+  setTimeout(async () => {
+    const el = document.getElementById('known-ex'); if (!el) return;
+    const L = await getJSON(D + 'landscape.json').catch(() => null), cm = await getJSON('data/manifest.json').catch(() => null), ck = L?.checks || {};
+    const ex = [];
+    if (ck.goal_peaks_checked && ck.goal_peaks_matching < ck.goal_peaks_checked) ex.push(`Landscape: ${ck.goal_peaks_matching} of ${ck.goal_peaks_checked} published goal peaks lie within ${ck.goal_peak_tolerance_c} °C of the replay maximum inside the goal window; ${(ck.goal_peaks_worst || []).map(([d, g]) => `goal ${g} differs by ${d} °C`).join(', ')}. The leaderboard and every cost use the published values; the landscape draws the replay. The rule: a release is refused if any ridge maximum differs from its replay maximum (it does not), and goal peak differences above the tolerance are listed here by goal.`);
+    if (cm?.rehashed?.length) ex.push(`Characterisation manifest: ${cm.rehashed.length} file(s) rehashed after proving every value unchanged (${cm.rehashed.map(r => esc(r.path)).join(', ')}): ${esc(cm.rehashed[0].reason)}.`);
+    ex.push('Characterisation dataset: shown in its first export (earlier baseline and thresholds) until its re-export on HeatSpan 1.2.1; every page that shows it says so.');
+    el.innerHTML = ex.map(x => `<p>${x}</p>`).join('');
+  }, 0);
   return `<section class="panel"><h2>Three levels of verification</h2><div class="grid3">
       <div class="card"><b>Integrity</b><small>Every released file matches its sha256 in the manifest. Runs in your browser on this page.</small></div>
       <div class="card"><b>Recalculation</b><small>Every aggregate is recalculated from the goal records: <code>python3 scripts/recompute_cell.py</code>, or Verify this number on any leaderboard cell.</small></div>
       <div class="card"><b>Recomputation</b><small>Thermal values are recomputed from the released traces and windows with HeatSpan ${esc(man.heatspan_version || '')} and compared within 1e-9.</small></div></div>
       ${flow([[{ t: 'Snapshot store', sub: 'read only' }], [{ t: 'Export', sub: 'goals, traces, windows' }], [{ t: 'HeatSpan', sub: 'parameter hash fixed' }, { t: 'Verdict rule', sub: 'reviewed, then assessed' }], [{ t: 'Gates G1 to G6', sub: 'tolerance 1e-9', kind: 'check' }], [{ t: 'Release files', sub: 'with manifest', kind: 'out' }, { t: 'Nothing written', sub: 'any gate fails', kind: 'stop' }]], { label: 'verification flowchart' })}
-      <h3>Gates</h3><table class="tbl"><thead><tr><th class="left">Gate</th><th class="left">Checks</th><th class="left">Status</th></tr></thead><tbody>${G.map(([k, n, d]) => `<tr><td class="left"><b>${k}</b> ${n}</td><td class="left">${d}</td><td class="left">${st(k)}</td></tr>`).join('')}</tbody></table>
+      <h3>Release status, in four parts</h3>
+      <div class="scroll"><table class="tbl"><thead><tr><th class="left">Part</th><th class="left">What it establishes</th><th class="left">State</th></tr></thead><tbody>
+        <tr><td class="left"><b>Build parity</b></td><td class="left">the build recomputes the paper's benchmark table, the session accounts and the landscape from the released records and stops on any difference</td><td class="left">${gates ? gates.filter(g => !g.optional).map(g => `${esc(g.id)} ${g.pass ? 'passed' : '<b>failed</b>'}`).join(' · ') : 'not recorded in this build'}</td></tr>
+        <tr><td class="left"><b>Live integrity</b></td><td class="left">the files you are reading are the files the manifest names (SHA-256)</td><td class="left">run the file check in the panel above; it reads the deployed bytes</td></tr>
+        <tr><td class="left"><b>Release readiness</b></td><td class="left">anonymity of every file and of the repository history, the test suite, every route in both themes; the release command publishes nothing otherwise</td><td class="left">${esc(man.release || '—')}, exported ${esc(String(man.export_date || '—'))}</td></tr>
+        <tr><td class="left"><b>Known exceptions</b></td><td class="left">accepted differences, each with its rule</td><td class="left" id="known-ex">loading…</td></tr></tbody></table></div>
       <h3>Where reproducibility ends</h3><p>Prompts, answers, tool payloads, the measurement store and the 20 Hz acquisition are not released. Verdicts are reproducible from the released resolved verdict table and the verifier version only. An anonymised export of the source rows behind each verdict is planned for the dataset release.</p></section>`;
 }
 

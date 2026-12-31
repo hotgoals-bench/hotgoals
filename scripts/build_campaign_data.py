@@ -278,7 +278,8 @@ def leaderboard(g, cfg, hours=None, scope=None):
         pairs = {(_norm(t), _norm(w)) for t, w in zip(gb.task, gb.wf)}
         row = {"model": m, "precision": p, "size_b": clean(ga.size_b.iloc[0]), "engine": ga.engine.iloc[0], "suite": suite, "wf": ga.wf.iloc[0],
                "goals_run": int(len(ga)), "in_scope_n": int(len(gb)), "verified_n": int(gb.verified.sum()), "completed_n": int(gb.completed.sum()),
-               "with_verdict_n": scope_sum(scope, "with_verdict", tokens, pairs),
+               "with_verdict_n": (scope_sum(scope, "with_verdict", tokens, pairs) if scope_sum(scope, "with_verdict", tokens, pairs) is not None
+                                  else (int(gb.resolved_verdict.notna().sum()) if "resolved_verdict" in gb and gb.resolved_verdict.notna().any() else None)),
                "never_started_n": scope_sum(scope, "never_started", tokens, pairs),
                "scope_verified_n": scope_sum(scope, "verified_successes", tokens, pairs),
                "below_floor_n": int((ga.coverage.fillna(1) < floor).sum()),

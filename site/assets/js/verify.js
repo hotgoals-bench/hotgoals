@@ -5,7 +5,7 @@ async function sha256(buf) { const h = await crypto.subtle.digest('SHA-256', buf
 
 export async function runVerification(root, ui) {
   root.innerHTML = ui.head('Verify', 'Recompute it yourself', 'This page reloads the released files, integrates the temperature traces again and tests the data against its own rules, in your browser and without sending anything. A red line is a finding and says exactly what failed.') +
-    `<div class="controls"><button class="primary" id="go">Run all checks</button><label>Goals to recompute from traces<select id="ns"><option value="100">100</option><option value="400" selected>400</option><option value="100000">all</option></select></label><button id="rep" disabled>Download report</button><span class="status" id="prog"></span></div><div id="sum"></div><div class="panel" id="list"></div>`;
+    `<p class="status">These checks run on the characterisation dataset in its first export (see the note on its pages). The campaign files, their manifest and the release gates are checked in the panel above.</p><div class="controls"><button class="primary" id="go">Run all checks</button><label>Goals to recompute from traces<select id="ns"><option value="100">100</option><option value="400" selected>400</option><option value="100000">all</option></select></label><button id="rep" disabled>Download report</button><span class="status" id="prog"></span></div><div id="sum"></div><div class="panel" id="list"></div>`;
   const list = root.querySelector('#list'), prog = root.querySelector('#prog'), report = [];
   const add = (status, title, detail, value = '') => { report.push({ status, title, detail, value }); list.insertAdjacentHTML('beforeend', `<div class="check"><div class="icon ${status}">${status === 'ok' ? '✔' : status === 'fail' ? '✘' : '●'}</div><div><b>${esc(title)}</b><br><small class="status">${detail}</small></div><div class="${status}"><b>${value}</b></div></div>`); };
   const go = async () => {
@@ -40,8 +40,11 @@ export async function runVerification(root, ui) {
       add(off.length ? 'fail' : diffs.length ? 'ok' : 'pending', 'TEG recomputed from the raw-resolution traces', `For ${fmt(diffs.length)} goals, the trapezoid integral with the ${C.max_gap_s} s gap rule over the execution window, compared with the stored TEG (within 2%, or 10 eq. s). Median difference ${fmt(100 * (median(diffs) ?? 0), 3)}%.${off.length ? ' Differ: ' + off.slice(0, 15).join(', ') : ''}`, diffs.length ? `${diffs.length - off.length}/${diffs.length}` : 'no traces');
 
       // 4 signature consistency
-      const bad = K.filter(g => g.peak + 1e-6 < g.start || Math.abs((g.peak - g.start) - g.rise) > 0.15 || g.t90 > g.t80 + 1e-6 || g.t85 > g.t80 + 1e-6 || g.t90 > g.t85 + 1e-6);
-      add(bad.length ? 'fail' : 'ok', 'Signature entries agree with each other', `Peak ≥ start, rise = peak − start, and time above 90 °C ≤ above 85 °C ≤ above 80 °C, on ${fmt(K.length)} kept goals.${bad.length ? ' Odd: ' + bad.slice(0, 12).map(g => g.id).join(', ') : ''}`, bad.length ? bad.length + ' odd' : 'consistent');
+      // the start is the latest reading at or before dispatch and the peak the highest reading inside the window, so a goal
+      // that only cools (dispatched hot, after a hotter goal) has its peak below its start and a negative rise: not an error
+      const bad = K.filter(g => (g.rise != null && Math.abs((g.peak - g.start) - g.rise) > 0.15) || g.t90 > g.t80 + 1e-6 || g.t85 > g.t80 + 1e-6 || g.t90 > g.t85 + 1e-6);
+      const cooling = K.filter(g => g.peak + 1e-6 < g.start);
+      add(bad.length ? 'fail' : 'ok', 'Signature entries agree with each other', `Rise = peak − start, and time above 90 °C ≤ above 85 °C ≤ above 80 °C, on ${fmt(K.length)} kept goals.${cooling.length ? ` ${cooling.length} goals cooled throughout their window (dispatched hot), so their peak lies below their start and their rise is negative, as the definitions imply: ${cooling.slice(0, 9).map(g => g.id).join(', ')}.` : ''}${bad.length ? ' Inconsistent: ' + bad.slice(0, 12).map(g => g.id).join(', ') : ''}`, bad.length ? bad.length + ' inconsistent' : 'consistent');
 
       // 5 outcome logic
       const odd = S.goals.filter(g => g.correct === 1 && !g.completed);
@@ -57,8 +60,9 @@ export async function runVerification(root, ui) {
 
       // 8 TESG arithmetic
       const rows = leaderboardRows({ matched: false }).filter(r => r.tesg != null);
-      const tesgOk = rows.every(r => r.tesg >= r.tegPerGoal * 0.999 || r.success === 100);
-      add(tesgOk ? 'ok' : 'fail', 'TESG is never below exposure per goal', 'Dividing by successful goals can only raise the exposure charged to each, unless every goal with a verdict succeeded.', rows.length + ' rows');
+      // on one numerator scope X (goals with a verdict here), X/S − X/N = X(N − S)/(SN): never negative when X ≥ 0, never positive when X < 0
+      const viol = rows.filter(r => r.judgedTasks && r.tegJudged != null && (r.tegJudged >= 0 ? r.tesg < (r.tegJudged / r.judgedTasks) * (1 - 1e-9) : r.tesg > (r.tegJudged / r.judgedTasks) * (1 - 1e-9)));
+      add(viol.length ? 'fail' : 'ok', 'Exposure per successful goal against exposure per goal, same scope', 'On the same goals X, X/S − X/N = X(N − S)/(SN) with S successes of N: TESG is at least the exposure per goal when the total exposure is positive, and at most when it is negative.', viol.length ? viol.length + ' rows differ' : rows.length + ' rows');
 
       // 9 schedules add up
       const ses = await loadSessions();

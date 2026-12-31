@@ -2,7 +2,7 @@
 // computed by HeatSpan from the replays and checked against every released goal value at build time),
 // with allocation and residual, and the rainflow cycles of the session for inspection.
 // URL: #boundaries/<session>/<cycle rank>  (shareable: opens the same session and the same cycle).
-import { C, D, loadCampaign, getJSON, getGz, esc, f, median, lineChart, tipAttr } from './kit.js';
+import { C, D, loadCampaign, getJSON, getGz, esc, f, median, lineChart, tipAttr, keyNum } from './kit.js';
 
 const $ = id => document.getElementById(id);
 const head = (eye, title, lead) => `<div class="eyebrow">${esc(eye)}</div><h1>${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}`;
@@ -18,7 +18,9 @@ export async function accountsPage(arg = '') {
   const exc = new Set((C.lb?.excluded || []).map(x => x.model + '|' + x.precision));
   const name = s => { const g = C.goals.find(x => x.session === s); return g ? `${g.model} ${g.precision} · ${String(g.suite).replace('linear', 'single call')}${exc.has(g.model + '|' + g.precision) ? ' (stopped by the thermal policy; not on the leaderboard)' : ''}` : ''; };
   v.innerHTML = head('Methods', 'Goal windows and the whole session', 'A goal window holds only what happened between its start and end. Heat carried into the next goal, cooling during pauses and temperature cycles that close after the goal ends belong to the session. Every released session is shown here in both accounts, computed by HeatSpan from the released 1 s trace.') +
-    `<div class="hg-stats"><div class="hg-stat"><b>${f(A.shortfall_median_pct, 1)}%</b><p>median share of session cycling missed when each goal is counted on its own (${R.length} campaign sessions; range ${f(Math.min(...sf), 1)} to ${f(Math.max(...sf), 1)}%)</p></div>
+    `<div class="pop-band"><div class="pop on"><small>Population shown below</small><b>Campaign · ${R.length} sessions · ${R.reduce((a, r) => a + r.goals.length, 0)} goals</b><span>median shortfall <b>${f(A.shortfall_median_pct, 1)}%</b>, computed here by HeatSpan from the released replays</span></div>
+      ${keyNum('absCycMissMedPct') != null ? `<div class="pop"><small>The paper's figure</small><b>Characterisation · ${f(keyNum('absCycSessN'), 0)} sessions · ${f(keyNum('absCycGoalsN'), 0)} goals</b><span>median shortfall <b>${f(keyNum('absCycMissMedPct'), 1)}%</b>${keyNum('absCycMissPooledPct') != null ? `, pooled ${f(keyNum('absCycMissPooledPct'), 1)}%` : ''}; its per session accounts come with the characterisation re-export</span></div>` : ''}</div>
+    <div class="hg-stats"><div class="hg-stat"><b>${f(A.shortfall_median_pct, 1)}%</b><p>median share of session cycling missed when each goal is counted on its own (${R.length} campaign sessions; range ${f(Math.min(...sf), 1)} to ${f(Math.max(...sf), 1)}%)</p></div>
       ${A.reset_median_pct != null ? `<div class="hg-stat"><b>${f(A.reset_median_pct, 1)}% + ${f(A.omitted_median_pct, 1)}%</b><p>the two causes, as medians of session cycling: restarting the cycle counter at every goal boundary, and the pauses and gaps a goal-only count leaves out. Within each session they add up to the shortfall; their medians need not.</p></div>` : ''}
       <div class="hg-stat"><b>${A.values_checked}</b><p>released goal values (exposure and cycling) reproduced exactly by HeatSpan ${esc(A.heatspan_version || '')} at build time; the build stops on any difference</p></div>
       <div class="hg-stat"><b>${R.filter(r => r.laws_hold).length} of ${R.length}</b><p>sessions where allocated cycling plus residual equals the session total</p></div></div>

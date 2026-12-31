@@ -64,10 +64,12 @@ export async function decide(arg = '') {
       const bad = why.filter(w => !w.ok);
       return { r, verdict: bad.length ? 'no' : missing.length ? 'ins' : 'yes', why, missing };
     });
-    const order = { yes: 0, ins: 1, no: 2, nc: 3 };
+    const anyLimit = LIMITS.some(([k]) => s[k] !== '' && Number.isFinite(+s[k]));
+    if (!anyLimit) res.forEach(x => { if (x.verdict !== 'nc') x.verdict = 'ne'; });
+    const order = { yes: 0, ins: 1, no: 2, ne: 3, nc: 4 };
     res.sort((a, b) => order[a.verdict] - order[b.verdict] || (a.r.tesg ?? 1e18) - (b.r.tesg ?? 1e18));
-    const V = { yes: ['meets', 'M'], no: ['violates', 'R'], ins: ['insufficient evidence', 'U'], nc: ['not comparable', 'U'] };
-    $('dec-out').innerHTML = `<p class="status">${res.filter(x => x.verdict === 'yes').length} of ${res.length} configurations meet every limit you set.</p>
+    const V = { yes: ['meets', 'M'], no: ['violates', 'R'], ins: ['insufficient evidence', 'U'], nc: ['not comparable', 'U'], ne: ['not evaluated', 'U'] };
+    $('dec-out').innerHTML = `<p class="dec-answer">${anyLimit ? `<b>${res.filter(x => x.verdict === 'yes').length} of ${res.length}</b> configurations meet every limit you set.` : 'No limits selected. Enter a limit above to evaluate these configurations.'}</p>
       <div class="scroll"><table class="dec"><thead><tr><th class="left">Configuration</th><th class="left">Verdict</th><th class="left">Constraints, measured value and margin</th><th>Success rate</th><th>Successful goals/h</th><th>TESG</th><th></th></tr></thead><tbody>
       ${res.map(({ r, verdict, why, missing = [] }) => `<tr><td class="left"><a href="#row/${encodeURIComponent(rowId(r))}">${esc(name(r))}</a></td><td class="left"><span class="ob-st ob-st-${V[verdict][1]}">${V[verdict][0]}</span></td>
         <td class="left">${verdict === 'nc' ? esc(why.join('; ')) : [...why.map(w => `<span class="${w.ok ? 'm-ok' : 'm-bad'}">${esc(w.lab.replace(/^(Minimum|Maximum) /, ''))}: ${f(w.val, w.unit === '%' || w.unit === '°C' ? 1 : w.unit === 'eq. cycles' ? 2 : 1)} ${esc(w.unit)} (${w.ok ? 'margin' : 'over by'} ${f(Math.abs(w.margin), 1)})</span>`), ...missing.map(m => `<span class="m-ins">${esc(m)}</span>`)].join('<br>') || '<span class="status">no limits set</span>'}</td>
