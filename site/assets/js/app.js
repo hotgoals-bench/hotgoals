@@ -459,6 +459,12 @@ function charBanner(p, arg) {
   view().insertAdjacentHTML('afterbegin', `<div class="note char-banner"><b>Characterisation dataset, first export.</b> These values were computed before the final method: idle baseline ${esc(String(S.consts?.baseline_c ?? '—'))} °C, thresholds ${esc((S.consts?.thresholds_c || []).join(' and '))} °C and a ten entry signature. The paper reports the characterisation studies on HeatSpan 1.2.1 with the firmware baselines (${BASELINES()}), thresholds 85 and 92 °C and twelve entries. The re-export on the final method replaces these pages; until then, cite the paper's values, not these.</div>`);
 }
 
+// mobile menu: one button opens the same five groups; any navigation closes it
+(() => { const b = document.getElementById('navbtn'); if (!b) return;
+  b.onclick = () => { const o = document.body.classList.toggle('navopen'); b.setAttribute('aria-expanded', o); b.setAttribute('aria-label', o ? 'Close the menu' : 'Open the menu'); };
+  window.addEventListener('hashchange', () => { document.body.classList.remove('navopen'); b.setAttribute('aria-expanded', false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('navopen'); }); })();
+
 const ROUTES = { home, tasks: tasksView, task: tasksView, leaderboard: async a => { const ch = a === 'characterisation' || a === 'earlier'; await cLeaderboard(ch ? 'earlier' : a, leaderboard); popBar('leaderboard', ch); }, row: a => rowView(decodeURIComponent(a)),
   compare: pop('compare', cCompare, compare), levers: a => go('compare/characterisation' + (a ? '/' + a : '')),
   goals: pop('goals', a => cGoals(a, '#goals/characterisation'), goals), egoals: () => go('goals/characterisation'), goal: async a => { if (!(await cGoal(a))) await goal(a); },
@@ -501,6 +507,5 @@ import('./kit.js').then(async k => { const r = await k.getJSON(k.D + 'readings.j
   const nav = document.getElementById('navmachines'); if (nav) nav.outerHTML = ms.map(m => `<a href="#machines/${k.esc(m.key)}">${k.esc(m.name)}</a>`).join('\n');
   const ft = document.getElementById('footmachines'); if (ft && ms.length) ft.textContent = 'machines: ' + ms.map(m => m.name + (m.depth ? ' (in depth)' : '')).join(', ');
   if (location.hash.startsWith('#machines')) route(); });
-import('./landing.js').then(async m => { const k = await import('./kit.js'); const t = await k.getJSON(k.D + 'particles.json'); const c = document.getElementById('hgsky'); if (c && t?.length) m.particles(c, t); });
 loadCore().then(async () => { machineSelect(); const sv = await json('data/suite/version.json', true); if (sv) $('ver').textContent += ` · suite ${sv.suite} (${sv.fingerprint})`; const man = await json('data/manifest.json', true); if (man?.release) $('ver').textContent = man.release; addEventListener('hashchange', route); route(); })
   .catch(e => { view().innerHTML = `<h1>Could not load the data</h1><p>${esc(e.message)}. If you opened the file directly, serve the folder instead: <code>python -m http.server</code> in <code>site/</code>.</p>`; });

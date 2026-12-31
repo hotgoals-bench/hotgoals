@@ -12,7 +12,7 @@ Usage: python3 scripts/check_release.py [--root .] [--no-git]
 import argparse, gzip, json, os, pathlib, re, shutil, subprocess, sys
 
 # product names (NVIDIA GB10, the vendor's box) and ThermalGuard (the public name of the watchdog, as in the paper) are allowed; host names, users and authors go in the private list
-GENERIC = [r"/home/", r"/mnt/", r"/Users/", r"\balems\b", r"a-lems", r"heat ?guard",
+GENERIC = [r"/home/", r"/mnt/", r"/Users/", r"alems", r"a-lems", r"heat ?guard",
            r"sandboxes/", r"experiments\.db", r"localhost:\d+"]
 # checked in the git history only (commit credits); a model provider list in a harness file may name them legitimately
 GIT_ONLY = [r"\bclaude\b", r"anthropic", r"co-authored-by"]
