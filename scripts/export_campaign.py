@@ -23,6 +23,8 @@ from core.validation import thermal_laws as tl
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GOAL_RE = re.compile(r"^(?P<tag>\S+) r(?P<round>\d+) (?P<model>\S+) (?P<suite>\S+)$")
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from verdicts import resolve_verdicts    # one public verdict rule (package A)
 
 
 def num(x):
@@ -74,6 +76,7 @@ def main():
     ap.add_argument("--probe", action="store_true")
     ap.add_argument("--no-cells", action="store_true", help="skip per second exposure (replay counters then step at goal ends)")
     ap.add_argument("--figure-goals", default="", help="goal ids shown as figure examples (their sessions are exported as population 'figure')")
+    ap.add_argument("--corrections", help="reviewed verdict corrections CSV (goal_id, corrected) for goals whose correction is not in the store")
     a = ap.parse_args()
     cfg = yaml.safe_load(open(a.config))
     ex = cfg["export"]
@@ -99,6 +102,7 @@ def main():
         print(f"figure sessions: {sorted(fig)}", flush=True)
     rows, stamp = [], {}
     wf_of = dict(conn.execute("SELECT goal_id, workflow_type FROM goal_execution"))
+    verdicts = resolve_verdicts(conn, a.corrections)   # reviewed correction > stored assessment > no verdict
     for sid in sorted(sess):
         eg, _ = sess[sid]
         m = GOAL_RE.match(eg or "")
@@ -177,11 +181,12 @@ def main():
             rr = {k: (v if not isinstance(v, bool) else int(v)) for k, v in r.items()}
             if population == "figure":     # earlier sessions: the model and suite come from the goal itself
                 model, prec, size = (r.get("model") or "", "", None)
-            rr.update({"population": population, "round": int(m["round"]), "model": model, "precision": prec, "size_b": size, "suite": m["suite"],
+            rr.update({"population": population, "round": int(m["round"]), "model": model, "model_token": m["model"], "precision": prec, "size_b": size, "suite": m["suite"],
                        "workflow": wf_of.get(gid), "t1_s": g1, "teg_runs": teg_runs, "tcg_runs": tcg_runs,
                        "largest_swing_c": max([c["range_c"] for c in inside], default=None), "recovery_exposure": rexp, **{k: v for k, v in e.items()}})
+            rr.update(verdicts.row(gid) if isinstance(gid, int) else {"resolved_verdict": "no_verdict", "verified": 0, "with_verdict": 0})
             rows.append(rr)
-            ok, done = bool(r["verified"]), bool(r["completed"])
+            ok, done = bool(rr["verified"]), bool(r["completed"])   # never the platform's success flag
             events.append({"t": round(g0, 2), "kind": "goal_start", "label": "Goal %s start" % r["goal"], "goal_id": gid})
             for x in sorted(ats, key=lambda x: x.start):
                 events.append({"t": round(x.start, 2), "end": round(x.end, 2), "kind": "attempt", "label": "Attempt %s" % (x.attrs or {}).get("attempt_number", ""), "goal_id": gid})

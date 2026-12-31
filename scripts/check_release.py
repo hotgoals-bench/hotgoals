@@ -11,8 +11,8 @@ Usage: python3 scripts/check_release.py [--root .] [--no-git]
 """
 import argparse, gzip, json, os, pathlib, re, shutil, subprocess, sys
 
-# product names (NVIDIA GB10, the vendor's box) are allowed; host names, users and authors go in the private list
-GENERIC = [r"/home/", r"/mnt/", r"/Users/", r"\balems\b", r"a-lems", r"heat ?guard", r"thermal ?guard",
+# product names (NVIDIA GB10, the vendor's box) and ThermalGuard (the public name of the watchdog, as in the paper) are allowed; host names, users and authors go in the private list
+GENERIC = [r"/home/", r"/mnt/", r"/Users/", r"\balems\b", r"a-lems", r"heat ?guard",
            r"sandboxes/", r"experiments\.db", r"localhost:\d+"]
 # checked in the git history only (commit credits); a model provider list in a harness file may name them legitimately
 GIT_ONLY = [r"\bclaude\b", r"anthropic", r"co-authored-by"]
@@ -67,6 +67,11 @@ def main():
     root = pathlib.Path(a.root)
     pats, npriv = terms()
     hits = []
+    for mf in (root / "site/data/campaign/manifest.json", root / "site/data/campaign/leaderboard.json"):
+        if mf.exists():
+            j = json.loads(mf.read_text())
+            if j.get("draft") or j.get("provisional"):
+                hits.append(f"{mf.relative_to(root)}: built with --draft or without parity; a draft is never released")
     nfiles = 0
     for p in root.rglob("*"):
         if not p.is_file() or any(part in SKIP_DIRS for part in p.relative_to(root).parts):

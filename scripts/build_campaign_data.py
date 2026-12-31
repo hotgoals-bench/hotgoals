@@ -28,7 +28,8 @@ Leaderboard rules (rule of Dec 29, 2026: which goals count): units are goals; ro
   A goal overlapping a guard stop counts by its verdict and carries the thermally interrupted flag.
 Intervals bootstrap whole goals (B and seed from the config); rounds agree when the TESG rank of the row is the same in every round;
 Kendall tau is the mean over round pairs of the model order within the suite.
-The leaderboard is provisional until --bench and --values are given and every cell and key matches within the tolerance.
+The site is written only when --bench and --values are given and every cell and key matches within the tolerance; --draft writes
+a local, unpublishable copy anyway (its manifest says draft: true and the release check refuses it).
 """
 import argparse, datetime, glob, gzip, hashlib, json, math, pathlib, re, sys
 import numpy as np
@@ -93,12 +94,15 @@ def read_goals(paths, cfg):
         if k in out:
             out[k] = pd.to_numeric(out[k], errors="coerce")
     out = out[out["id"].notna() & out["session"].notna()]
-    out["model_token"] = out["model"].astype(str)             # the store's model name, as the scope file writes it
+    # the store's model key (for example qwen30b_fp8), as the scope and count files write it: from the export when it
+    # carries one, else the model column (older exports wrote the key there)
+    out["model_token"] = (df.loc[out.index, "model_token"].astype(str) if "model_token" in df.columns else out["model"].astype(str))
     # display names for models
     for frag, (name, prec, size) in (cfg.get("models") or {}).items():
         m = out["model"].astype(str).str.contains(re.escape(frag), regex=True) & ~out["model"].astype(str).isin([n for n, *_ in cfg["models"].values()])
         out.loc[m, ["model", "precision", "size_b"]] = [name, prec, size]
-        out.loc[m, "model_token"] = frag                 # the experiment token, as the scope and count files write it
+        if "model_token" not in df.columns:
+            out.loc[m, "model_token"] = frag             # the experiment token, as the scope and count files write it
     excl = cfg.get("excluded_goal_ranges") or []
     for lo, hi, why in excl:                             # e.g. the six task block: not rescored, never pooled
         k = out["id"].between(int(lo), int(hi))
@@ -159,6 +163,8 @@ def apply_scope(g, scope, interrupted):
         keys = [(_norm(t), _norm(w)) + ((_norm(m),) if pm else ()) for t, w, m in zip(g.task, g.wf, g.model_token if "model_token" in g else g.model)]
         hit = [rows.get(k) for k in keys]
         g["unscoped"] = [h is None for h in hit]
+        if all(h is None for h in hit) and len(keys):
+            log(f"  scope join: no goal matched; goal keys like {keys[:2]}, scope keys like {list(rows)[:2]}")
         g["in_b"] = [bool(h is not None and truthy(h.get("in_b"))) for h in hit]
         g["scope_case"] = [None if h is None else h.get("case") for h in hit]
     g["interrupted"] = None if interrupted is None else g.id.astype(int).isin(interrupted)
@@ -193,20 +199,36 @@ def boot(gs, fn, B, seed):
     return [float(np.percentile(vals, 2.5)), float(np.percentile(vals, 97.5))] if vals else None
 
 
-def per_success(gs, k):
-    """Total over the goals divided by verified successes; None without a success, or when any goal lacks the value
-    (no readings, reason no_valid_samples): a missing cost is never counted as zero (MIC-1)."""
-    ok = int(gs.verified.sum())
-    if not ok or gs[k].isna().any():
-        return None
-    return float(gs[k].sum()) / ok
-
-
-def per_completed(gs, k):
-    d = int(gs.completed.sum())
+def _ratio(gs, k, denom):
+    d = int(gs[denom].sum()) if denom != "submitted" else len(gs)
     if not d or gs[k].isna().any():
         return None
     return float(gs[k].sum()) / d
+
+
+def per_round_median(gs, k, denom):
+    """The paper's rule for every cost column: in each round, the total cost of every goal in scope divided by the
+    denominator of that round (verified successes, submitted or completed goals); the reported value is the median of
+    the rounds, from unrounded values. A round without its denominator, or with a goal lacking the value (no readings),
+    has no cost, and then the median is undefined (a missing cost is never counted as zero, MIC-1)."""
+    if "round" not in gs or gs["round"].isna().all():
+        return _ratio(gs, k, denom)
+    vals = [_ratio(x, k, denom) for _, x in gs.groupby("round")]
+    if not vals or any(v is None for v in vals):
+        return None
+    return float(np.median(vals))
+
+
+def per_success(gs, k):
+    return per_round_median(gs, k, "verified")
+
+
+def per_completed(gs, k):
+    return per_round_median(gs, k, "completed")
+
+
+def per_submitted(gs, k):
+    return per_round_median(gs, k, "submitted")
 
 
 def kendall(a, b):
@@ -292,6 +314,9 @@ def leaderboard(g, cfg, hours=None, scope=None):
     left_out["verified_mismatch"] = len(diff)
     for d in diff:
         log(f"  WARNING: verified successes differ from the scope file for {d[0]} {d[1]}: goals {d[2]}, scope {d[3]}")
+    if diff and cfg.get("strict_counts"):
+        # gate G4: the public verified count of every row must equal the frozen counts file, or nothing is written
+        raise SystemExit("G4 failed: verified successes differ from the scope file in %d rows; no site data written" % len(diff))
     log(f"  leaderboard: {len(rows)} rows, {len(excluded)} excluded models; counts {left_out}")
     return rows, excluded, left_out
 
@@ -319,11 +344,78 @@ def parity(rows, bench_path, values, cfg):
     return res
 
 
+def parity_paper(g, bench_path, cfg):
+    """Gate G4 against the paper's benchmark table: every cell of the table recomputed from the released goals.
+    The table groups by model label and suite family (workflows pooled); counts, rates and temperatures cover all
+    rounds together, every cost is the median of the per round costs; its values are printed rounded, so a cell
+    matches when the site value rounded to the printed decimals equals the printed value. A blank cell (no successful
+    goal) must be undefined on the site too."""
+    pb = cfg.get("parity_bench") or {}
+    labels, fams = pb.get("labels", {}), pb.get("suites", {})
+    res = {"cells_checked": 0, "rows_checked": 0, "fails": []}
+    b = pd.read_csv(bench_path, dtype=str, keep_default_na=False)
+    excl = cfg.get("excluded_models") or {}
+    x0 = g[g.population.fillna("campaign") == "campaign"] if "population" in g else g
+    x0 = x0[x0.reliable & (~x0.model.isin(excl)) & x0.in_b].copy()
+    x0["label"] = [labels.get(f"{m}|{p}") for m, p in zip(x0.model, x0.precision)]
+    x0["family"] = [fams.get(str(s).split()[0]) for s in x0.suite]
+    if x0.label.isna().any():
+        res["fails"].append("no paper label for " + ", ".join(sorted({f"{m}|{p}" for m, p, l in zip(x0.model, x0.precision, x0.label) if l is None})))
+    wv = x0.with_verdict.map(truthy) if "with_verdict" in x0 else pd.Series(False, index=x0.index)
+    x0["_wv"] = wv.astype(bool)
+
+    def cells(x):
+        n, v, c = len(x), int(x.verified.sum()), int(x.completed.sum())        # counts over all rounds together
+        return {"submitted": n, "with_verdict": int(x._wv.sum()), "verified": v, "rate_pct": 100 * v / n if n else None,
+                "epsg_j": per_success(x, "energy_j"), "tesg_eqs": per_success(x, "teg"), "tcsg_eqcyc": per_success(x, "tcg"),
+                "peak_med_c": x.peak.median(), "peak_p95_c": x.peak.quantile(.95), "time_ge85_s": x.t85.median(),
+                "goals_ge85_pct": 100 * (x.peak >= 85).mean() if n else None, "completed": c,
+                "epg_j": per_submitted(x, "energy_j"), "teg_sub_eqs": per_submitted(x, "teg"), "tcg_sub_eqcyc": per_submitted(x, "tcg"),
+                "epcg_j": per_completed(x, "energy_j"), "teg_comp_eqs": per_completed(x, "teg"), "tcg_comp_eqcyc": per_completed(x, "tcg")}
+    seen = set()
+    for _, row in b.iterrows():
+        key = (row["model_label"], row["suite_label"])
+        x = x0[(x0.label == key[0]) & (x0.family == key[1])]
+        if not len(x):
+            res["fails"].append(f"paper row {key} has no goals on the site"); continue
+        seen.add(key); res["rows_checked"] += 1
+        mine = cells(x)
+        for col, txt in row.items():
+            if col in ("model_label", "suite_label"):
+                continue
+            if col not in mine:
+                res["fails"].append(f"paper column {col} not recomputed by the site"); continue
+            res["cells_checked"] += 1
+            v = mine[col]
+            if txt.strip() == "":
+                if v is not None and not (isinstance(v, float) and math.isnan(v)):
+                    res["fails"].append(f"{key[0]} {key[1]} {col}: paper blank, site {v}")
+                continue
+            d = len(txt.split(".")[1]) if "." in txt else 0
+            if v is None or (isinstance(v, float) and math.isnan(v)) or (f"{float(v):.{d}f}" != txt.strip() and round(float(v), d) != round(float(txt), d)):
+                res["fails"].append(f"{key[0]} {key[1]} {col}: paper {txt}, site {v}")
+    for key in sorted({(l, f) for l, f in zip(x0.label, x0.family)} - seen):
+        res["fails"].append(f"site group {key} is not in the paper table")
+    return res
+
+
 def read_values(path):
     if not path:
         return {}
     tex = pathlib.Path(path).read_text()
     return {k: v.replace("$-$", "-").strip() for k, v in re.findall(r"\\setval\{([A-Za-z]+)\}\{([^}]*)\}", tex)}
+
+
+def public_values(values):
+    """Paper keys safe to publish: any key whose name or value matches a forbidden term (the release check's own list:
+    paths, tool and product names, private terms) is left out of the site and named in the log, never published."""
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    import check_release
+    pats = check_release.terms()[0]
+    bad = sorted(k for k, v in values.items() if any(p.search(k) or p.search(str(v)) for p in pats))
+    if bad:
+        log(f"  keys left out of the site (forbidden terms in name or value): {', '.join(bad)}")
+    return {k: v for k, v in values.items() if k not in bad}
 
 
 def ramp_shape(path):
@@ -338,6 +430,22 @@ def bounds_shape(path):
     return json.loads(pathlib.Path(path).read_text()) if path else None
 
 
+def check_baselines(g, cfg):
+    """Distinct baselines in the exported goals; stop if one is not among the configured machine baselines."""
+    obs = sorted({round(float(x), 2) for x in g["baseline_c"].dropna()}) if "baseline_c" in g else []
+    known = {round(float(v), 2) for m in (cfg.get("machines") or []) for v in (m.get("baselines_c") or {}).values()}
+    stray = [b for b in obs if b not in known]
+    if stray:
+        raise SystemExit("G3 failed: exported baselines %s are not configured (%s); no site data written" % (stray, sorted(known)))
+    return obs
+
+
+def file_sha(path):
+    """sha256 of an input file, recorded by its file name only (never a path)."""
+    p = pathlib.Path(path)
+    return {p.name: hashlib.sha256(p.read_bytes()).hexdigest()} if path and p.exists() else {}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--goals", nargs="+", required=True)
@@ -349,6 +457,7 @@ def main():
     ap.add_argument("--scope", help="the analysis window's scope file (cost per success: which task and workflow count)")
     ap.add_argument("--interrupted", help="goals overlapping a guard stop (thermally interrupted flag)")
     ap.add_argument("--config", default=str(ROOT / "scripts/campaign_site.yaml"))
+    ap.add_argument("--draft", action="store_true", help="write the site data even when parity fails (local only; never released)")
     ap.add_argument("--out", default=str(ROOT / "site/data/campaign"))
     a = ap.parse_args()
     cfg = yaml.safe_load(open(a.config))
@@ -356,6 +465,7 @@ def main():
     (out / "replay").mkdir(parents=True, exist_ok=True)
     g = read_goals(a.goals, cfg)
     scope = read_scope(a.scope)
+    baselines_observed = check_baselines(g, cfg)          # gate G3: every exported baseline is a configured one
     g = apply_scope(g, scope, read_interrupted(a.interrupted))
     values = read_values(a.values)
     rdir0 = pathlib.Path(a.replays) if a.replays else None
@@ -365,12 +475,22 @@ def main():
             with gzip.open(rp, "rt") as fh:
                 hours[int(rp.name[1:].split(".")[0])] = len(json.load(fh)["temp_c"])     # seconds on the 1 s grid
     rows, excluded, left_out = leaderboard(g, cfg, hours, scope)
-    par = parity(rows, a.bench, values, cfg)
+    par = parity(rows, None, values, cfg)                  # paper keys present
+    if a.bench:
+        pp = parity_paper(g, a.bench, cfg)                   # gate G4: every cell of the paper's benchmark table
+        par["fails"] = pp["fails"] + par["fails"]
+        par["cells_checked"], par["rows_checked"] = pp["cells_checked"], pp["rows_checked"]
+        log(f"  benchmark table: {pp['rows_checked']} rows, {pp['cells_checked']} cells checked against {a.bench}")
+    par["pass"] = bool(a.bench) and bool(values) and not par["fails"]
     prov = not par["pass"] or scope is None
-    log(f"  parity: {'passed' if par['pass'] else 'not passed (provisional)'}; {len(par['fails'])} issues")
+    log(f"  parity: {'passed' if par['pass'] else 'NOT passed'}; {len(par['fails'])} issues")
+    if prov and not a.draft:
+        for x in par["fails"][:60]:
+            log(f"    {x}")
+        sys.exit("parity or scope not passed: nothing written (use --draft for a local copy that can never be released)")
 
     keys = [k for k in cfg["columns"]] + (["energy_j"] if "energy_j" not in cfg["columns"] else [])
-    keys = list(dict.fromkeys(keys + ["page"]))
+    keys = list(dict.fromkeys(keys + [k for k in ("in_b", "interrupted") if k in g.columns] + ["page"]))   # scope and guard flags per goal
     gp, sp = cfg.get("goal_page", "thermal/gb10/s{session}/goal_{id}.html"), cfg.get("session_page", "thermal/gb10/s{session}/index.html")
     g["page"] = g.apply(lambda r: gp.format(session=int(r.session), id=int(r.id)), axis=1)
     files = {"goals.json": {"keys": keys, "goals": [[clean(r.get(k)) for k in keys] for r in g.to_dict("records")]}}
@@ -396,8 +516,8 @@ def main():
             temps += [v for v in r["temp_c"][::max(1, len(r["temp_c"]) // 60)] if v is not None]
         sess.append(s)
     files["sessions.json"] = sess
-    files["leaderboard.json"] = {"rows": rows, "excluded": excluded, "left_out": left_out, "provisional": prov}
-    files["keys.json"] = values
+    files["leaderboard.json"] = {"rows": rows, "excluded": excluded, "left_out": left_out, "draft": prov}
+    files["keys.json"] = public_values(values)
     files["parity.json"] = par
     figs = dict(cfg.get("figures") or {})
     files["figures.json"] = figs
@@ -417,8 +537,9 @@ def main():
         # every value through clean(): a NaN anywhere would make the whole file invalid JSON for the browser; allow_nan=False fails loudly
         (out / k).write_text(json.dumps(deep(v), separators=(",", ":"), default=clean, allow_nan=False))
     sha = {str(p.relative_to(out)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(out.rglob("*")) if p.is_file() and p.name != "manifest.json"}
-    man = {"dataset": cfg["dataset"], "store_label": cfg.get("store_label"), "release": cfg.get("release"), "provisional": prov,
-           "export_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "freeze_commit": cfg.get("freeze_commit"),
+    man = {"dataset": cfg["dataset"], "store_label": cfg.get("store_label"), "release": cfg.get("release"), "draft": prov,
+           "export_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "freeze_commit": cfg.get("freeze_commit"), "platform_release": cfg.get("platform_release"),
+           "freeze_inputs": {**file_sha(a.scope), **file_sha(a.interrupted)}, "baselines_observed_c": baselines_observed,
            "heatspan_version": None, "heatspan_param_hash": None,
            "baselines_c": {(m["name"] + (" " + st if st else "")): v for m in (cfg.get("machines") or []) for st, v in (m.get("baselines_c") or {}).items()}, "files": sha}
     stamp = pathlib.Path(a.replays) / "stamp.json" if a.replays else None

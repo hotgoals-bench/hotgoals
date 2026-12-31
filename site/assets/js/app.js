@@ -5,8 +5,9 @@ import { scatter, goalTrace, radar, spark, hbars, heat, heatScale, heatCurve } f
 import { runVerification } from './verify.js';
 import { learnView } from './learn.js';
 import { initTips, reveal } from './kit.js';
-import { cLeaderboard, cGoals, goalThermal, cCompare, traceView, boundaries, readingsTop, plan, trustTop, verifyTop, analysis, dataTop, machinesView, cSignatures, studyHub } from './campaign.js';
+import { cLeaderboard, cGoals, goalThermal, cCompare, traceView, boundaries, readingsTop, plan, trustTop, verifyTop, analysis, dataTop, machinesView, cSignatures, studyHub, cGoal } from './campaign.js';
 import { replayView } from './replay.js';
+import { profiles, objectives, contribute, verificationTop, datasetCard, sessionChecks, explain } from './phase3.js';
 import { landing } from './landing.js';
 
 const $ = id => document.getElementById(id);
@@ -67,7 +68,7 @@ async function earlierHome(el) {
     <h2>Start here</h2>
     <div class="grid3">
       <div class="panel"><h3>🔥 Leaderboard</h3><p>Exposure per goal and per successful goal (TESG), peak, start, time above 85 °C and heating rate, per setup and workflow.</p><a href="#leaderboard">Open →</a></div>
-      <div class="panel"><h3>✍️ Signatures</h3><p>Every goal leaves a thermal signature. Overlay up to three as fingerprints and browse the gallery by goal type.</p><a href="#esignatures">Compare signatures →</a></div>
+      <div class="panel"><h3>✍️ Signatures</h3><p>Every goal leaves a thermal signature. Overlay up to three as fingerprints and browse the gallery by goal type.</p><a href="#signatures/characterisation">Compare signatures →</a></div>
       <div class="panel"><h3>🧪 Verify</h3><p>Recomputes exposure from the released temperature traces in your browser and checks every goal for consistency.</p><a href="#verify">Run the checks →</a></div>
     </div>`;
 }
@@ -114,7 +115,7 @@ const LEVERS = {
 function compare(preset) {
   const p = LEVERS[preset] ? preset : 'workflow';
   view().innerHTML = head('Compare', 'Change one thing, measure the heat', 'Each lever compares two sets of goals on the tasks both ran, each task counted once. Energy and exposure are shown side by side, because they do not always move together.') +
-    `<div class="chips">${Object.entries(LEVERS).map(([k, v]) => `<a href="#levers/${k}"><button${k === p ? ' class="on"' : ''}>${esc(v[2])}</button></a>`).join('')}</div><div id="cmp"></div>`;
+    `<div class="chips">${Object.entries(LEVERS).map(([k, v]) => `<a href="#compare/characterisation/${k}"><button${k === p ? ' class="on"' : ''}>${esc(v[2])}</button></a>`).join('')}</div><div id="cmp"></div>`;
   const [fa, fb] = LEVERS[p], L = lever(fa, fb);
   const A = S.kept.filter(fa), B = S.kept.filter(fb), T = intersect([tasksOf(A), tasksOf(B)]);
   const per = [...T].map(t => { const ea = mean(A.filter(g => g.task === t).map(g => g.teg)), eb = mean(B.filter(g => g.task === t).map(g => g.teg)), ja = mean(A.filter(g => g.task === t).map(g => g.energy_j)), jb = mean(B.filter(g => g.task === t).map(g => g.energy_j)); return { t, dt: 100 * (eb / ea - 1), de: 100 * (jb / ja - 1) }; }).filter(x => isFinite(x.dt) && isFinite(x.de));
@@ -206,12 +207,12 @@ async function signatures(arg) {
   // goals grouped by task, each option names the goal, its setup and workflow; nothing is chosen until the reader picks
   const byTask = [...group(K, g => g.task)].sort((a, b) => a[0].localeCompare(b[0]));
   const opts = sel => `<option value="">choose a goal</option>` + byTask.map(([t, gs]) => `<optgroup label="${esc(t)}">${gs.map(g => `<option value="${g.id}"${g.id === sel ? ' selected' : ''}>${g.id} · ${esc(cfgName(g))} · ${wfLabel(g.wf)}</option>`).join('')}</optgroup>`).join('');
-  view().innerHTML = head('Signatures, per execution', 'Ten entries per execution', `<a href="#signatures">The goal signature with 12 entries →</a> Like a handwritten signature, the temperature curve records how a goal ran. The ${SIG.length} entries reduce it to a fingerprint. Pick up to three goals to overlay, or browse typical signatures by goal type.`) +
+  view().innerHTML = head('Signatures', 'Every execution signs its heat', `Like a handwritten signature, the temperature curve records how a goal ran. The ${SIG.length} entries recorded for the characterisation studies reduce it to a fingerprint. Pick up to three goals to overlay, or browse typical signatures by goal type.`) +
     `<div class="controls">${[0, 1, 2].map(i => `<label>Goal ${i + 1}<select id="sg${i}">${opts(pick[i])}</select></label>`).join('')}</div><div id="sgout"></div>
     <h2>Gallery: the median signature of each goal type</h2><div class="gallery" id="gal"></div>`;
   const show = () => {
     const ids = [0, 1, 2].map(i => +$('sg' + i).value).filter(Boolean);
-    history.replaceState(null, '', '#esignatures' + (ids.length ? '/' + ids.join(',') : ''));
+    history.replaceState(null, '', '#signatures/characterisation' + (ids.length ? '/' + ids.join(',') : ''));
     $('sgout').innerHTML = ids.length ? `<div class="grid2"><div class="panel chart">${radar(SIG.map(x => x[1]), ids.map((id, i) => ({ vals: sigNorm(S.byId.get(id), ref), color: colors[i], label: 'goal ' + id })))}<div class="legend">${ids.map((id, i) => `<span><i style="background:${colors[i]}"></i><a href="#goal/${id}">goal ${id}</a> · ${esc(S.byId.get(id).task)} · ${wfLabel(S.byId.get(id).wf)}</span>`).join('')}</div></div>
       <div class="panel">${table(['Entry', ...ids.map(id => 'Goal ' + id)], SIG.map(([k, l, u]) => [{ h: `<b>${l}</b>`, v: l, left: true }, ...ids.map(id => fmt(S.byId.get(id)[k], u === '°C/s' ? 2 : u === '°C' ? 1 : 0))]))}</div></div>` : '<p class="status">Choose one to three goals above to overlay their signatures.</p>';
     sortable($('sgout'));
@@ -300,7 +301,7 @@ async function science() {
     <section id="s-teg" class="panel"><h2>2. Exposure of one goal (TEG)</h2><p>The thermal exposure of a goal g is the extra wear its execution window W<sub>g</sub> adds above the idle machine:</p><div class="math">TEG(g) = ∫<sub>W<sub>g</sub></sub> [ AF(T(t)) − AF(T<sub>b</sub>) ] dt</div><p>in equivalent seconds at ${C.t0_c} °C, with T the hottest sensor and T<sub>b</sub> = ${C.baseline_c} °C its settled idle temperature with the model loaded. A goal includes all its attempts, so failures are never free. The same integral over the ${C.recovery_window_s} s after the goal gives the recovery exposure, and over a whole session the session exposure.</p></section>
     <section id="s-tesg" class="panel"><h2>3. Per successful goal (TESG)</h2><div class="math">TESG(S) = Σ<sub>g∈S</sub> TEG(g) / (number of successful goals in S)</div><p>Failed goals add their exposure to the numerator and nothing to the denominator, in the same way that energy per successful goal counts energy. TESG is undefined when no goal in S succeeds.</p></section>
     <section id="s-trap" class="panel"><h2>4. Adding up between samples</h2><p>Temperatures are samples, not a continuous curve. Between neighbouring samples the integrand is taken as the average of its two ends times the time between them (the trapezoid rule). When two samples are more than ${C.max_gap_s} s apart, that interval is left out and reported as missing coverage, because a straight line across a long gap is a guess.</p></section>
-    <section id="s-sig" class="panel"><h2>5. The thermal signature</h2><p>The curve of each goal is reduced to ten entries: start, peak, rise, heating rate (largest rise over any 5 s, divided by 5 s), time above 80 °C and 90 °C, TEG, attempts, recovery fall (how far it cooled ${C.recovery_window_s} s after the goal) and recovery exposure. Each answers one question an engineer asks about a goal.</p></section>
+    <section id="s-sig" class="panel"><h2>5. The thermal signature</h2><p>The curve of each goal is reduced to twelve entries: start, peak, rise, heating rate, time at or above 85 °C and 92 °C, exposure (TEG), cycling (TCG), largest swing, attempts, recovery fall and recovery exposure over the recovery window after the goal. The same twelve entries are used on every goal page and on <a href="#signatures">Signatures</a>. Each answers one question an engineer asks about a goal.</p></section>
     <section id="s-r" class="panel"><h2>6. Heat follows power (R)</h2><p>For a linear thermal system the area under the temperature rise over a window relates to the energy above idle:</p><div class="math">∫<sub>W</sub> ΔT dt = R · E<sub>W</sub> + ε<sub>W</sub></div><p>R was calibrated for the GPU zone against the GPU rail: ${V('rCalibration') ?? '—'} °C·s/J at about ${V('calPowerW') ?? '—'} W. Since a joule per second is a watt, the same number is the steady rise per watt. ε<sub>W</sub> collects a warm start, cooling that falls outside the window and heat from other sources. The <a href="#physics">Physics</a> page tests this on every execution.</p></section>
     <section id="s-tau" class="panel"><h2>7. How fast it cools</h2><p>After a load stops, the chip cools with a fast and a slow time scale (${V('tauFastLowS') ?? '—'} to ${V('tauFastHighS') ?? '—'} s and ${V('tauSlowLowS') ?? '—'} to ${V('tauSlowHighS') ?? '—'} s). If cooling were a single exponential towards T<sub>b</sub>, the wait needed to fall from T<sub>end</sub> to a start limit T<sub>s</sub> would be</p><div class="math">gap = τ · ln[ (T<sub>end</sub> − T<sub>b</sub>) / (T<sub>s</sub> − T<sub>b</sub>) ]</div><p>This is a prediction to test against recorded pauses, not a rule the benchmark relies on.</p></section>
     <section id="s-taylor" class="panel"><h2>8. Exposure and energy, to second order</h2><p>Write ΔT = T − T<sub>b</sub> and β = E<sub>a</sub>/(k T<sub>b</sub>²). Expanding AF around T<sub>b</sub> gives</p><div class="math">Φ<sub>W</sub> ≈ AF(T<sub>b</sub>) [ β ∫ ΔT dt + ½ (β² − 2β/T<sub>b</sub>) ∫ ΔT² dt ]</div><p>The first term depends only on the area under the rise, and so, through R, on the energy. The second grows with the square of the rise: two goals with the same area, and so about the same energy, can differ in exposure if one spends more of that area at higher temperatures. That is why the benchmark reports the curve and not only the energy.</p></section>
@@ -333,17 +334,72 @@ async function data() {
 // campaign pages sit above the earlier-study pages; the earlier pages stay reachable unchanged
 const addTop = html => { const lead = view().querySelector('.lead') || view().querySelector('h1'); (lead || view()).insertAdjacentHTML(lead ? 'afterend' : 'afterbegin', html); };
 const home = () => landing(view(), earlierHome);
-const ROUTES = { home, tasks: tasksView, task: tasksView, leaderboard: a => cLeaderboard(a, leaderboard), row: a => rowView(decodeURIComponent(a)),
-  compare: cCompare, levers: compare, goals: cGoals, egoals: goals, goal, signatures: cSignatures, esignatures: signatures, study: studyHub, retries, heatmap, schedules, physics,
+// ---------- one page per concept (S16): both populations behind one selector; retired routes redirect
+const go = h => location.replace('#' + h);
+function popBar(concept, ch) {
+  const html = `<div class="popbar" role="tablist" aria-label="Population"><span>Population</span>` +
+    `<a role="tab" href="#${concept}" class="${ch ? '' : 'on'}" aria-selected="${!ch}">comparison campaign</a>` +
+    `<a role="tab" href="#${concept}/characterisation" class="${ch ? 'on' : ''}" aria-selected="${ch}">characterisation studies</a></div>`;
+  view().insertAdjacentHTML('afterbegin', html);
+}
+const pop = (concept, campaignFn, charFn) => async a => {
+  const ch = a === 'characterisation' || String(a || '').startsWith('characterisation/');
+  const rest = ch ? String(a).split('/').slice(1).join('/') : a;
+  await (ch ? charFn(rest) : campaignFn(rest));
+  popBar(concept, ch);
+};
+
+// ---------- public words (the paper's): a last safety net over labels rendered from data keys
+const PUBLIC = [[/\b(common|extended)\s+linear\b/g, '$1 single call'], [/·\s*linear\b/g, '· single call'], [/\(linear\)/g, '(single call)'],
+  [/\bearlier studies\b/g, 'characterisation studies'], [/\bEarlier studies\b/g, 'Characterisation studies']];
+function publicWords(root) {
+  if (!root) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    let t = n.nodeValue; if (!/linear|arlier studies/.test(t)) continue;
+    for (const [re, to] of PUBLIC) t = t.replace(re, to);
+    if (t !== n.nodeValue) n.nodeValue = t;
+  }
+}
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => publicWords(n.nodeType === 1 ? n : n.parentNode))))
+  .observe(document.getElementById('view'), { childList: true, subtree: true });
+
+// ---------- glossary (F3, F4, F6): the paper's terms, one sentence each
+async function glossaryView() {
+  const g = await fetch('assets/glossary.json').then(r => r.json());
+  view().innerHTML = head('Methods', 'Glossary', 'The words this site uses, each with one meaning, the same as in the paper. Every number states its population, boundary and denominator in these terms.') +
+    g.groups.map(grp => `<section class="panel"><h2>${esc(grp.name)}</h2><dl class="gloss">${grp.terms.map(t => `<dt id="t-${esc(t.id)}">${esc(t.term)}</dt><dd>${esc(t.def)}</dd>`).join('')}</dl></section>`).join('') +
+    `<section class="panel"><h2>Words this site does not use</h2><p>${esc(g.avoid.join(', '))}. Each is replaced by one of the terms above.</p></section>`;
+}
+
+// ---------- navigation: one menu open at a time, hover opens, leaving, outside click or Escape closes; search jumps
+const menus = [...document.querySelectorAll('.groups details')];
+const closeAll = except => menus.forEach(d => { if (d !== except) d.open = false; });
+menus.forEach(d => {
+  d.addEventListener('toggle', () => d.open && closeAll(d));
+  d.addEventListener('mouseenter', () => { closeAll(d); d.open = true; });
+  d.addEventListener('mouseleave', () => { d.open = false; });
+});
+document.addEventListener('click', e => { if (!e.target.closest('.groups') || e.target.closest('.groups a')) closeAll(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+const q = document.getElementById('q');
+if (q) q.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const v = q.value.trim();
+  location.hash = /^s\d+$/i.test(v) ? '#replay/session/' + v.slice(1) : /^\d+$/.test(v) ? '#goal/' + v : '#tasks'; });
+
+const ROUTES = { home, tasks: tasksView, task: tasksView, leaderboard: async a => { const ch = a === 'characterisation' || a === 'earlier'; await cLeaderboard(ch ? 'earlier' : a, leaderboard); popBar('leaderboard', ch); }, row: a => rowView(decodeURIComponent(a)),
+  compare: pop('compare', cCompare, compare), levers: a => go('compare/characterisation' + (a ? '/' + a : '')),
+  goals: pop('goals', a => cGoals(a, '#goals/characterisation'), goals), egoals: () => go('goals/characterisation'), goal: async a => { if (!(await cGoal(a))) await goal(a); },
+  signatures: pop('signatures', cSignatures, signatures), esignatures: a => go('signatures/characterisation' + (a ? '/' + a : '')), glossary: glossaryView, study: studyHub, retries, heatmap, schedules, physics,
   goalthermal: goalThermal, trace: traceView, replay: replayView, boundaries, plan, analysis, machines: machinesView,
   machine: () => ROUTES.readings(), readings: async () => { machine(); const e = view().querySelector('.eyebrow'), h = view().querySelector('h1'), l = view().querySelector('.lead');
     if (e) e.textContent = 'Readings'; if (h) h.textContent = 'Sensors, baselines and machines'; if (l) l.textContent = 'Which temperature every number uses, the baseline of each machine and firmware state, and the three machines the method runs on. The desktop GB10 is measured in depth; its thermal card follows the machine list.';
     view().querySelectorAll('.note').forEach(n => { if (/More machines/.test(n.textContent)) n.remove(); });
     addTop(await readingsTop()); },
   trust: async () => { trust(); addTop(await trustTop()); },
-  verify: async () => { await runVerification(view(), { head, table, cards, sortable }); addTop(await verifyTop()); },
-  learn: async () => { await learnView(view(), { head, table, sortable }); const e = view().querySelector('.eyebrow'), h = view().querySelector('h1'); if (e) e.textContent = 'Query the data'; if (h && /learn/i.test(h.textContent)) h.textContent = 'Query the released data with SQL'; }, science, guide, data: async () => { await data(); addTop(await dataTop()); } };
-const NAV_OF = { row: 'leaderboard/earlier', goal: 'egoals', task: 'tasks', levers: 'compare', machine: 'readings' };
+  verify: async () => { await runVerification(view(), { head, table, cards, sortable }); addTop(await verifyTop()); addTop(await verificationTop()); },
+  profiles, objectives, contribute, explain,
+  learn: async () => { await learnView(view(), { head, table, sortable }); const e = view().querySelector('.eyebrow'), h = view().querySelector('h1'); if (e) e.textContent = 'Query the data'; if (h && /learn/i.test(h.textContent)) h.textContent = 'Query the released data with SQL'; }, science: async () => { await science(); view().insertAdjacentHTML('beforeend', sessionChecks()); }, guide, data: async () => { await data(); addTop(await dataTop()); addTop(await datasetCard()); } };
+const NAV_OF = { row: 'leaderboard', goal: 'goals', task: 'tasks', levers: 'compare', machine: 'readings' };
 async function route() {
   const [p, ...rest] = (location.hash.slice(1) || 'home').split('/');
   const arg = rest.join('/');

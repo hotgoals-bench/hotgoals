@@ -3,7 +3,9 @@
 
 dataset: HotGoals campaign (verified model comparison)
 store_label: release store            # the store is shown by sandbox label only
-freeze_commit: 8512f9b
+freeze_commit: 61c87c5           # measurement platform commit of the release tag below
+platform_release: v2026.12.30
+strict_counts: true               # gate G4: stop when a verified count differs from the frozen counts file
 release: v1.0-review
 
 # export from the store (scripts/export_campaign.py): which experiments, which suites, display names of the model tokens
@@ -67,12 +69,15 @@ columns:
   baseline_c: baseline_c
   loaded_idle_c: loaded_idle_c
   population: population
+  resolved_verdict: resolved_verdict    # one public verdict rule (reviewed correction > stored assessment > no verdict)
+  verdict_source: verdict_source
+  with_verdict: with_verdict
 # energy in microjoules (task energy, platform energy chain)
 energy_uj_column: task_energy_uj
 
 # goal id ranges left out of the site entirely (inclusive), with the reason shown in the build log
 excluded_goal_ranges:
-  - [3962, 4105, "six task block: verdicts not rescored yet; never pooled with rounds 1 to 3"]
+  - [3962, 4105, "six task block: verdicts not reviewed; never pooled with rounds 1 to 3"]
 
 excluded_models:
   "Mistral Small 3.2 24B":
@@ -83,7 +88,8 @@ excluded_models:
 goal_page: thermal/gb10/thermal_goal_{id}.html
 session_page: thermal/gb10/thermal_session_{session}.html
 # machines: the only place a machine is named. Menu, Home row, machine pages, Readings and the manifest come from here.
-# baselines_c: the values of config/thermal_laws.yaml for that machine key (one rule: p25 of the paper store's pre window idle).
+# baselines_c: the values of config/thermal_laws.yaml for that machine key (one rule: p25 of the store's pre window idle).
+# The build stops (gate G3) when an exported goal carries a baseline not listed here.
 machines:
   - key: gb10
     name: Desktop NVIDIA GB10
@@ -93,7 +99,7 @@ machines:
     sensor: hottest SoC sensor (package maximum)
     rate: "true update about 2 to 10 Hz, stored at 10 Hz"
     hidden: ""
-    baselines_c: {"new firmware": 43.6, "old firmware": 49.30}
+    baselines_c: {"new firmware": 43.6, "old firmware": 49.8}
   - key: x86
     name: x86 laptop
     depth: false
@@ -116,6 +122,11 @@ machines:
 coverage_floor: 0.9
 bootstrap: {B: 2000, seed: 42}
 
+# gate G4: the paper's benchmark table (pipeline/data_campaign/campaign_bench_table.csv), rows by model label and suite
+# family with workflows pooled; every cell is recomputed from the released goals in scope
+parity_bench:
+  labels: {"Qwen3 30B A3B|FP8": "Qwen3 30B FP8", "Mistral 7B|bf16": "Mistral 7B", "Qwen3 4B|bf16": "Qwen3 4B BF16", "Qwen3 4B|FP8": "Qwen3 4B FP8"}
+  suites: {common: Common, extended: Extended}
 # leaderboard parity: leaderboard field <- column of the pipeline's benchmark table (when the analysis is final)
 parity_columns:
   goals_run: goals_run
@@ -126,7 +137,7 @@ parity_columns:
   peak_p50: peak_p50
   peak_p95: peak_p95
   above85_s: above85_s
-parity_keys: [absCycMissMedPct, thrRevN, absPausePairsN, thrSilentAgPct, rampExposureEqS, rampWeightedA, rampWeightedB]
+parity_keys: [absCycMissMedPct, thrRevN, absPausePairsN, thrSilentAgPct]   # the ramp example is synthetic, not a pipeline key
 parity_tolerance: 1.0e-9
 
 figures:

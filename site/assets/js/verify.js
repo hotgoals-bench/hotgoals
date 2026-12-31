@@ -42,7 +42,7 @@ export async function runVerification(root, ui) {
 
       // 5 outcome logic
       const odd = S.goals.filter(g => g.correct === 1 && !g.completed);
-      add(odd.length ? 'fail' : 'ok', 'Outcome logic', `A goal judged successful must have completed. ${fmt(S.goals.filter(g => g.correct != null).length)} judged goals checked.`, odd.length ? odd.length + ' odd' : 'consistent');
+      add(odd.length ? 'fail' : 'ok', 'Outcome logic', `A successful goal must have completed. ${fmt(S.goals.filter(g => g.correct != null).length)} goals with a verdict checked.`, odd.length ? odd.length + ' odd' : 'consistent');
 
       // 6 coverage
       const cov = K.map(g => g.coverage).filter(Number.isFinite), low = cov.filter(c => c < 0.9).length;
@@ -55,7 +55,7 @@ export async function runVerification(root, ui) {
       // 8 TESG arithmetic
       const rows = leaderboardRows({ matched: false }).filter(r => r.tesg != null);
       const tesgOk = rows.every(r => r.tesg >= r.tegPerGoal * 0.999 || r.success === 100);
-      add(tesgOk ? 'ok' : 'fail', 'TESG is never below exposure per goal', 'Dividing by successful goals can only raise the exposure charged to each, unless every judged goal succeeded.', rows.length + ' rows');
+      add(tesgOk ? 'ok' : 'fail', 'TESG is never below exposure per goal', 'Dividing by successful goals can only raise the exposure charged to each, unless every goal with a verdict succeeded.', rows.length + ' rows');
 
       // 9 schedules add up
       const ses = await loadSessions();

@@ -1,0 +1,144 @@
+/* HotGoals atlas design system: a scientific instrument with the craft of a technical atlas.
+   Loaded after style.css and campaign.css; one meaning per colour: heat amber and gold, cooling cyan, cycling copper,
+   energy blue, success green, warning amber, failure red with text. */
+@font-face{font-family:"Atlas Serif";src:url("fonts/source-serif-4-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Atlas Serif";src:url("fonts/source-serif-4-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:swap}
+
+:root,html:not(.light){
+  color-scheme:dark;
+  --bg:#070d1c; --bg2:#0b1428; --surface:rgba(13,24,46,.86); --surface2:#101d38; --line:rgba(70,104,160,.32); --line2:rgba(90,130,195,.5);
+  --ink:#e7ecf5; --sub:#a9b5cc; --ink3:#7a88a3;
+  --accent:#f2a93b; --accent2:#ff7a3d; --cool:#34d3e0; --gold:#ffd27a; --copper:#c98a4b; --energy:#5b9cff;
+  --linear:#5b9cff; --agent:#f2a93b; --good:#3fbf7f; --bad:#e5534b; --warn:#e0a72e; --hot:#ff7a3d; --gpu:#9a7dff; --pkg:#f2a93b;
+  --exec:rgba(63,191,127,.14); --recov:rgba(242,169,59,.14); --sess:rgba(52,211,224,.08);
+  --shadow:none; --radius:10px;
+  --hg-bg:#070d1c; --hg-bg2:#0b1428; --hg-panel:#0f1b35; --hg-line:#1d2c4a; --hg-ink:#e7ecf5; --hg-sub:#a9b5cc;
+  --hg-hot:#ff7a3d; --hg-cool:#34d3e0; --hg-gold:#ffd27a; --hg-mono:"JetBrains Mono",ui-monospace,monospace;
+  --serif:"Atlas Serif","Iowan Old Style",Georgia,serif;
+  --grid:linear-gradient(rgba(80,120,190,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(80,120,190,.055) 1px,transparent 1px);
+}
+html.light{
+  color-scheme:light;
+  --bg:#fbfaf6; --bg2:#f1ede2; --surface:#ffffff; --surface2:#f6f2e8; --line:#d6cdb8; --line2:#b9ad92;
+  --ink:#121826; --sub:#333c4f; --ink3:#545e72;
+  --accent:#b7660a; --accent2:#c4471a; --cool:#0b7f93; --gold:#8f5a00; --copper:#8f5520; --energy:#2259b8;
+  --linear:#2259b8; --agent:#b7660a; --good:#1f7a4c; --bad:#b3262a; --warn:#8a5d00; --hot:#c4471a; --gpu:#6b3fc2; --pkg:#b7660a;
+  --exec:rgba(31,122,76,.10); --recov:rgba(183,102,10,.10); --sess:rgba(11,127,147,.07);
+  --hg-bg:#fbfaf6; --hg-bg2:#f1ede2; --hg-panel:#ffffff; --hg-line:#d6cdb8; --hg-ink:#121826; --hg-sub:#333c4f;
+  --grid:linear-gradient(rgba(120,100,60,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(120,100,60,.05) 1px,transparent 1px);
+}
+html:not(.light) body,html.light body,body{background:var(--bg);background-image:var(--grid);background-size:32px 32px;background-attachment:fixed}
+h1,h2,h3,.hg-word,.hg-hero h1{font-family:var(--serif)!important;font-weight:600!important;letter-spacing:-.01em!important}
+h1{font-size:clamp(30px,3.4vw,44px)!important;line-height:1.12!important}
+h2{font-size:22px!important}
+.eyebrow{font:500 11.5px/1.4 var(--hg-mono)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)!important}
+td,.num,.hg-num,.card b,.hg-stat b,.hg-ctr b{font-family:var(--hg-mono);font-variant-numeric:tabular-nums}
+td:first-child{font-family:Manrope,system-ui,sans-serif}
+a{color:var(--cool)}
+.skip{position:absolute;left:-999px;top:8px;z-index:50}.skip:focus{left:12px}
+
+/* the method's own formulas and marks, faint behind the content (real formulas of the paper, never decoration) */
+.atlas-bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;opacity:.08}
+html.light .atlas-bg{opacity:.08}
+.atlas-bg text{font-family:var(--serif);fill:var(--ink)}
+.atlas-bg .mk{stroke:var(--ink);fill:none;stroke-width:1}
+#hgsky,#haze{display:none!important}
+
+/* shell: top bar with five groups, search, platform, theme */
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;padding:8px 24px;background:color-mix(in srgb,var(--bg) 90%,transparent);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.top .brand{display:flex;align-items:center;gap:10px;border:0;padding:0;font:600 20px/1.05 var(--serif);letter-spacing:-.01em;color:var(--ink)}
+.top .brand img{width:34px;height:34px;filter:drop-shadow(0 0 10px rgba(242,169,59,.35))}
+.top .brand small{display:block;font:500 10.5px/1.2 Manrope,sans-serif;color:var(--sub);letter-spacing:.02em}
+.groups{display:flex;flex-direction:row;gap:2px}
+.groups details{position:relative}
+.groups summary{list-style:none;cursor:pointer;padding:7px 11px;border-radius:8px;color:var(--sub);font:600 14px Manrope,sans-serif}
+.groups summary::-webkit-details-marker{display:none}
+.groups details[open] summary,.groups summary:hover{color:var(--ink);background:var(--surface2)}
+.groups .menu{position:absolute;top:38px;left:0;z-index:40;min-width:230px;padding:6px;background:var(--surface2);border:1px solid var(--line2);border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.28);display:flex;flex-direction:column}
+.groups .menu a{display:block;padding:7px 11px;border-radius:7px;color:var(--ink);font-size:14px;border:0}
+.groups .menu a:hover{background:var(--line);text-decoration:none}
+.groups .menu a[aria-current]{background:color-mix(in srgb,var(--accent) 18%,transparent);font-weight:650}
+.groups details:has(a[aria-current]) summary{color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}
+.top .spacer{flex:1}
+.top .search{width:200px;font-size:13px;padding:7px 10px;border-radius:8px;background:var(--surface2);border:1px solid var(--line2);color:var(--ink)}
+.top select{font-size:13px;padding:6px 8px}
+.top .iconbtn{border-radius:999px;padding:6px 12px;font-size:12.5px}
+.page{position:relative;z-index:1}
+main{max-width:1480px;margin:0 auto;padding:30px clamp(18px,3vw,40px) 70px}
+footer{position:relative;z-index:1;background:transparent!important}
+.side{display:none}
+
+/* numbered technical panels */
+#view{counter-reset:pn}
+#view>.panel,#view>section.panel{counter-increment:pn;position:relative}
+#view>.panel::before,#view>section.panel::before{content:counter(pn,decimal-leading-zero);position:absolute;top:-10px;left:16px;padding:0 7px;background:var(--bg);font:500 11px var(--hg-mono);letter-spacing:.08em;color:var(--accent)}
+.panel,.card,.hg-card,.hg-stat,.hg-rp,html:not(.light) .panel,html:not(.light) .card,html:not(.light) .hg-card,html:not(.light) .hg-stat,html:not(.light) .hg-rp{background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:none;backdrop-filter:none}
+.card::before{background:linear-gradient(180deg,var(--gold),var(--accent2))}
+
+/* tables: plain, dense, aligned; no competing header colour */
+.scroll,html:not(.light) .scroll{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+th{background:var(--surface2)!important;color:var(--sub);font:600 11.5px Manrope,sans-serif;border-bottom:1px solid var(--line2)}
+td:first-child,th:first-child{background:var(--surface)!important}
+tbody tr:hover td{background:color-mix(in srgb,var(--accent) 7%,transparent)!important}
+
+/* controls, chips, tabs: one pill language */
+button,select,input,textarea,html:not(.light) .controls select,html:not(.light) .controls input{background:var(--surface2);color:var(--ink);border:1px solid var(--line2);border-radius:8px}
+.chips button,.hg-tabs a{border-radius:999px}
+.chips button.on,.hg-tabs a.on{background:var(--accent);color:#141006;border-color:var(--accent)}
+html.light .chips button.on,html.light .hg-tabs a.on{color:#fff}
+button.primary,.hg-btns a.primary{background:var(--accent);color:#141006;border:0}
+.hg-banner{border-radius:10px}
+
+/* population selector: one page per concept */
+.popbar{display:flex;align-items:center;gap:6px;margin:0 0 14px;font-size:13px;color:var(--sub)}
+.popbar span{margin-right:6px;font:500 11px var(--hg-mono);letter-spacing:.12em;text-transform:uppercase}
+.popbar a{padding:5px 12px;border:1px solid var(--line2);border-radius:999px;color:var(--sub)}
+.popbar a.on{background:var(--accent);border-color:var(--accent);color:#141006}
+html.light .popbar a.on{color:#fff}
+.popbar a:hover{text-decoration:none;color:var(--ink)}
+
+/* glossary */
+dl.gloss{display:grid;grid-template-columns:minmax(160px,240px) 1fr;gap:8px 18px;margin:0}
+dl.gloss dt{font-weight:650;color:var(--ink)}
+dl.gloss dd{margin:0;color:var(--sub)}
+dl.gloss dt:target,dl.gloss dt:target+dd{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+
+@media (max-width:980px){.groups{display:none}.top .search{width:120px}.top .brand small{display:none}}
+@media print{.top,.atlas-bg,#hgsky,.popbar,.controls{display:none!important}body{background:#fff!important;color:#000}.panel{break-inside:avoid}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.panel>h2:first-child,.panel>h3:first-child{margin-top:4px}
+
+/* six levels: the hovered level highlights; all six stay visible */
+.hg-level.sel{border-color:var(--cool);transform:translateX(4px);background:color-mix(in srgb,var(--cool) 10%,var(--surface))}
+
+/* Verify this number: evidence drawer */
+td.ev{cursor:pointer} td.ev:hover,td.ev:focus-visible{color:var(--gold);text-decoration:underline dotted}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(540px,96vw);z-index:60;background:var(--surface2);border-left:1px solid var(--line2);padding:22px 24px 40px;overflow:auto;transform:translateX(102%);transition:transform .2s;box-shadow:-14px 0 34px rgba(0,0,0,.3)}
+.drawer.open{transform:none}
+.drawer .x{position:absolute;top:14px;right:16px}
+.drawer dl.ev{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;font-size:13.5px}
+.drawer dl.ev dt{color:var(--ink3)} .drawer dl.ev dd{margin:0;color:var(--ink)}
+.drawer .eq{text-align:center;font-family:var(--serif)}
+.undef{color:var(--ink3);font-style:italic}
+.note.matched{border-left-color:var(--cool)}
+.note.matched details{margin-top:6px} .note.matched ul{columns:2;font-size:12.5px;margin:6px 0 0}
+/* landscape */
+.hero { display: grid; grid-template-columns: 1fr; gap: 0; }
+.scape { position: relative; height: 520px; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: radial-gradient(ellipse at 50% 30%, #0f1d3a, var(--bg)); }
+:root[data-theme="light"] .scape { background: radial-gradient(ellipse at 50% 30%, #fff, var(--bg2)); }
+.scape canvas { display: block; }
+.scape .lab { position: absolute; font-family: var(--mono); font-size: .72rem; color: var(--ink2); pointer-events: none; }
+.scape .tip { position: absolute; pointer-events: none; background: var(--bg2); border: 1px solid var(--line2); border-radius: 8px; padding: 6px 9px; font-size: .78rem; display: none; }
+.scapeleg{display:flex;align-items:center;gap:10px;font-size:.78rem;color:var(--ink2);margin-top:8px}
+.scapeleg .ramp{width:160px;height:8px;border-radius:4px;margin:0;background:linear-gradient(90deg,var(--cool2,#1b8fb0),var(--cool,#34d3e0),#f4e4a8,var(--heat,#f2a93b),var(--hot,#ff7a3d))}
+.hier{width:100%;height:auto}
+/* phase 3 */
+.flow{width:100%;height:auto;margin:10px 0 4px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.panel.future{border-style:dashed}
+.tag{font-family:var(--mono,monospace);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border:1px solid var(--line2);border-radius:20px;color:var(--ink3);vertical-align:middle;margin-left:8px}
+ul.cols2{columns:2;gap:30px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.pill{padding:6px 12px;border:1px solid var(--line2);border-radius:20px;text-decoration:none;color:var(--ink2)}
+.pill.on{background:var(--accent);color:#111;border-color:var(--accent)}
+textarea#vb{width:100%;font-family:var(--mono,monospace);font-size:12px;background:var(--surface);color:var(--ink);border:1px solid var(--line2);border-radius:6px;padding:8px}

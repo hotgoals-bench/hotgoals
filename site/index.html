@@ -4,65 +4,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HotGoals: benchmarking the thermal sustainability of AI workloads</title>
-<meta name="description" content="Open benchmark of the thermal stress AI goals leave on a desktop accelerator: exposure and cycling of every goal, per successful goal, with continuous accounting across goal boundaries.">
+<meta name="description" content="Open benchmark of the thermal stress AI goals leave on a desktop accelerator: exposure and cycling of every goal, per successful goal, with continuous accounting across the whole schedule.">
+<script type="importmap">{ "imports": { "three": "./assets/vendor/three.module.min.js" } }</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/sora-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=3">
-<link rel="stylesheet" href="assets/campaign.css?v=3">
+<link rel="preload" href="assets/fonts/source-serif-4-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css?v=4">
+<link rel="stylesheet" href="assets/campaign.css?v=4">
+<link rel="stylesheet" href="assets/atlas.css?v=3">
 <script>try{if(localStorage.theme==='light')document.documentElement.classList.add('light')}catch(e){}</script>
 </head>
 <body>
-<a class="skip" href="#main" style="position:absolute;left:-999px">Skip to content</a>
+<a class="skip" href="#main">Skip to content</a>
 <canvas id="haze" aria-hidden="true"></canvas>
 <canvas id="hgsky" aria-hidden="true"></canvas>
-<div class="shell">
-  <aside class="side">
-    <a class="brand" href="#home"><img src="assets/logo.svg" alt=""><span>HotGoals<small>thermal sustainability of AI workloads</small></span></a>
-    <nav aria-label="Main">
-      <a href="#home">Home</a>
-      <div class="grp">Results</div>
-      <a href="#leaderboard">Leaderboard</a>
-      <a href="#compare">Compare setups</a>
-      <a href="#goalthermal">Cost per task</a>
-      <a href="#heatmap">Heat map</a>
-      <div class="grp">Machines</div>
-      <span id="navmachines"></span>
-      <div class="grp">Explore a goal</div>
-      <a href="#goals">Goals</a>
-      <a href="#egoals">Executions</a>
-      <a href="#signatures">Signatures</a>
-      <a href="#replay">Replay</a>
-      <a href="#trace">Trace explorer</a>
-      <a href="#boundaries">Boundaries</a>
-      <a href="#plan">Plan a goal</a>
-      <div class="grp">Findings</div>
-      <a href="#schedules">Pause schedules</a>
-      <a href="#retries">Retries</a>
-      <a href="#physics">Physics</a>
-      <a href="#leaderboard/earlier">Configurations</a>
-      <div class="grp">Method and trust</div>
-      <a href="#science">How the numbers are made</a>
-      <a href="#readings">Sensors and baselines</a>
-      <a href="#tasks">Workload catalogue</a>
-      <a href="#trust">Trust</a>
-      <a href="#verify">Verify</a>
-      <div class="grp">Data and code</div>
-      <a href="#data">Data</a>
-      <a href="#learn">Query the data</a>
-      <a href="#analysis">Paper figures</a>
-      <a href="#guide">Run it on your machine</a>
-    </nav>
-    <button id="theme" class="iconbtn" aria-label="Switch between night and dawn theme">☾ Night</button>
-  </aside>
-  <div class="page">
-    <main id="main" tabindex="-1"><div id="view"><p class="status">Warming up…</p></div></main>
-    <footer>
-      <div><b>HotGoals</b> · release <span id="ver">v1.0</span> · <span id="footmachines">machines on the Machines pages</span> · temperatures are the hottest reported sensor unless stated.</div>
-      <div>Every number is read from the released files; the <a href="#verify">Verify</a> page checks them. Code MIT, data CC BY 4.0.</div>
-    </footer>
-  </div>
+<svg class="atlas-bg" aria-hidden="true" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <text x="70" y="210" font-size="34">TEG = ∫ AF(T(t)) dt</text>
+  <text x="1060" y="150" font-size="30">AF(T) = exp[ (Eₐ / k) (1/T₀ − 1/T) ]</text>
+  <text x="1080" y="840" font-size="28">TESG = Σ TEG(g) / N(successful goals)</text>
+  <text x="90" y="890" font-size="26">TCG = Σ wᵢ (ΔTᵢ / ΔT_ref)²</text>
+  <text x="640" y="965" font-size="20">rainflow cycle counting, ASTM E1049</text>
+  <path class="mk" d="M180 560 L240 470 L300 560 L360 500 L420 560"/><path class="mk" d="M240 470 L240 560 M360 500 L360 560" stroke-dasharray="3 4"/>
+  <path class="mk" d="M1300 420 l40 -70 l40 70 z"/><path class="mk" d="M1240 600 q60 -110 120 0"/>
+  <path class="mk" d="M40 40 h40 M40 40 v40 M1560 40 h-40 M1560 40 v40 M40 960 h40 M40 960 v-40 M1560 960 h-40 M1560 960 v-40"/>
+  <path class="mk" d="M760 300 c40 -60 80 -60 120 0 s80 60 120 0" stroke-dasharray="2 5"/>
+</svg>
+<header class="top">
+  <a class="brand" href="#home"><img src="assets/logo.svg" alt=""><span>HotGoals<small>thermal sustainability of AI workloads</small></span></a>
+  <nav class="groups" aria-label="Main">
+    <details><summary>Results</summary><div class="menu">
+      <a href="#leaderboard">Leaderboard</a><a href="#compare">Compare configurations</a><a href="#goalthermal">Task costs</a><a href="#heatmap">Heat map</a></div></details>
+    <details><summary>Explore</summary><div class="menu">
+      <a href="#tasks">Workload catalogue</a><a href="#goals">Goals</a><a href="#signatures">Signatures</a><a href="#replay">Replay</a><a href="#trace">Trace explorer</a><a href="#plan">Plan a goal</a></div></details>
+    <details><summary>Engineering</summary><div class="menu">
+      <a href="#boundaries">Thermal boundaries</a><a href="#schedules">Pause schedules</a><a href="#retries">Retries</a><a href="#physics">Thermal behaviour</a><a href="#profiles">Workload and thermal profiles</a><a href="#objectives">Explore by objective</a></div></details>
+    <details><summary>Methods</summary><div class="menu">
+      <a href="#science">How the numbers are made</a><a href="#glossary">Glossary</a><a href="#readings">Sensors and baselines</a><span id="navmachines"></span><a href="#trust">Trust and checks</a><a href="#verify">Verification</a></div></details>
+    <details><summary>Resources</summary><div class="menu">
+      <a href="#data">Dataset</a><a href="#learn">Query the data</a><a href="#analysis">Paper figures</a><a href="#guide">Run it on your machine</a><a href="#contribute">Contribute</a><a href="#explain">Learn the method</a></div></details>
+  </nav>
+  <span class="spacer"></span>
+  <input id="q" class="search" placeholder="goal id, s497…" aria-label="Search: a goal id opens its signature, s and a session number opens its replay">
+  <button id="theme" class="iconbtn" aria-label="Switch between night and dawn theme">☾ Night</button>
+</header>
+<div class="page">
+  <main id="main" tabindex="-1"><div id="view"><p class="status">Warming up…</p></div></main>
+  <footer>
+    <div><b>HotGoals</b> · release <span id="ver">v1.0</span> · <span id="footmachines">machines on the Machines pages</span> · temperatures are the hottest reported sensor unless stated.</div>
+    <div>Every number is read from the released files; the <a href="#verify">Verification</a> page checks them. Words follow the <a href="#glossary">glossary</a>. Code MIT, data CC BY 4.0.</div>
+  </footer>
 </div>
-<script type="module" src="assets/js/haze.js?v=3"></script>
-<script type="module" src="assets/js/app.js?v=3"></script>
+<script type="module" src="assets/js/haze.js?v=4"></script>
+<script type="module" src="assets/js/app.js?v=6"></script>
 </body>
 </html>

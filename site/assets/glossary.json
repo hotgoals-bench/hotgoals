@@ -1,0 +1,170 @@
+{
+ "version": "2026-12-30",
+ "groups": [
+  {
+   "name": "What is measured",
+   "terms": [
+    {
+     "id": "task",
+     "term": "Task",
+     "def": "A reusable benchmark problem with specified inputs, execution requirements and evaluation rules."
+    },
+    {
+     "id": "goal",
+     "term": "Goal",
+     "def": "One invocation of a task under a configuration, including its attempts and final outcome."
+    },
+    {
+     "id": "attempt",
+     "term": "Attempt",
+     "def": "One effort to complete a goal; a goal may retry."
+    },
+    {
+     "id": "agent-phase",
+     "term": "Agent phase",
+     "def": "A recorded stage of agent execution, such as planning, execution or synthesis."
+    },
+    {
+     "id": "model-call",
+     "term": "Model call",
+     "def": "One request to the language model, made of a prefill and a decode."
+    },
+    {
+     "id": "tool-call",
+     "term": "Tool call",
+     "def": "One invocation of an external tool by the workflow."
+    },
+    {
+     "id": "model-run",
+     "term": "Model run",
+     "def": "An execution interval between the harness's run boundaries; cycling and exposure reported over model runs use these intervals."
+    },
+    {
+     "id": "session",
+     "term": "Session",
+     "def": "A recorded sequence of workload activity and the intervals between it, on one machine."
+    },
+    {
+     "id": "schedule",
+     "term": "Schedule",
+     "def": "The order and timing of the work in a session, including deliberate pauses."
+    }
+   ]
+  },
+  {
+   "name": "How it is compared",
+   "terms": [
+    {
+     "id": "configuration",
+     "term": "Configuration",
+     "def": "The model, precision, serving engine, workflow and execution settings being evaluated."
+    },
+    {
+     "id": "workflow",
+     "term": "Workflow",
+     "def": "Single call (one model call per goal) or agentic (model calls with tool calls and waits between them)."
+    },
+    {
+     "id": "suite",
+     "term": "Suite",
+     "def": "A versioned collection of benchmark tasks and their execution requirements: common or extended."
+    },
+    {
+     "id": "round",
+     "term": "Round",
+     "def": "One repetition of the comparison across all configurations, in the same seeded order."
+    },
+    {
+     "id": "population",
+     "term": "Population",
+     "def": "The observations eligible for an analysis: the comparison campaign or the characterisation studies."
+    },
+    {
+     "id": "platform",
+     "term": "Hardware platform",
+     "def": "The machine, processor, memory, firmware and cooling environment."
+    }
+   ]
+  },
+  {
+   "name": "Outcomes",
+   "terms": [
+    {
+     "id": "successful-goal",
+     "term": "Successful goal",
+     "def": "A goal whose answer is verified correct by its declared verification procedure."
+    },
+    {
+     "id": "with-a-verdict",
+     "term": "With a verdict",
+     "def": "A goal whose correctness was established, successful or not."
+    },
+    {
+     "id": "no-verdict",
+     "term": "No verdict",
+     "def": "A goal for which correctness has not been established; it is never counted as a wrong answer."
+    },
+    {
+     "id": "never-started",
+     "term": "Never started",
+     "def": "A goal that never reached a model run; it has no heat statistics."
+    },
+    {
+     "id": "thermal-interruption",
+     "term": "Thermal interruption",
+     "def": "A goal paused by a documented thermal protection event (ThermalGuard); it keeps its verdict and carries a flag."
+    }
+   ]
+  },
+  {
+   "name": "Heat",
+   "terms": [
+    {
+     "id": "goal-window",
+     "term": "Goal window",
+     "def": "From the start of a goal's first attempt to the end of its last attempt."
+    },
+    {
+     "id": "boundary",
+     "term": "Measurement boundary",
+     "def": "The intervals included when a quantity is computed: goal windows, model runs or the whole schedule."
+    },
+    {
+     "id": "exposure",
+     "term": "Exposure (TEG)",
+     "def": "Time weighted by the Arrhenius acceleration of temperature relative to the idle baseline, in equivalent seconds at that baseline."
+    },
+    {
+     "id": "cycling",
+     "term": "Cycling (TCG)",
+     "def": "Temperature swings counted by rainflow (ASTM E1049) and weighted by their range, in equivalent cycles."
+    },
+    {
+     "id": "coverage",
+     "term": "Coverage",
+     "def": "The share of a window covered by valid temperature readings; values below the floor are shown but not ranked."
+    },
+    {
+     "id": "idle-baseline",
+     "term": "Idle baseline",
+     "def": "The 25th percentile of the package sensor's idle readings before each session, per machine and firmware state."
+    },
+    {
+     "id": "cost-per-success",
+     "term": "Cost per successful goal",
+     "def": "In each round, the energy, exposure or cycling of every goal in scope, divided by the number of successful goals of that round; the reported value is the median of the three rounds, and undefined when a round has no successful goal (EpSG, TESG, TCSG). Counts and rates cover all three rounds together."
+    }
+   ]
+  }
+ ],
+ "avoid": [
+  "earlier studies",
+  "linear (for the workflow)",
+  "judged",
+  "scored",
+  "correct (outside the verifier's raw label)",
+  "experiment (in navigation and headings)",
+  "episode",
+  "run (alone)"
+ ]
+}

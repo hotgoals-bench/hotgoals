@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Headless check of every tab: no console errors, key elements present, replay parity, screenshots (dark and light).
 
-Usage: python3 tests/test_site.py SITE_DIR [--shots OUT_DIR] [--chrome /usr/bin/google-chrome]
+Usage: python3 tests/test_site.py SITE_DIR [--shots OUT_DIR] [--chrome PATH]
 Needs: pip install playwright (the system Chrome is used; no browser download).
 Replay parity: for the first goals with a replay, the counters at the end of the goal window must equal the goal's TEG and TCG.
 """
@@ -10,15 +10,27 @@ from playwright.sync_api import sync_playwright
 
 ROUTES = ["home", "leaderboard", "leaderboard/earlier", "goalthermal", "compare", "tasks", "goals", "egoals", "trace", "replay", "replay/fig2",
           "boundaries", "plan", "machines/gb10", "machines/x86", "machines/m4", "signatures", "signatures/1,2", "esignatures", "study", "heatmap", "readings", "science", "physics", "schedules", "retries", "trust", "verify", "analysis",
-          "learn", "data", "guide"]
+          "learn", "data", "guide", "glossary", "leaderboard/characterisation", "goals/characterisation", "signatures/characterisation", "compare/characterisation", "profiles", "objectives", "objectives/similar", "objectives/heating", "contribute", "explain", "goal/3098"]
+# retired routes must land on the one page of their concept (S16)
+RETIRED = {"egoals": "#goals/characterisation", "esignatures": "#signatures/characterisation", "levers": "#compare/characterisation"}
+# words the public pages never show (the paper's vocabulary); allowed only inside these phrases
+BANNED = r"\b(earlier stud(y|ies)|linear|judged|scored|episodes?)\b"
+VERBATIM = ("tasks", "glossary")   # task prompts are benchmark inputs quoted verbatim; the glossary lists the avoided words
+ALLOWED = ("linear thermal system", "linear fit", "linear scale", "linear trend", "linear regression", "piecewise linear", "linear interpolation")
 
 
 def serve(root):
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a):
             pass
+    class Server(http.server.ThreadingHTTPServer):
+        def handle_error(self, request, client_address):
+            # the browser leaves a page while a replay file is still loading: not a site error
+            if isinstance(sys.exc_info()[1], (BrokenPipeError, ConnectionResetError)):
+                return
+            super().handle_error(request, client_address)
     h = functools.partial(Quiet, directory=str(root))
-    s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), h)
+    s = Server(("127.0.0.1", 0), h)
     threading.Thread(target=s.serve_forever, daemon=True).start()
     return s
 
@@ -27,7 +39,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("site")
     ap.add_argument("--shots")
-    ap.add_argument("--chrome", default="/usr/bin/google-chrome")
+    ap.add_argument("--chrome", default=None, help="browser binary; default: the browser that playwright installed")
     a = ap.parse_args()
     srv = serve(a.site)
     base = f"http://127.0.0.1:{srv.server_address[1]}/index.html"
@@ -36,7 +48,7 @@ def main():
     if shots:
         shots.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
-        b = p.chromium.launch(executable_path=a.chrome, args=["--no-sandbox"])
+        b = p.chromium.launch(executable_path=a.chrome, args=["--no-sandbox"]) if a.chrome else p.chromium.launch(args=["--no-sandbox"])
         for theme in ("dark", "light"):
             pg = b.new_page(viewport={"width": 1440, "height": 900})
             errs = []
@@ -56,8 +68,18 @@ def main():
                     fails.append(f"[{theme}] {r}: error view: {txt[:160]}")
                 if errs:
                     fails.append(f"[{theme}] {r}: console: {errs[:3]}")
+                low = txt.lower()
+                for ph in ALLOWED:
+                    low = low.replace(ph, "")
+                hits = [] if r.split("/")[0] in VERBATIM else sorted({m.group(0) for m in __import__("re").finditer(BANNED, low)})
+                if hits:
+                    fails.append(f"[{theme}] {r}: words outside the glossary: {hits}")
                 if shots:
                     pg.screenshot(path=str(shots / f"{theme}_{r.replace('/', '_')}.png"), full_page=False)
+            for old, new in RETIRED.items():
+                pg.goto(f"{base}#{old}"); pg.reload(); pg.wait_for_timeout(600)
+                if not pg.evaluate("location.hash").startswith(new):
+                    fails.append(f"[{theme}] retired #{old} did not redirect to {new}")
             if missing:
                 print(f"[{theme}] optional files not in this build (404): {sorted(missing)}")
             pg.close()
