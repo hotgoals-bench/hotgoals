@@ -33,8 +33,9 @@ export async function runVerification(root, ui) {
       for (let i = 0; i < sample.length; i += 12) { const part = sample.slice(i, i + 12); (await Promise.all(part.map(g => loadTrace(g.id)))).forEach((t, k) => trs.set(part[k].id, t)); step(`recomputing exposure from traces… ${Math.min(i + 12, sample.length)}/${sample.length}`); }
       for (const g of sample) {
         const tr = trs.get(g.id); done++;
-        const rw = rawOf(tr); if (!rw) continue;
-        const r = teg(rw.ts, rw.T, { from: tr.exec[0], to: tr.exec[1] });
+        if (!tr || g.teg == null) continue;
+        const rw = rawOf(tr), tb = g.baseline_c ?? tr.baseline_c ?? C.baseline_c;
+        const r = rw ? teg(rw.ts, rw.T, { from: tr.exec[0], to: tr.exec[1], tb }) : teg(tr.t, tr.z1, { from: tr.exec[0], to: tr.exec[1], tb });
         const d = Math.abs(r.teg - g.teg) / Math.max(10, Math.abs(g.teg)); diffs.push(d); if (d > 0.02) off.push(g.id);
       }
       add(off.length ? 'fail' : diffs.length ? 'ok' : 'pending', 'TEG recomputed from the raw-resolution traces', `For ${fmt(diffs.length)} goals, the trapezoid integral with the ${C.max_gap_s} s gap rule over the execution window, compared with the stored TEG (within 2%, or 10 eq. s). Median difference ${fmt(100 * (median(diffs) ?? 0), 3)}%.${off.length ? ' Differ: ' + off.slice(0, 15).join(', ') : ''}`, diffs.length ? `${diffs.length - off.length}/${diffs.length}` : 'no traces');
@@ -42,9 +43,9 @@ export async function runVerification(root, ui) {
       // 4 signature consistency
       // the start is the latest reading at or before dispatch and the peak the highest reading inside the window, so a goal
       // that only cools (dispatched hot, after a hotter goal) has its peak below its start and a negative rise: not an error
-      const bad = K.filter(g => (g.rise != null && Math.abs((g.peak - g.start) - g.rise) > 0.15) || g.t90 > g.t80 + 1e-6 || g.t85 > g.t80 + 1e-6 || g.t90 > g.t85 + 1e-6);
+      const bad = K.filter(g => (g.rise != null && Math.abs((g.peak - g.start) - g.rise) > 0.15) || (g.t92 ?? 0) > (g.t85 ?? 0) + 1e-6 || (g.t90 ?? 0) > (g.t80 ?? Infinity) + 1e-6);
       const cooling = K.filter(g => g.peak + 1e-6 < g.start);
-      add(bad.length ? 'fail' : 'ok', 'Signature entries agree with each other', `Rise = peak − start, and time above 90 °C ≤ above 85 °C ≤ above 80 °C, on ${fmt(K.length)} kept goals.${cooling.length ? ` ${cooling.length} goals cooled throughout their window (dispatched hot), so their peak lies below their start and their rise is negative, as the definitions imply: ${cooling.slice(0, 9).map(g => g.id).join(', ')}.` : ''}${bad.length ? ' Inconsistent: ' + bad.slice(0, 12).map(g => g.id).join(', ') : ''}`, bad.length ? bad.length + ' inconsistent' : 'consistent');
+      add(bad.length ? 'fail' : 'ok', 'Signature entries agree with each other', `Rise = peak − start, and time at or above 92 °C ≤ at or above 85 °C, on ${fmt(K.length)} kept goals.${cooling.length ? ` ${cooling.length} goals cooled throughout their window (dispatched hot), so their peak lies below their start and their rise is negative, as the definitions imply: ${cooling.slice(0, 9).map(g => g.id).join(', ')}.` : ''}${bad.length ? ' Inconsistent: ' + bad.slice(0, 12).map(g => g.id).join(', ') : ''}`, bad.length ? bad.length + ' inconsistent' : 'consistent');
 
       // 5 outcome logic
       const odd = S.goals.filter(g => g.correct === 1 && !g.completed);

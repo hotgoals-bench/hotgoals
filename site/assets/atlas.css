@@ -351,3 +351,5 @@ ol.steps li{margin:0 0 14px;line-height:1.6}
 .pop small{color:var(--sub);font-size:12.5px} .pop b{color:var(--head,var(--ink))} .pop span{font-size:14.5px;color:var(--ink)}
 @media (max-width:800px){.pop-band{grid-template-columns:1fr}}
 .h4-num strong{font-size:16.5px;color:var(--head,var(--ink))}
+tr.rev td{background:color-mix(in srgb,var(--exposure,#b54708) 10%,transparent)}
+a.pop{text-decoration:none!important;color:inherit}a.pop:hover{border-color:var(--cool)}

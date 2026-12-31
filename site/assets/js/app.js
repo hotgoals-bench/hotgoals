@@ -64,7 +64,7 @@ async function earlierHome(el) {
   const star = K.filter(g => g.trace).reduce((x, y) => (y.teg > (x?.teg ?? -1) ? y : x), null);
   el.innerHTML = `
     ${cards([['Goals', fmt(K.length)], ['Setups', nC, 'model and serving engine'], ['Tasks', nT], ['Entries per signature', SIG.length], ['Median peak, agent', fmt(ag.peak, 1) + ' °C', 'single call ' + fmt(li.peak, 1) + ' °C']])}
-    <p class="status">These come from the characterisation dataset (2,604 executions, 8 configurations, recorded success), kept apart from the verified campaign.</p>
+    <p class="status">These come from the characterisation studies (${fmt(S.kept.length)} executions in the analysis population), kept apart from the verified campaign.</p>
     <div class="grid3">
       <div class="panel finding"><div class="eyebrow">Energy is not exposure</div><div class="big grad">${pair ? `${signed(100 * (pair.tB / pair.tA - 1), 0)}% exposure` : 'Same energy'}</div><p>${pair ? `Two executions of one agentic task used ${fmt(pair.eA, 1)} and ${fmt(pair.eB, 1)} kJ, almost the same chip energy, but their thermal exposure differed by ${fmt(Math.abs(100 * (pair.tB / pair.tA - 1)), 0)}%. The curve, not the energy, sets the exposure.` : 'An example pair appears here when its values are in the release.'}</p><a href="#goals">Open the goals →</a></div>
       <div class="panel finding"><div class="eyebrow">Model size is not heat</div><div class="big grad">${mis && qw ? fmt(mis / qw, 1) + '×' : '—'}</div><p>Exposure per scheduled hour of the smaller Mistral 7B against Qwen3 30B in the pause sessions. A small model that serves goals faster keeps the GPU busier and the chip hotter.</p><a href="#schedules">See the schedules →</a></div>
@@ -80,11 +80,11 @@ async function earlierHome(el) {
 
 // ---------- Leaderboard
 function leaderboard() {
-  view().innerHTML = head('Leaderboard', 'Thermal exposure per AI goal', 'One row per setup and workflow. TEG is the thermal exposure of a goal in equivalent seconds at 50 °C, failed attempts included; TESG divides the exposure of goals with a recorded verdict by the successful ones. Lower is better at the same success rate. Temperatures are the hottest reported sensor.') +
+  view().innerHTML = head('Leaderboard', 'Thermal exposure per AI goal', 'One row per setup and workflow. TEG is the thermal exposure of a goal in equivalent seconds at 50 °C, failed attempts included; TESG divides the exposure of every goal in scope, failures and goals without a verdict included, by the successful ones. Lower is better at the same success rate. Temperatures are the hottest reported sensor.') +
     `<div class="controls">${select('ea', 'Activation energy', { teg: '0.7 eV (main)', teg05: '0.5 eV', teg09: '0.9 eV' }, S.tegKey)}${select('wf', 'Workflow', { all: 'Both workflows', linear: 'Single call', agentic: 'Agent' }, 'all')}${select('plan', 'Runs', { all: 'All runs', cont: 'Continuous only', pause: 'Pause sweep only' }, 'all')}${select('cohort', 'Tasks', { matched: 'Shared by every row (fair)', all: 'All goals of each row' }, 'matched')}<label>Model<input id="q" placeholder="filter"></label><button id="dl">Download CSV</button></div><div id="out"></div>`;
   const render = () => {
     setEa($('ea').value);
-    const pl = $('plan').value, f = g => ($('wf').value === 'all' || g.wf === $('wf').value) && (pl === 'all' || (pl === 'cont' ? g.plan === 'none' : g.plan === 'fixed_pause')) && g.model.toLowerCase().includes($('q').value.toLowerCase());
+    const pl = $('plan').value, f = g => ($('wf').value === 'all' || g.wf === $('wf').value) && (pl === 'all' || (pl === 'cont' ? !(g.pause_s > 0) && g.plan !== 'fixed_pause' : (g.pause_s > 0 || g.plan === 'fixed_pause'))) && g.model.toLowerCase().includes($('q').value.toLowerCase());
     const rows = leaderboardRows({ matched: $('cohort').value === 'matched', filter: f }).sort((a, b) => a.wf > b.wf ? -1 : a.wf < b.wf ? 1 : (a.tegPerGoal ?? 1e12) - (b.tegPerGoal ?? 1e12));
     const pts = rows.filter(r => r.tegPerGoal > 0).map(r => ({ x: r.peak, y: r.tegPerGoal, color: r.wf === 'agentic' ? 'var(--agent)' : 'var(--linear)', shape: r.wf === 'agentic' ? 'tri' : 'circle', r: 6, opacity: .95, title: `${r.name}: ${fmt(r.tegPerGoal)} eq. s per goal, median peak ${fmt(r.peak, 1)} °C`, href: '#row/' + encodeURIComponent(r.name) }));
     const cols = ['Setup', 'Workflow', 'Tasks', 'Goals', 'Completed', 'With a recorded verdict', 'Successful', 'Success %', 'TEG / goal', 'TEG / completed', 'TESG', 'Median start °C', 'Median peak °C', 'Median rise °C', 'Heating rate °C/s', 'Time > 85 °C (s)', 'Goals over 85 °C', 'Energy / goal (kJ)', 'Energy / successful goal (kJ)'];
@@ -139,7 +139,7 @@ function goals() {
     `<div class="controls"><label>Search<input id="q" placeholder="goal id, task, model, type…" size="38"></label>${select('wf', 'Workflow', { all: 'Both', linear: 'Single call', agentic: 'Agent' }, 'all')}${select('oc', 'Outcome', { all: 'All', ok: 'Successful', bad: 'Failed check', nj: 'No recorded verdict', ex: 'Excluded' }, 'all')}${select('hot', 'Heat', { all: 'All', h85: 'Crossed 85 °C', h90: 'Crossed 90 °C' }, 'all')}</div><p id="n" class="status"></p><div id="out"></div>`;
   const render = () => {
     const q = $('q').value.toLowerCase(), wf = $('wf').value, oc = $('oc').value, hot = $('hot').value;
-    const gs = S.goals.filter(g => (wf === 'all' || g.wf === wf) && (oc === 'all' || (oc === 'ok' && g.correct === 1) || (oc === 'bad' && g.correct === 0) || (oc === 'nj' && g.correct == null) || (oc === 'ex' && g.reason)) && (hot === 'all' || (hot === 'h85' ? g.t85 > 0 : g.t90 > 0)) && [g.id, g.task, g.model, g.engine, g.type, g.plan, g.reason].join(' ').toLowerCase().includes(q));
+    const gs = S.goals.filter(g => (wf === 'all' || g.wf === wf) && (oc === 'all' || (oc === 'ok' && g.correct === 1) || (oc === 'bad' && g.correct === 0) || (oc === 'nj' && g.correct == null) || (oc === 'ex' && g.reason)) && (hot === 'all' || (hot === 'h85' ? g.t85 > 0 : (g.t92 ?? g.t90) > 0)) && [g.id, g.task, g.model, g.engine, g.type, g.plan, g.reason].join(' ').toLowerCase().includes(q));
     $('n').textContent = fmt(gs.length) + ' goals'; $('out').innerHTML = goalTable(gs); sortable($('out'));
   };
   view().querySelectorAll('select,input').forEach(n => n.oninput = render); render();
@@ -152,12 +152,12 @@ async function goal(id) {
     cards([['Outcome', outcome(g)], ['Start → peak', `${fmt(g.start, 1)} → ${fmt(g.peak, 1)} °C`], ['TEG', fmt(g.teg) + ' eq. s'], ['Energy', fmt(g.energy_j / 1000, 2) + ' kJ'], ['Time above 85 °C', fmt(g.t85, 1) + ' s'], ['Attempts', g.attempts]]) +
     `<div class="panel chart" id="tr"><b>Temperature curve</b> <p class="status">Loading the trace…</p></div>
      <div class="grid2"><div class="panel chart"><b>Thermal signature</b> <small class="status">each axis scaled to the 2nd to 98th percentile of all goals</small>${radar(SIG.map(x => x[1]), [{ vals: sigNorm(g, ref), color: 'var(--accent)', label: 'goal ' + g.id }])}</div>
-     <div class="panel"><b>The ten entries</b>${table(['Entry', 'Value', 'Percentile among goals'], SIG.map(([k, l, u]) => { const all = S.kept.map(x => x[k]).filter(Number.isFinite).sort((a, b) => a - b); const pr = all.length && Number.isFinite(g[k]) ? 100 * all.filter(v => v <= g[k]).length / all.length : null; return [{ h: `<b>${l}</b>`, v: l, left: true }, fmt(g[k], u === '°C/s' ? 2 : u === '°C' ? 1 : 0) + ' ' + u, { h: `<div style="display:flex;gap:6px;align-items:center"><div style="width:90px;height:7px;border-radius:4px;background:var(--line)"><div style="width:${fmt(pr, 0)}%;height:7px;border-radius:4px;background:${heat((pr || 0) / 100)}"></div></div>${pr == null ? '—' : fmt(pr, 0)}</div>`, v: pr }]; }))}</div></div>
+     <div class="panel"><b>The ${SIG.length} entries</b>${table(['Entry', 'Value', 'Percentile among goals'], SIG.map(([k, l, u]) => { const all = S.kept.map(x => x[k]).filter(Number.isFinite).sort((a, b) => a - b); const pr = all.length && Number.isFinite(g[k]) ? 100 * all.filter(v => v <= g[k]).length / all.length : null; return [{ h: `<b>${l}</b>`, v: l, left: true }, fmt(g[k], u === '°C/s' ? 2 : u === '°C' ? 1 : 0) + ' ' + u, { h: `<div style="display:flex;gap:6px;align-items:center"><div style="width:90px;height:7px;border-radius:4px;background:var(--line)"><div style="width:${fmt(pr, 0)}%;height:7px;border-radius:4px;background:${heat((pr || 0) / 100)}"></div></div>${pr == null ? '—' : fmt(pr, 0)}</div>`, v: pr }]; }))}</div></div>
      <div class="note">Reproduce this goal with SQL: <code>SELECT * FROM goals WHERE id = ${g.id}</code> in <a href="#learn">Learn SQL</a>.</div>`;
   sortable();
   const tr = await loadTrace(g.id);
   if (!tr) { $('tr').innerHTML = '<b>Temperature curve</b><p class="status">No trace for this goal in this release (excluded goals and goals without a recorded run have none).</p>'; return; }
-  const rw = rawOf(tr), local = rw ? teg(rw.ts, rw.T, { from: tr.exec[0], to: tr.exec[1] }) : teg(tr.t, tr.z1, { from: tr.exec[0], to: tr.exec[1] });
+  const rw = rawOf(tr), tb = g.baseline_c ?? tr.baseline_c ?? C.baseline_c, local = rw ? teg(rw.ts, rw.T, { from: tr.exec[0], to: tr.exec[1], tb }) : teg(tr.t, tr.z1, { from: tr.exec[0], to: tr.exec[1], tb });
   $('tr').innerHTML = `<b>Temperature curve</b> <small class="status">hottest sensor coloured by temperature, GPU zone in violet, GPU power in cyan below; green: execution window, amber: ${C.recovery_window_s} s recovery; dashed lines mark attempt starts</small>${goalTrace(tr, { thresholds: C.thresholds_c, baseline: C.baseline_c })}
     <div class="legend"><span><i style="background:${heat(.8)}"></i>hottest sensor</span><span><i style="background:var(--gpu)"></i>GPU zone</span><span><i style="background:var(--cool)"></i>GPU power</span><span>TEG recomputed here from the trace: <b>${fmt(local.teg)}</b> eq. s (stored ${fmt(g.teg)})</span></div>`;
 }
@@ -449,10 +449,13 @@ function BASELINES() {
   return gb.length ? gb.map(([k, v]) => `${v} °C ${k.replace(/^.*GB10\s*/, '').replace('old firmware', 'before the firmware update').replace('new firmware', 'after it')}`).join(', ') : '49.8 °C before the firmware update, 43.6 °C after it';
 }
 // the characterisation dataset on this site is the first export; say so wherever it is shown
+const FIRST_ONLY = new Set(['schedules', 'physics']);   // still read from the first export's session and physics files
 const CHAR_ROUTES = new Set(['study', 'heatmap', 'schedules', 'retries', 'physics', 'task', 'tasks', 'esignatures', 'levers', 'goalthermal']);
 function charBanner(p, arg) {
-  const ch = CHAR_ROUTES.has(p) || String(arg || '').includes('characterisation') || (p === 'goal' && /^\d+$/.test(String(arg)) && S.byId?.has(+arg));
+  const final = S.consts?.export === 'final';
+  const ch = final ? FIRST_ONLY.has(p) : (CHAR_ROUTES.has(p) || String(arg || '').includes('characterisation') || (p === 'goal' && /^\d+$/.test(String(arg)) && S.byId?.has(+arg)));
   if (!ch || view().querySelector('.char-banner')) return;
+  if (final) { view().insertAdjacentHTML('afterbegin', `<div class="note char-banner"><b>Session rates and physics from the first export.</b> The goals on this site are on the final method (HeatSpan 1.2.1, firmware baselines, 85 and 92 °C); the session rate and physics tables on this page still come from the first export and are replaced in the next release. Cite the paper's values for them.</div>`); return; }
   view().insertAdjacentHTML('afterbegin', `<div class="note char-banner"><b>Characterisation dataset, first export.</b> These values were computed before the final method: idle baseline ${esc(String(S.consts?.baseline_c ?? '—'))} °C, thresholds ${esc((S.consts?.thresholds_c || []).join(' and '))} °C and a ten entry signature. The paper reports the characterisation studies on HeatSpan 1.2.1 with the firmware baselines (${BASELINES()}), thresholds 85 and 92 °C and twelve entries. The re-export on the final method replaces these pages; until then, cite the paper's values, not these.</div>`);
 }
 

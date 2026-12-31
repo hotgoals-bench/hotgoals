@@ -19,7 +19,7 @@ export async function loadCore() {
   S.meta = { version: d.version, built: d.built, machine: d.machine };
   S.consts = d.constants;
   S.goals = d.goals.map(r => Object.fromEntries(d.keys.map((k, i) => [k, r[i]])));
-  for (const g of S.goals) { g.reason = g.reason || ''; }
+  for (const g of S.goals) { g.reason = g.reason || ''; g.teg_cost = g.teg; g.tcg_cost = g.tcg; if (g.reliable === 0) { g.teg = null; g.tcg = null; } }   // costs use the measured value; heat statistics leave unreliable goals out
   S.byId = new Map(S.goals.map(g => [g.id, g]));
   S.all = S.goals.filter(g => !g.reason); S.kept = S.all;
   S.machines = d.machines || {};
@@ -81,8 +81,10 @@ export function score(gs) {
     correct: sum(gs.map(g => g.correct === 1 ? 1 : 0)),
     tegPerGoal: ts.length ? tegSum / ts.length : null, tegJudged, judgedTasks: judged.length,
     tegPerCompleted: comp ? tegSum / comp : null,
-    tesg: ok ? tegJudged / ok : null,
-    epsg: ok ? eJudged / ok : null, epcg: comp ? eSum / comp : null,
+    ...(gs.some(g => g.in_cost_scope != null) ? (() => { const E = gs.filter(g => g.in_cost_scope === 1), n = E.filter(g => g.correct === 1).length;
+      return { tesg: n ? sum(E.map(g => g.teg_cost ?? 0)) / n : null, tcsg: n ? sum(E.map(g => g.tcg_cost ?? 0)) / n : null, epsg: n ? sum(E.map(g => g.energy_j ?? 0)) / n : null, costN: E.length, costS: n }; })() : { tesg: ok ? tegJudged / ok : null, epsg: ok ? eJudged / ok : null }),
+    tesg_old: ok ? tegJudged / ok : null,
+    epsg_old: ok ? eJudged / ok : null, epcg: comp ? eSum / comp : null,
     success: judged.length ? 100 * ok / judged.length : null,
     peak: median(gs.map(g => g.peak)), start: median(gs.map(g => g.start)), rise: median(gs.map(g => g.rise)),
     rate: median(gs.map(g => g.rate)), attempts: mean(gs.map(g => g.attempts)), t85: mean(gs.map(g => g.t85)), energy: mean(gs.map(g => g.energy_j)),
@@ -115,5 +117,5 @@ export function fit(xs, ys) {
 // signature entries (order of the radar chart and Table I of the paper)
 export const SIG = [
   ['start', 'Start', '°C'], ['peak', 'Peak', '°C'], ['rise', 'Rise', '°C'], ['rate', 'Heating rate', '°C/s'],
-  ['t80', 'Time above 80 °C', 's'], ['t90', 'Time above 90 °C', 's'], ['teg', 'TEG', 'eq. s'], ['attempts', 'Attempts', ''],
-  ['fall', 'Recovery fall', '°C'], ['rexp', 'Recovery exposure', 'eq. s']];
+  ['t85', 'Time at or above 85 °C', 's'], ['t92', 'Time at or above 92 °C', 's'], ['teg', 'TEG', 'eq. s'], ['tcg', 'TCG', 'eq. cycles'],
+  ['swing', 'Largest swing', '°C'], ['attempts', 'Attempts', ''], ['fall', 'Recovery fall', '°C'], ['rexp', 'Recovery exposure', 'eq. s']].filter(([k]) => !S.goals.length || S.goals.some(g => g[k] != null));

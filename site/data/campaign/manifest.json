@@ -3,7 +3,7 @@
  "store_label": "release store",
  "release": "v1.0-review",
  "draft": false,
- "export_date": "2026-12-31 18:09 UTC",
+ "export_date": "2026-12-31 21:18 UTC",
  "freeze_commit": "61c87c5",
  "platform_release": "v2026.12.30",
  "freeze_inputs": {
@@ -62,10 +62,11 @@
  "files": {
   "accounts.json": "4fc7da0b62f72825a8f3c195baceac59bd771aac8292b6a368ed9ab8a36e7d1c",
   "analysis.json": "95ea3728f094f3eaeb9a7e5b338f6aa774957fb26b7fbff4d13f381f7c4bd6ac",
+  "boundaries.json": "3609c2f352973a22c9235ff9845d3f2c791cdabd9ffea10a687886331b18341c",
   "callouts.json": "1336fb49f50dd1cb44aee9d5c08ab24922ea40f546473e87ee154f0bb78fa445",
   "figures.json": "7c52dbd7ee66943d95901369b6f79de55c0f9d0bf72c419ef4d249473d04c680",
   "goals.json": "424c3f756a97ebd371c705afe35a9c3c78100fada44de38a6419cae9779f358d",
-  "keys.json": "aff11e2745e91e3f7a2066826c7e2bec30fd96868591f20fb92685f95afda13d",
+  "keys.json": "1d6d12c475d845226ebab9f664c8b75e2bed944ddd5a09fc9380bcfb4f3ea330",
   "landscape.json": "a135a1e116e4b2a7c60534c65aee3eee4afa3834528994701ad0344dd2e873f3",
   "leaderboard.json": "cc99cd6ae239c14f7624daeffa53d2b6e123536285a5c0386e3d5538ae8d7362",
   "levels/agent_phases.csv": "6ce22fc5f375766c5b01677567fbbac2d74bdcc72c1e33fad31994b805df015e",

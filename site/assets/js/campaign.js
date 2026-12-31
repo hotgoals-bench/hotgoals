@@ -24,7 +24,7 @@ export async function cLeaderboard(arg, earlier) {
   const v = document.getElementById('view');
   const tab = arg === 'earlier' ? 'earlier' : 'campaign';
   const tabs = `<div class="hg-tabs" role="tablist"><a href="#leaderboard" class="${tab === 'campaign' ? 'on' : ''}" role="tab">Successful goals</a><a href="#leaderboard/characterisation" class="${tab === 'earlier' ? 'on' : ''}" role="tab">All executions, recorded success</a></div>`;
-  if (tab === 'earlier') { earlier(); v.insertAdjacentHTML('afterbegin', tabs + `<div class="hg-band"><b>The characterisation dataset.</b> 2,604 executions of 105 tasks across 8 model and serving configurations, with the pause schedules, the retry runs and the repeat study. It is the data behind the benchmark's thermal findings. Success here comes from the scoring used in the characterisation studies, a different procedure from the verified rescore of the comparison campaign, so this ranking is kept separate.</div>`); return; }
+  if (tab === 'earlier') { earlier(); v.insertAdjacentHTML('afterbegin', tabs + `<div class="hg-band"><b>The characterisation dataset.</b> The executions of 105 tasks across 8 model and serving configurations, with the pause schedules, the retry runs and the repeat study. It is the data behind the benchmark's thermal findings. Success here comes from the scoring used in the characterisation studies, a different procedure from the verified rescore of the comparison campaign, so this ranking is kept separate.</div>`); return; }
   const L = C.lb; if (!L) { v.innerHTML = head('Leaderboard', 'Campaign data not in this build', 'Run scripts/build_campaign_data.py.'); return; }
   const suites = [...new Set(L.rows.map(r => r.suite))], precs = [...new Set(L.rows.map(r => r.precision))];
   v.innerHTML = tabs + head('Leaderboard', 'Thermal cost per successful goal', 'One row per model and suite in the verified campaign: the same goals, the same seeded order per round, the same 55 °C start gate (actual start temperatures varied and are reported with every peak) and the same guard policy, three rounds. Each cost per success is the median of the three rounds; in each round it is the cost of every goal in scope, wrong answers and goals without a verdict included, divided by the successful goals of that round; peak columns are the median and 95th percentile over every goal that ran. Differences are read against the repeat spread and the 95% interval in each hover card, never on a single goal.') +
@@ -214,27 +214,35 @@ export async function traceView(arg) {
 export async function boundaries() {
   await loadCampaign();
   const B = await getJSON(D + 'boundaries.json'), v = $('view');
-  if (!B) { v.innerHTML = head('Boundaries', 'Not in this build', ''); return; }
-  v.innerHTML = head('Boundaries', 'Where a goal ends changes what it costs', 'Cycling is a property of the continuous trace, not of a window: a cycle that starts in one goal and closes in a pause belongs to neither goal window. Cooling schedules ran the same goals. Measure only model execution and one schedule looks best; measure the whole schedule and the preferred one can change.') +
-    `<div class="controls"><div class="hg-tabs" id="bb"><a href="#" data-m="goal" class="on">Model execution only</a><a href="#" data-m="session">The whole schedule</a></div><div class="hg-tabs" id="bm"><a href="#" data-x="tcg" class="on">Cycling</a><a href="#" data-x="teg">Exposure</a></div></div><div class="hg-two" id="bsch"></div><div id="brank"></div><div id="bpairs"></div>
-    <h2 class="hg-reveal">The cycling shortfall</h2><div class="hg-stats hg-reveal"><div class="hg-stat"><b data-count="${B.shortfall_pct}" data-dec="1" data-suf="%">0</b><p>median share of session cycling that no goal window holds, because its cycles break at goal boundaries</p></div></div>
-    <h2 class="hg-reveal">Allocation and residual</h2><p class="hg-cap hg-reveal"><i>Conservation.</i> Session cycling is allocated to goals; what no goal can hold stays as a residual. The allocated values plus the residual equal the session total.</p><div id="balloc"></div>`;
-  let mode = 'goal', met = 'tcg';
+  if (!B) { v.innerHTML = head('Boundaries', 'Cooling schedules: not in this build', ''); return; }
+  const groups = [...new Set(B.schedules.map(s => `${s.model} · ${s.workflow}${s.block != null ? ' · block ' + s.block : ''}`))];
+  const gOf = s => `${s.model} · ${s.workflow}${s.block != null ? ' · block ' + s.block : ''}`;
+  const P = B.pairs || [], revE = P.filter(p => p.metric === 'exposure' && p.reversed).length, nE = P.filter(p => p.metric === 'exposure').length;
+  v.innerHTML = head('Methods', 'Which cooling schedule is cheaper depends on what you measure', `The same queue of goals ran with no scheduled pause and with pauses between goals. Measured over model runs, goal windows or the whole schedule, the preferred schedule can change: by exposure per completed goal, it reversed between model runs and the whole schedule in ${revE} of ${nE} paired comparisons. Few of these goals have a verdict, so every cost here is per completed goal.`) +
+    `<div class="controls"><label>Queue <select id="bg">${groups.map(g => `<option>${esc(g)}</option>`).join('')}</select></label>
+      <div class="hg-tabs" id="bb"><a href="#" data-m="run" class="on">Model runs</a><a href="#" data-m="goal">Goal windows</a><a href="#" data-m="session">Whole schedule</a></div>
+      <div class="hg-tabs" id="bm"><a href="#" data-x="teg" class="on">Exposure</a><a href="#" data-x="tcg">Cycling</a></div></div>
+    <div id="brank"></div><div class="hg-two" id="bsch"></div><div id="bpairs"></div>`;
+  let mode = 'run', met = 'teg';
+  const KEY = { run: 'run_sum', goal: 'goal_sum', session: 'session' }, LAB = { run: 'model runs', goal: 'goal windows', session: 'the whole schedule' };
   const render = () => {
-    $('bsch').innerHTML = B.schedules.map(s => `<div class="panel chart"><b>${esc(s.name)}</b> <small class="status">pause ${s.pause_s} s</small>${lineChart({ series: [{ x: [...s.temp_c.keys()], y: s.temp_c, color: '#e8423a', width: 1.8 }], bands: s.goal_windows.map(([a, b]) => ({ x0: a, x1: b, color: '#3d8bd9', op: mode === 'goal' ? .2 : .06 })).concat(mode === 'session' ? [{ x0: 0, x1: s.temp_c.length, color: '#8b6cf0', op: .08 }] : []), xlab: 'seconds', ylab: '°C', h: 200 })}</div>`).join('');
-    const k = `${met}_${mode === 'goal' ? 'goal_sum' : 'session'}`, den = s => s.completed ?? s.verified;
-    const has = B.schedules.every(s => s[k] != null), ranked = [...B.schedules].sort((a, b) => a[k] / den(a) - b[k] / den(b));
-    $('brank').innerHTML = has ? `<div class="panel"><b>${met === 'tcg' ? 'Cycling' : 'Exposure'} per completed goal, ${mode === 'goal' ? 'model execution only' : 'the whole schedule'}</b> <small class="status">lowest first</small>${hbar(ranked.map((s, i) => ({ label: `${i + 1}. ${s.name}`, v: s[k] / den(s), color: i === 0 ? '#2fb57c' : '#3d8bd9', d: met === 'tcg' ? 3 : 1, tip: `${esc(s.name)}: ${f(s[k], 3)} over ${den(s)} completed goals` })))}</div>` : '<p class="status">This measure is not in the released schedule data.</p>';
-    const P = B.pairs || [];
-    if (P.length) { const rev = m => P.filter(p => p.metric === m && p.preferred_model_execution !== p.preferred_schedule).length, n = m => P.filter(p => p.metric === m).length;
-      $('bpairs').innerHTML = `<div class="panel"><b>Paired schedule comparisons</b> <small class="status">reversed by exposure in ${rev('exposure')} of ${n('exposure')}, by cycling in ${rev('cycling')} of ${n('cycling')}</small><div class="scroll"><table><thead><tr><th>Pair</th><th>Measure</th><th>Preferred, model execution</th><th>Preferred, whole schedule</th><th></th></tr></thead><tbody>${P.map(p => `<tr><td class="left">${esc(p.label)}</td><td class="left">${esc(p.metric)}</td><td class="left">${esc(p.preferred_model_execution)}</td><td class="left">${esc(p.preferred_schedule)}</td><td class="left" style="color:${p.preferred_model_execution !== p.preferred_schedule ? '#e06a3a' : '#2fb57c'}">${p.preferred_model_execution !== p.preferred_schedule ? 'reversed' : 'same'}</td></tr>`).join('')}</tbody></table></div></div>`; }
+    const S = B.schedules.filter(s => gOf(s) === $('bg').value).sort((a, b) => a.pause_s - b.pause_s), k = `${met}_${KEY[mode]}`, den = s => s.completed;
+    const ranked = S.filter(s => s[k] != null && den(s)).sort((a, b) => a[k] / den(a) - b[k] / den(b));
+    $('brank').innerHTML = ranked.length ? `<div class="panel"><b>${met === 'tcg' ? 'Cycling' : 'Exposure'} per completed goal over ${LAB[mode]}</b> <small class="status">lowest first</small>${hbar(ranked.map((s, i) => ({ label: `${i + 1}. pause ${s.pause_s} s`, v: s[k] / den(s), color: i === 0 ? 'var(--good)' : 'var(--cycling,var(--energy))', d: met === 'tcg' ? 3 : 1, tip: `${esc(s.name)}: ${f(s[k], 3)} over ${den(s)} completed goals` })))}</div>` : '<p class="status">No value for this boundary.</p>';
+    $('bsch').innerHTML = S.map(s => { const runs = (s.model_runs || []).map(([a, b]) => ({ x0: a, x1: b, color: 'var(--exposure,var(--hot))', op: mode === 'run' ? .25 : .05 }));
+      const gw = (s.goal_windows || []).map(([a, b]) => ({ x0: a, x1: b, color: 'var(--cool)', op: mode === 'goal' ? .2 : .05 }));
+      return `<div class="panel chart"><b>Pause ${s.pause_s} s</b> <small class="status">${s.completed} completed · ${f((s.temp_c || []).length / 60, 0)} min</small>${lineChart({ series: [{ x: [...(s.temp_c || []).keys()], y: s.temp_c, color: 'var(--exposure,var(--hot))', width: 1.4 }], bands: [...gw, ...runs, ...(mode === 'session' ? [{ x0: 0, x1: (s.temp_c || []).length, color: 'var(--cool)', op: .06 }] : [])], xlab: 'seconds', ylab: '°C', h: 190 })}</div>`; }).join('');
+    const PB = P.filter(p => p.metric === (met === 'tcg' ? 'cycling' : 'exposure'));
+    const fmtB = (p, b) => { const x = p.per_completed_goal?.[b]; return x ? `${f(x.default, met === 'tcg' ? 3 : 1)} / ${f(x.paused, met === 'tcg' ? 3 : 1)}` : '—'; };
+    $('bpairs').innerHTML = PB.length ? `<div class="panel"><b>All paired comparisons, ${met === 'tcg' ? 'cycling' : 'exposure'} per completed goal (no pause / paused)</b> <small class="status">reversed between model runs and the whole schedule in ${PB.filter(p => p.reversed).length} of ${PB.length}${PB.some(p => p.reversed_opposite) ? `; the opposite way in ${PB.filter(p => p.reversed_opposite).length}` : ''}</small>
+      <div class="scroll"><table><thead><tr><th class="left">Pair</th><th>Model runs</th><th>Goal windows</th><th>Whole schedule</th><th class="left">Preferred: runs → schedule</th></tr></thead><tbody>
+      ${PB.map(p => `<tr${p.reversed ? ' class="rev"' : ''}><td class="left">${esc(p.label)}</td><td>${fmtB(p, 'model_runs')}</td><td>${fmtB(p, 'goal_windows')}</td><td>${fmtB(p, 'whole_schedule')}</td><td class="left">${esc(p.preferred_model_execution)} → ${esc(p.preferred_schedule)}${p.reversed ? ' <b>reversed</b>' : ''}</td></tr>`).join('')}
+      </tbody></table></div></div>` : '';
   };
+  $('bg').onchange = render;
   $('bb').querySelectorAll('a').forEach(a => a.onclick = e => { e.preventDefault(); mode = a.dataset.m; $('bb').querySelectorAll('a').forEach(x => x.classList.toggle('on', x === a)); render(); });
   $('bm').querySelectorAll('a').forEach(a => a.onclick = e => { e.preventDefault(); met = a.dataset.x; $('bm').querySelectorAll('a').forEach(x => x.classList.toggle('on', x === a)); render(); });
   render();
-  const al = B.allocation, tot = sum(al.map(x => x.allocated)) + B.residual, ok = Math.abs(tot - B.session_total) < 1e-6;
-  $('balloc').innerHTML = `<div class="scroll"><table><thead><tr><th>Goal</th><th>Own window</th><th>Allocated</th></tr></thead><tbody>${al.map(x => `<tr><td>${x.goal_id}</td><td>${f(x.own, 3)}</td><td>${f(x.allocated, 3)}</td></tr>`).join('')}<tr><td class="left"><b>Residual</b></td><td></td><td>${f(B.residual, 3)}</td></tr><tr><td class="left"><b>Sum</b></td><td></td><td>${f(tot, 3)}</td></tr><tr><td class="left"><b>Session total</b></td><td></td><td>${f(B.session_total, 3)} <span style="color:${ok ? '#2fb57c' : '#e06a3a'}">${ok ? '✓ conserved' : '✕ does not add up'}</span></td></tr></tbody></table></div>`;
-  reveal(v);
 }
 
 // ---------- Readings: sensors, baselines per machine and firmware, portability
@@ -396,13 +404,13 @@ export async function cSignatures(arg) {
 // ---------- Characterisation: the 2,604 executions, one hub page for its seven views
 export function studyHub() {
   const P = [['#leaderboard/characterisation', 'Configurations', 'every model and serving setup, ranked on the characterisation data'],
-    ['#goals/characterisation', 'Executions', 'all 2,604 executions with their curves'],
+    ['#goals/characterisation', 'Executions', 'every execution with its curve'],
     ['#signatures/characterisation', 'Signatures', 'the signature of each execution'],
     ['#heatmap', 'Heat map', 'peak temperature by task and setup'],
     ['#schedules', 'Pause schedules', 'how cooling pauses between goals changed the heat'],
     ['#retries', 'Retries', 'what failed attempts cost'],
     ['#physics', 'Physics', 'heat follows power: rise against GPU power, and cooling time']];
-  $('view').innerHTML = head('Characterisation', 'What drives the heat: 2,604 executions', 'The characterisation dataset: 2,604 executions across tasks, setups, retries and pause schedules. The leaderboard ranks setups on the benchmark campaign; the characterisation explains where the heat comes from. Its signature has the 10 entries recorded for these executions.') +
+  $('view').innerHTML = head('Characterisation', 'What drives the heat: the characterisation studies', 'The characterisation dataset: executions across tasks, setups, retries and pause schedules. The leaderboard ranks setups on the benchmark campaign; the characterisation explains where the heat comes from. Its signature has the 10 entries recorded for these executions.') +
     `<div class="hg-two">${P.map(([h, t, d]) => `<a class="panel" href="${h}" style="display:block;text-decoration:none"><b>${t} →</b><p class="status" style="margin:6px 0 0">${d}</p></a>`).join('')}</div>`;
 }
 
