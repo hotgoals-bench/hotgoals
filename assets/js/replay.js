@@ -57,8 +57,9 @@ export class Replay {
   stepEvent(dir) { const ts = [...new Set(this.events().map(e => e.t))].sort((a, b) => a - b); const cur = this.t; const nx = dir > 0 ? ts.find(x => x > cur + 1e-6) : ts.reverse().find(x => x < cur - 1e-6); if (nx != null) this.seek(nx); }
   // counters over [w0, t]
   counters() {
+    // whole cells: a window starting at 702.3 s counts from cell 703, so the counter is 0 at the window start
     // samples k with w0 <= k < t are counted; cumulative arrays are inclusive of their index
-    const r = this.rep, i = Math.min(this.w1 - 1, Math.ceil(this.t) - 1), i0 = this.w0 - 1, iNow = Math.min(r.temp_c.length - 1, Math.floor(this.t));
+    const r = this.rep, i = Math.min(Math.ceil(this.w1) - 1, Math.ceil(this.t) - 1), i0 = Math.ceil(this.w0) - 1, iNow = Math.min(r.temp_c.length - 1, Math.floor(this.t));
     const cum = (arr, j) => j < 0 ? 0 : arr[Math.min(arr.length - 1, j)] ?? 0;
     const ev0 = r.events.filter(e => e.t >= this.w0 && e.t <= this.t);
     const ended = ev0.filter(e => e.kind === 'goal_end');
@@ -122,7 +123,8 @@ export class Replay {
     if (k.temp != null) { g.fillStyle = tempColor(k.temp); g.beginPath(); g.arc(xt, Y(k.temp), 4.5 * dpr, 0, 7); g.fill(); }
     const cur = this.rep.events.filter(e => e.t <= this.t && (e.end ?? e.t + 1) > this.t && e.kind !== 'run').map(e => e.label);
     this.now.textContent = `t = ${f(this.t - this.w0, 0)} s of ${f(this.len, 0)} s · ${k.temp == null ? 'no sample (gap)' : f(k.temp, 1) + ' °C'} · ${k.pw == null ? '' : f(k.pw, 0) + ' W'} ${cur.length ? '· ' + cur.join(', ') : ''}`;
-    this.ctr.innerHTML = [['TEG', f(k.teg, 1), 'eq. s'], ['TCG', f(k.tcg, 2), 'eq. 10 °C cycles'], ['Above 85 °C', f(k.above, 0), 's'], ['Energy', f(k.en / 1000, 2), 'kJ'], ['Tokens', f(k.tok, 0), ''], ['Completed', k.done, 'goals'], ['Verified', k.ver, 'goals']].map(([a, b, c]) => `<div><small>${a}</small><b>${b}</b> <small style="display:inline">${c}</small></div>`).join('');
+    const gv = this.win?.[3] != null ? this.rep.goal_values?.[this.win[3]] : null;
+    this.ctr.innerHTML = [['TEG so far', f(k.teg, 1), gv?.teg != null ? `eq. s · ${f(gv.teg, 1)} at the end` : 'eq. s'], ['TCG', f(k.tcg, 2), 'eq. 10 °C cycles'], ['Above 85 °C', f(k.above, 0), 's'], ['Energy', f(k.en / 1000, 2), 'kJ'], ['Tokens', f(k.tok, 0), ''], ['Completed', k.done, 'goals'], ['Verified', k.ver, 'goals']].map(([a, b, c]) => `<div><small>${a}</small><b>${b}</b> <small style="display:inline">${c}</small></div>`).join('');
   }
 }
 
@@ -157,13 +159,14 @@ export async function replayView(arg) {
   const v = $('view'), parts = (arg || '').split('/');
   let level = parts[0] || 'goal';
   if (level === 'pair' || level === 'fig1' || level === 'fig2' || level === 'rounds') return sideBySide(level, parts.slice(1).join('/'));
-  const sid = +parts[1] || C.sessions[0]?.session, gid = +parts[2] || null;
+  const sid = +parts[1] || C.sessions[0]?.session, gid = +parts[2] || null, bmode = parts[3] === 'session' ? 'session' : 'goal';
   v.innerHTML = `<div class="eyebrow">Replay</div><h1>Play a recording back</h1><p class="lead">The hottest-sensor trace advances with the cursor; goals, attempts, model calls (prefill and decode), tools, rests and guard stops run above it; package power below. Counters accumulate as it plays and rainflow cycles appear the moment they close. Keyboard: space, arrows, 1 to 4 for speed.</p>
     <div class="controls">${sel('rl', 'Level', { session: 'Session', goal: 'Goal', attempt: 'Attempt', run: 'Model run', call: 'Model call' }, level)}${sel('rs', 'Session', Object.fromEntries(C.sessions.map(s => [s.session, `${s.session} · r${s.round} · ${s.model} ${s.precision} · ${s.suite}`])), sid)}<label>Window<select id="rw"></select></label></div>
     <div class="chips">${(C.figs.fig1_pair || []).every(g => C.byId.has(g)) ? '<a href="#replay/fig1"><button>Same energy, different heat</button></a> ' : ''}<a href="#replay/fig2"><button>Three pause schedules</button></a> <a href="#replay/rounds/${gid || ''}"><button>Same goal in three rounds</button></a></div>
     <div class="hg-rp" id="rp"><p class="status">Loading…</p></div>
     <section class="panel rpacc" id="rpacc" aria-label="accounting boundary"></section>
     <section class="tg3d" aria-label="the session in 3D"><h2>The same session in 3D</h2><p class="status" id="tg3dcap"></p><div id="tg3d"></div></section>`;
+  if ($('rpacc')) $('rpacc').dataset.mode = bmode;
   let player, pickGid = gid;
   // the 3D view of the session: one ridge per goal; selecting a goal there plays that goal below (level Goal)
   // the 3D view follows the Level, Session and Window menus: one ridge per window of the chosen level (goals at Session level);
@@ -186,7 +189,7 @@ export async function replayView(arg) {
     const start = () => { player?.pause(); $('rp').innerHTML = ''; const box = document.createElement('div'); $('rp').appendChild(box); const w = ws[+$('rw').value || 0]; player = new Replay(box, rep, w); controls($('rp'), [player]);
       accPanel(+$('rs').value, $('rl').value, w);
       // shareable: the address always names the level, session and goal on screen
-      history.replaceState(null, '', `#replay/${$('rl').value}/${$('rs').value}${w && w[3] != null ? '/' + w[3] : ''}`); };
+      history.replaceState(null, '', `#replay/${$('rl').value}/${$('rs').value}${w && w[3] != null ? '/' + w[3] : '/-'}${$('rpacc')?.dataset.mode === 'session' ? '/session' : ''}`); };
     $('rw').onchange = start; start(); mount3d(rep, ws);
   };
   $('rl').onchange = load; $('rs').onchange = () => { pickGid = null; load(); }; load();
@@ -211,7 +214,8 @@ async function accPanel(sid, level, w) {
       ? `<p>The ${r.goals.length} goals of session s${sid}, each counted on its own: exposure <b>${f(r.exposure_goals, 0)} eq. s</b>, cycling <b>${f(r.cycling_goals_isolated, 2)}</b>.</p>`
       : `<p>The whole session s${sid} on the continuous trace: exposure <b>${f(r.exposure_session, 0)} eq. s</b>, cycling <b>${f(r.cycling_session, 2)}</b>, of which ${f(r.cycling_goals_allocated, 2)} is allocated to goals and ${f(res, 2)} stays with pauses and time between windows. The goals counted on their own miss ${f(r.shortfall_pct, 1)}% of it.</p>`);
   host.innerHTML = `<div class="rpacc-h"><b>Accounting boundary</b><div class="hg-tabs"><a href="#" data-m="goal" class="${mode === 'goal' ? 'on' : ''}">Goal windows only</a><a href="#" data-m="session" class="${mode === 'session' ? 'on' : ''}">Whole session</a></div><a href="#boundaries/${sid}">Both accounts in full →</a></div>${body}`;
-  host.querySelectorAll('[data-m]').forEach(a => a.onclick = e => { e.preventDefault(); host.dataset.mode = a.dataset.m; accPanel(sid, level, w); });
+  host.querySelectorAll('[data-m]').forEach(a => a.onclick = e => { e.preventDefault(); host.dataset.mode = a.dataset.m; accPanel(sid, level, w);
+    const h = location.hash.replace(/\/session$/, ''); history.replaceState(null, '', h + (a.dataset.m === 'session' ? '/session' : '')); });
 }
 
 async function sideBySide(kind, arg) {

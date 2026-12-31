@@ -7,11 +7,16 @@ import { C, D, loadCampaign, getJSON, keyNum, esc, f, tempColor } from './kit.js
 const $ = id => document.getElementById(id);
 
 // headline numbers: configured in the build (callouts.home_numbers); each names a released value key
-const NUMBERS_DEFAULT = [
-  { key: 'absCycMissMedPct', dec: 1, suffix: '%', label: 'of continuously measured cycling is missed when each goal is counted on its own', href: '#boundaries', link: 'Goal and session accounts' },
-  { key: 'thrRevN', of: 'absPausePairsN', label: 'cooling schedule comparisons reverse when the whole schedule is measured', href: '#replay/fig2', link: 'Watch three schedules' },
-  { key: 'thrSilentAgPct', dec: 1, suffix: '%', label: 'of agentic executions that never reached 85 °C still cycled measurably', href: '#objectives', link: 'Explore by objective' },
-];
+const K = k => keyNum(k);
+// the paper's three findings, each from the frozen values file (keys), with the paper's own denominators
+const FINDINGS = () => [
+  K('absCycMissMedPct') != null && { big: `${f(K('absCycMissMedPct'), 1)}%`, title: 'Cycling crosses goal boundaries',
+    text: `Counting goals independently missed a median of ${f(K('absCycMissMedPct'), 1)}% of continuous cycling across ${f(K('absCycSessN'), 0)} sessions containing ${f(K('absCycGoalsN'), 0)} goals.`, href: '#boundaries', link: 'Explore continuous accounting' },
+  K('thrRevN') != null && { big: `${f(K('thrRevN'), 0)} of ${f(K('absPausePairsN'), 0)}`, title: 'The preferred schedule can reverse',
+    text: `Measuring the complete schedule changed which cooling policy appeared cheaper by exposure per completed goal in ${f(K('thrRevN'), 0)} of ${f(K('absPausePairsN'), 0)} paired comparisons.`, href: '#schedules', link: 'Compare cooling schedules' },
+  K('thrSilentAgCycPosN') != null && { big: `${f(K('thrSilentAgCycPosN'), 0)} of ${f(K('thrSilentAgN'), 0)}`, title: 'Below 85 °C, cycling persists',
+    text: `Of ${f(K('thrSilentAgN'), 0)} agentic executions that stayed below 85 °C, ${f(K('thrSilentAgCycPosN'), 0)} exhibited measurable thermal cycling.`, href: '#signatures', link: 'Inspect thermal signatures' },
+].filter(Boolean);
 
 function ridges(canvas, L) {
   const dpr = Math.min(2, window.devicePixelRatio || 1), W = canvas.clientWidth, H = canvas.clientHeight;
@@ -36,7 +41,7 @@ export async function homePage(view, N = () => null) {
   await loadCampaign();
   const CAP = (await getJSON(D + 'callouts.json')) || {}, par = await getJSON(D + 'parity.json').catch(() => null), L = await getJSON(D + 'landscape.json');
   const m = C.man || {}, sessions = new Set(C.goals.map(g => g.session)).size, models = new Set((C.lb?.rows || []).map(r => r.model)).size;
-  const nums = (CAP.home_numbers || NUMBERS_DEFAULT).map(x => ({ ...x, v: keyNum(x.key), of: x.of ? keyNum(x.of) : null })).filter(x => x.v != null);
+  const nums = FINDINGS();
   view.innerHTML = `<section class="h4-stage" aria-label="HotGoals: the measured thermal landscape">
     <canvas id="h4c" class="h4-flat" aria-hidden="true"></canvas>
     <div id="h4-3d" class="h4-3d"><div id="terrain"></div></div>
@@ -49,7 +54,7 @@ export async function homePage(view, N = () => null) {
     </div>
     <div class="h4-legend"><span>${sessions} campaign sessions, measured</span><span>one ridge per session · height and colour: hottest 1 s reading</span><span class="h4-hint" id="h4-hint">drawing the 3D view…</span></div>
   </section>
-  ${nums.length ? `<section class="h4-nums">${nums.map(x => `<a class="h4-num" href="${x.href}"><b>${f(x.v, x.dec ?? 0)}${esc(x.suffix || '')}${x.of != null ? `<small> of ${f(x.of, 0)}</small>` : ''}</b><span>${esc(x.label)}</span><em>${esc(x.link || 'Evidence')} →</em></a>`).join('')}</section>` : ''}
+  ${nums.length ? `<section class="h4-nums">${nums.map(x => `<a class="h4-num" href="${x.href}"><b>${esc(x.big)}</b><strong>${esc(x.title)}</strong><span>${esc(x.text)}</span><em>${esc(x.link)} →</em></a>`).join('')}</section>` : ''}
   <section class="h4-what">
     <div><b>Per successful goal</b><span>A thermal signature for every goal, and its exposure and cycling charged to verified successes, failures included in the cost.</span></div>
     <div><b>Counted continuously</b><span>Heat carried from one goal into the next stays in the account. HeatSpan, the open library behind every number, reconciles goals with the session.</span></div>
