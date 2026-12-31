@@ -19,6 +19,7 @@ const LBCOLS = [
   ['tcsg', 'TCSG (eq. 10 °C cycles)', 2, 'low', 'tcsg', 'tccg'],
   ['peak_p50', 'Peak P50 (°C)', 1, 'low'], ['peak_p95', 'Peak P95 (°C)', 1, 'low'],
   ['above85_s', 'Time above 85 °C (s)', 0, 'low'], ['verified_per_h', 'Successful goals per hour', 1, 'high'], ['rounds_agree', 'Rounds agreeing', 0, 'high'], ['kendall_tau', 'Kendall τ', 2, 'high']];
+const LB_MAIN = new Set(['success_rate', 'tesg', 'tcsg', 'epsg_j', 'peak_p95', 'verified_per_h']);
 export async function cLeaderboard(arg, earlier) {
   await loadCampaign();
   const v = document.getElementById('view');
@@ -29,8 +30,10 @@ export async function cLeaderboard(arg, earlier) {
   const suites = [...new Set(L.rows.map(r => r.suite))], precs = [...new Set(L.rows.map(r => r.precision))];
   v.innerHTML = tabs + head('Leaderboard', 'Thermal cost per successful goal', 'One row per model and suite in the verified campaign: the same goals, the same seeded order per round, the same 55 °C start gate (actual start temperatures varied and are reported with every peak) and the same guard policy, three rounds. Each cost per success is the median of the three rounds; in each round it is the cost of every goal in scope, wrong answers and goals without a verdict included, divided by the successful goals of that round; peak columns are the median and 95th percentile over every goal that ran. Differences are read against the repeat spread and the 95% interval in each hover card, never on a single goal.') +
     provisional() +
-    `<div class="controls">${sel('lsuite', 'Suite', { all: 'All suites', ...Object.fromEntries(suites.map(s => [s, s])) }, 'all')}${sel('lwf', 'Workflow', { all: 'Both', linear: 'Single call', agentic: 'Agentic' }, 'all')}${sel('lprec', 'Precision', { all: 'All', ...Object.fromEntries(precs.map(p => [p, p])) }, 'all')}${sel('lsize', 'Model size', { all: 'All sizes', small: 'Up to 8B', large: 'Above 8B' }, 'all')}${sel('lper', 'Divide by', { success: 'Successful goals', completion: 'Completed goals' }, 'success')}${sel('lbnd', 'Boundary', { goal: 'Goal windows', runs: 'Model runs' }, 'goal')}<button id="ldl">Download CSV</button></div><div id="lout"></div>`;
+    `<div class="controls">${sel('lsuite', 'Suite', { all: 'All suites', ...Object.fromEntries(suites.map(s => [s, s])) }, 'all')}${sel('lwf', 'Workflow', { all: 'Both', linear: 'Single call', agentic: 'Agentic' }, 'all')}${sel('lprec', 'Precision', { all: 'All', ...Object.fromEntries(precs.map(p => [p, p])) }, 'all')}${sel('lsize', 'Model size', { all: 'All sizes', small: 'Up to 8B', large: 'Above 8B' }, 'all')}${sel('lper', 'Divide by', { success: 'Successful goals', completion: 'Completed goals' }, 'success')}${sel('lbnd', 'Boundary', { goal: 'Goal windows', runs: 'Model runs' }, 'goal')}<label class="chk"><input type="checkbox" id="lmore"> All eleven columns</label><button id="ldl">Download CSV</button></div><div id="lout"></div>`;
   const render = () => {
+    // six main columns by default; the rest behind one switch (the CSV always holds every column)
+    const more = $('lmore')?.checked, COLS = more ? LBCOLS : LBCOLS.filter(c => LB_MAIN.has(c[0]));
     const per = $('lper').value, bnd = $('lbnd').value;
     const rows = L.rows.filter(r => ($('lsuite').value === 'all' || r.suite === $('lsuite').value) && ($('lwf').value === 'all' || r.wf === $('lwf').value) && ($('lprec').value === 'all' || r.precision === $('lprec').value) && ($('lsize').value === 'all' || ($('lsize').value === 'small' ? r.size_b <= 8 : r.size_b > 8)));
     const PERSUCC = new Set(['epsg_j', 'tesg', 'tcsg', 'tesg_runs', 'tcsg_runs']);
@@ -38,18 +41,18 @@ export async function cLeaderboard(arg, earlier) {
     const incomplete = (r, c) => PERSUCC.has(c[0]) && (r.missing_readings_n || 0) > 0 && !undef(r, c);
     const counts = r => `${r.in_scope_n ?? r.goals_run} · ${r.with_verdict_n ?? '—'} · ${r.verified_n}`;
     const val = (r, c) => { if (c[0] === 'counts') return r.verified_n; let k = c[0]; if (per === 'completion' && c[5]) k = c[5]; if (bnd === 'runs' && (k === 'tesg' || k === 'tcsg')) k = k + '_runs'; const x = r[k]; return k === 'epsg_j' || k === 'epcg_j' ? (x == null ? null : x / 1000) : typeof x === 'boolean' ? (x ? 1 : 0) : x; };
-    const best = LBCOLS.map(c => { if (!c[3]) return null; const xs = rows.map(r => val(r, c)).filter(x => x != null); return xs.length ? (c[3] === 'low' ? Math.min(...xs) : Math.max(...xs)) : null; });
+    const best = COLS.map(c => { if (!c[3]) return null; const xs = rows.map(r => val(r, c)).filter(x => x != null); return xs.length ? (c[3] === 'low' ? Math.min(...xs) : Math.max(...xs)) : null; });
     const ci = (r, c) => r.ci?.[c[0]];
     const card = (r, c, x) => { const iv = ci(r, c); return `<b>${esc(r.model)} ${esc(r.precision)} · ${esc(r.suite)}</b><br><span class="k">${esc(c[1])}</span> ${undef(r, c) ? 'undefined (no successful goal)' : incomplete(r, c) ? `incomplete (${r.missing_readings_n} goals without readings)` : c[0] === 'counts' ? counts(r) : x == null ? '—' : f(x, c[2])}${iv ? `<br><span class="k">95% interval</span> ${f(c[0] === 'epsg_j' ? iv[0] / 1000 : c[0] === 'success_rate' ? 100 * iv[0] : iv[0], c[2])} to ${f(c[0] === 'epsg_j' ? iv[1] / 1000 : c[0] === 'success_rate' ? 100 * iv[1] : iv[1], c[2])} (bootstrap over whole goals, B 2000, seed 42)` : ''}<br><span class="k">goals</span> ${r.goals_run} ran · ${r.in_scope_n ?? r.goals_run} in scope · ${r.with_verdict_n ?? 'n/a'} with a verdict · ${r.verified_n} verified · ${r.never_started_n ?? 'n/a'} never started<br><span class="k">kept and counted</span> ${r.below_floor_n ?? 0} below the coverage floor · ${r.interrupted_n ?? 'n/a'} thermally interrupted<br><span class="k">boundary</span> ${bnd === 'runs' ? 'model runs' : 'goal windows'} · <span class="k">baseline</span> ${f(r.baseline_c, 2)} °C<br><span class="k">median start</span> ${f(r.start_p50, 1)} °C · <span class="k">loaded idle</span> ${f(r.loaded_idle_c, 1)} °C`; };
-    const th = LBCOLS.map(c => `<th scope="col" data-sort>${esc(c[1])}${c[3] ? `<span class="hg-dir">${c[3] === 'low' ? 'lower is better' : 'higher is better'}</span>` : ''}</th>`).join('');
-    const body = rows.map((r, ri) => `<tr><td class="left"><b>${esc(r.model)}</b> ${esc(r.precision)}<br><small>${esc(r.suite)} · <a href="#goals/${encodeURIComponent(rowId(r))}">goals</a> · <a href="#compare/${encodeURIComponent(rowId(r))}">compare</a></small></td>` + LBCOLS.map((c, i) => {
+    const th = COLS.map(c => `<th scope="col" data-sort>${esc(c[1])}${c[3] ? `<span class="hg-dir">${c[3] === 'low' ? 'lower is better' : 'higher is better'}</span>` : ''}</th>`).join('');
+    const body = rows.map((r, ri) => `<tr><td class="left"><b>${esc(r.model)}</b> ${esc(r.precision)}<br><small>${esc(r.suite)} · <a href="#goals/${encodeURIComponent(rowId(r))}">goals</a> · <a href="#compare/${encodeURIComponent(rowId(r))}">compare</a></small></td>` + COLS.map((c, i) => {
       let x = val(r, c); if (c[0] === 'success_rate' && x != null) x = 100 * x;
       const shown = c[0] === 'counts' ? counts(r) : undef(r, c) ? 'undefined' : incomplete(r, c) ? 'incomplete' : c[0] === 'rounds_agree' ? (r.rounds_agree ? 'yes' : 'no') : c[0] === 'success_rate' ? f(x, 1) + '%' : f(x, c[2]);
       const isBest = best[i] != null && val(r, c) === best[i];
       const ev = EVIDENCE_KEYS.has(per === 'completion' ? '' : (bnd === 'runs' && (c[0] === 'tesg' || c[0] === 'tcsg') ? c[0] + '_runs' : c[0]));
       return `<td data-v="${x ?? ''}" class="${isBest ? 'best' : ''}${ev ? ' ev' : ''}"${ev ? ` data-ev="${ri}|${bnd === 'runs' && (c[0] === 'tesg' || c[0] === 'tcsg') ? c[0] + '_runs' : c[0]}" role="button" title="How this number is made"` : ''}${tipAttr(card(r, c, x))}>${shown}</td>`;
     }).join('') + '</tr>').join('');
-    const ex = (L.excluded || []).map(e => `<tr><td class="left"><b>${esc(e.model)}</b> ${esc(e.precision || '')}<br><small>${esc(e.suite)}</small></td><td>${e.goals_run} of ${e.of ?? '—'}</td><td class="left" colspan="${LBCOLS.length - 1}">${esc(e.reason)}</td></tr>`).join('');
+    const ex = (L.excluded || []).map(e => `<tr><td class="left"><b>${esc(e.model)}</b> ${esc(e.precision || '')}<br><small>${esc(e.suite)}</small></td><td>${e.goals_run} of ${e.of ?? '—'}</td><td class="left" colspan="${COLS.length - 1}">${esc(e.reason)}</td></tr>`).join('');
     $('lout').innerHTML = `<div class="scroll"><table><thead><tr><th scope="col" data-sort>Model and suite</th>${th}</tr></thead><tbody>${body}</tbody></table></div>
       ${ex ? `<div class="hg-band"><b>Excluded or incomplete</b><div class="scroll"><table><tbody>${ex}</tbody></table></div></div>` : ''}
       <div class="note"><b>How to read it.</b> EpSG, TESG and TCSG divide the energy, the thermal exposure and the cycling of every goal in scope (wrong answers, goals without a verdict, goals below the coverage floor and goals interrupted by a guard stop included) by the goals whose answer passed its verifier; with no successful goal the value is undefined, never zero. Which tasks are in scope is set per task and workflow, the same for every model. Peak and time above 85 °C come from every goal that ran. Exposure is in equivalent seconds above the machine baseline; cycling in equivalent 10 °C cycles (rainflow, half cycle 0.5, weight (range/10)², ranges under 5 °C ignored). The two are reported side by side and never merged. Bold is the best value in each column among the rows shown. Hover any cell for its n, interval, boundary and baseline.</div>`;
@@ -58,7 +61,7 @@ export async function cLeaderboard(arg, earlier) {
     $('lout').querySelectorAll('td[data-ev]').forEach(td => { const go = () => { const [i, k] = td.dataset.ev.split('|'); openEvidence(rows[+i], k, { bnd }); }; td.onclick = go; td.onkeydown = e => { if (e.key === 'Enter') go(); }; });
     $('ldl').onclick = () => download('hotgoals_campaign_leaderboard.csv', [['model', 'precision', 'suite', ...LBCOLS.map(c => c[1])], ...rows.map(r => [r.model, r.precision, r.suite, ...LBCOLS.map(c => c[0] === 'counts' ? counts(r) : undef(r, c) ? 'undefined' : incomplete(r, c) ? 'incomplete' : val(r, c))])]);
   };
-  v.querySelectorAll('select').forEach(n => n.onchange = render); render();
+  v.querySelectorAll('select,#lmore').forEach(n => n.onchange = render); render();
 }
 
 // ---------- Goals (campaign)

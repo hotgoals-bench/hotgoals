@@ -84,6 +84,42 @@ export async function decide(arg = '') {
 
 // ---------- Pareto view
 const AXES = { tesg: ['TESG', 'eq. s', r => r.tesg], tcsg: ['TCSG', 'eq. cycles', r => r.tcsg], epsg: ['EpSG', 'J', r => r.epsg_j], peak: ['Peak, 95th percentile', '°C', r => r.peak_p95] };
+const niceStep = span => { const e = Math.pow(10, Math.floor(Math.log10(span / 5))), m = span / 5 / e; return (m > 5 ? 10 : m > 2 ? 5 : m > 1 ? 2 : 1) * e; };
+const linTicks = (a, z) => { const st = niceStep(z - a || 1), out = []; for (let v = Math.ceil(a / st) * st; v <= z + 1e-9; v += st) out.push(+v.toPrecision(10)); return out; };
+const logTicks = (a, z) => { const out = []; for (let e = Math.floor(Math.log10(a)); e <= Math.ceil(Math.log10(z)); e++) for (const m of [1, 2, 5]) { const v = m * 10 ** e; if (v >= a && v <= z) out.push(v); } return out; };
+const tickTxt = v => v >= 100 ? f(v, 0) : v >= 10 ? f(v, v % 1 ? 1 : 0) : v >= 1 ? f(v, v % 1 ? 1 : 0) : String(+v.toPrecision(2));
+function paretoSvg(P, front, yl, yu) {
+  const W = 900, H = 380, l = 72, r = 24, t = 16, b = 52, xs = P.map(p => p.x), ys = P.map(p => p.y);
+  const xa = Math.min(...xs), xz = Math.max(...xs), ya = Math.min(...ys), yz = Math.max(...ys), logY = yz / Math.max(1e-9, ya) > 8;
+  const xp = (xz - xa) * 0.08 || xa * 0.1 || 1, x0 = Math.max(0, xa - xp), x1 = xz + xp;
+  const ty = v => logY ? Math.log10(v) : v, yp = logY ? 0.08 : (yz - ya) * 0.1 || ya * 0.1 || 1;
+  const y0 = logY ? ty(ya) - yp : Math.max(0, ya - yp), y1 = logY ? ty(yz) + yp : yz + yp;
+  const X = q => l + (q - x0) / ((x1 - x0) || 1) * (W - l - r), Y = q => H - b - (ty(q) - y0) / ((y1 - y0) || 1) * (H - t - b);
+  const yt = logY ? logTicks(10 ** y0, 10 ** y1) : linTicks(y0, y1), xt = linTicks(x0, x1);
+  const frs = [...new Set(P.map(p => p.r.suite))].map(su => P.filter(p => front.has(p.r) && p.r.suite === su).sort((a, c) => a.x - c.x));
+  const col = s => /agentic/.test(s) ? 'var(--agent)' : 'var(--linear)';
+  // greedy label placement: frontier points first, four candidate positions, keep the first that overlaps nothing
+  const boxes = P.map(p => [X(p.x) - 8, Y(p.y) - 8, X(p.x) + 8, Y(p.y) + 8]), labs = [];
+  const hit = (q, B) => B.some(o => q[0] < o[2] && q[2] > o[0] && q[1] < o[3] && q[3] > o[1]);
+  [...P].sort((a, c) => front.has(c.r) - front.has(a.r)).forEach(p => {
+    const txt = `${p.r.model} ${p.r.precision}`, w = txt.length * 6.6, cx = X(p.x), cy = Y(p.y);
+    for (const [dx, dy, an] of [[11, 4, 'start'], [-11, 4, 'end'], [0, -12, 'middle'], [0, 20, 'middle']]) {
+      const x = cx + dx, y = cy + dy, bx = an === 'start' ? [x, y - 11, x + w, y + 3] : an === 'end' ? [x - w, y - 11, x, y + 3] : [x - w / 2, y - 11, x + w / 2, y + 3];
+      if (bx[0] < l || bx[2] > W - 2 || bx[1] < 0 || bx[3] > H - b) continue;
+      if (!hit(bx, boxes.filter((_, i) => P[i] !== p)) && !hit(bx, labs.map(z => z.bx))) { labs.push({ x, y, an, txt, bx, on: front.has(p.r) }); break; }
+    }
+  });
+  return `<svg class="hg-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="successful goals per hour against ${esc(yl)}">
+    ${yt.map(v => `<line x1="${l}" y1="${Y(v)}" x2="${W - r}" y2="${Y(v)}" stroke="var(--line)" stroke-opacity=".5"/><text x="${l - 8}" y="${Y(v) + 4}" text-anchor="end" style="font-size:12px;fill:var(--sub)">${tickTxt(v)}</text>`).join('')}
+    ${xt.map(v => `<line x1="${X(v)}" y1="${H - b}" x2="${X(v)}" y2="${H - b + 5}" stroke="var(--line)"/><text x="${X(v)}" y="${H - b + 19}" text-anchor="middle" style="font-size:12px;fill:var(--sub)">${tickTxt(v)}</text>`).join('')}
+    <line x1="${l}" y1="${H - b}" x2="${W - r}" y2="${H - b}" stroke="var(--line)"/><line x1="${l}" y1="${t}" x2="${l}" y2="${H - b}" stroke="var(--line)"/>
+    ${frs.filter(fr => fr.length > 1).map(fr => `<path d="${fr.map((p, i) => (i ? 'L' : 'M') + X(p.x).toFixed(1) + ' ' + Y(p.y).toFixed(1)).join('')}" fill="none" stroke="var(--cool)" stroke-width="2" stroke-dasharray="6 4"/>`).join('')}
+    ${P.map(p => `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${front.has(p.r) ? 7.5 : 5.5}" fill="${col(p.r.suite)}" fill-opacity="${front.has(p.r) ? 1 : .5}" stroke="${front.has(p.r) ? 'var(--ink)' : 'none'}" stroke-width="1.5"><title>${esc(name(p.r))}: ${f(p.x, 2)} successful goals/h, ${esc(yl)} ${f(p.y, 2)} ${esc(yu)}</title></circle>`).join('')}
+    ${labs.map(z => `<text x="${z.x}" y="${z.y}" text-anchor="${z.an}" style="font-size:12px;fill:var(--${z.on ? 'ink' : 'sub'});${z.on ? 'font-weight:600' : ''}">${esc(z.txt)}</text>`).join('')}
+    <text x="${(l + W - r) / 2}" y="${H - 10}" text-anchor="middle" style="font-size:13px;fill:var(--sub)">successful goals per hour →</text>
+    <text x="16" y="${(t + H - b) / 2}" transform="rotate(-90 16 ${(t + H - b) / 2})" text-anchor="middle" style="font-size:13px;fill:var(--sub)">${esc(yl)} (${esc(yu)})${logY ? ', log scale' : ''} · lower is better</text></svg>`;
+}
+
 export async function pareto(arg = '') {
   await loadCampaign();
   const rows = C.lb?.rows || [], st = parseState(arg), ax = AXES[st.y] ? st.y : 'tesg', suites = [...new Set(rows.map(r => r.suite))];
@@ -98,21 +134,11 @@ export async function pareto(arg = '') {
     const P = rows.filter(r => S.has(r.suite)).map(r => ({ r, x: r.verified_per_h, y: gy(r) })).filter(p => Number.isFinite(p.x) && Number.isFinite(p.y) && p.x > 0);
     // the frontier is found within each suite and workflow: a single call and an agent serve different work
     const front = new Set(P.filter(p => !P.some(q => q !== p && q.r.suite === p.r.suite && q.x >= p.x && q.y <= p.y && (q.x > p.x || q.y < p.y))).map(p => p.r));
-    const W = 900, H = 420, l = 70, r = 20, t = 20, b = 50, xs = P.map(p => p.x), ys = P.map(p => p.y);
-    const x0 = Math.min(...xs) * 0.92, x1 = Math.max(...xs) * 1.05, logY = Math.max(...ys) / Math.max(1e-9, Math.min(...ys)) > 8;
-    const ty = v0 => logY ? Math.log10(v0) : v0, y0 = ty(Math.min(...ys)) - (logY ? 0.1 : 0.08 * (Math.max(...ys) - Math.min(...ys) || 1)), y1 = ty(Math.max(...ys)) + (logY ? 0.1 : 0.08 * (Math.max(...ys) - Math.min(...ys) || 1));
-    const X = q => l + (q - x0) / ((x1 - x0) || 1) * (W - l - r), Y = q => H - b - (ty(q) - y0) / ((y1 - y0) || 1) * (H - t - b);
-    const frs = [...new Set(P.map(p => p.r.suite))].map(su => P.filter(p => front.has(p.r) && p.r.suite === su).sort((a, c) => a.x - c.x));
-    const col = s => /agentic/.test(s) ? 'var(--agent)' : 'var(--linear)';
-    $('par-c').innerHTML = P.length ? `<svg class="hg-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="successful goals per hour against ${esc(yl)}">
-      <line x1="${l}" y1="${H - b}" x2="${W - r}" y2="${H - b}" stroke="var(--line)"/><line x1="${l}" y1="${t}" x2="${l}" y2="${H - b}" stroke="var(--line)"/>
-      ${frs.filter(fr => fr.length > 1).map(fr => `<path d="${fr.map((p, i) => (i ? 'L' : 'M') + X(p.x).toFixed(1) + ' ' + Y(p.y).toFixed(1)).join('')}" fill="none" stroke="var(--cool)" stroke-width="2" stroke-dasharray="6 4"/>`).join('')}
-      ${P.map(p => `<g><circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${front.has(p.r) ? 8 : 6}" fill="${col(p.r.suite)}" fill-opacity="${front.has(p.r) ? 1 : .55}" stroke="${front.has(p.r) ? 'var(--ink)' : 'none'}" stroke-width="1.5"><title>${esc(name(p.r))}: ${f(p.x, 2)} successful goals/h, ${esc(yl)} ${f(p.y, 2)} ${esc(yu)}</title></circle>
-        <text x="${X(p.x) + 11}" y="${Y(p.y) + 4}" style="font-size:11.5px;fill:var(--ink)">${esc(p.r.model)} ${esc(p.r.precision)}</text></g>`).join('')}
-      <text x="${(l + W - r) / 2}" y="${H - 12}" text-anchor="middle" style="font-size:12.5px;fill:var(--sub)">successful goals per hour →</text>
-      <text x="16" y="${(t + H - b) / 2}" transform="rotate(-90 16 ${(t + H - b) / 2})" text-anchor="middle" style="font-size:12.5px;fill:var(--sub)">${esc(yl)} (${esc(yu)})${logY ? ', log scale' : ''} ↓ better</text>
-      <text x="${l}" y="${H - b + 16}" style="font-size:11px;fill:var(--sub)">${f(x0, 1)}</text><text x="${W - r}" y="${H - b + 16}" text-anchor="end" style="font-size:11px;fill:var(--sub)">${f(x1, 1)}</text></svg>
-      <p class="status"><span style="color:var(--agent)">●</span> agentic · <span style="color:var(--linear)">●</span> single call · outlined: on the frontier · dashed line joins the frontier</p>` : '<p class="status">No configuration with a cost per successful goal in the chosen suites.</p>';
+    // one panel per workflow, each with its own scale; numeric ticks (1, 2, 5 per decade on a log axis); labels placed
+    // only where they collide with no other label or point (the rest stay in the tooltip and the table below)
+    const groups = [['agentic', 'Agentic workflow'], ['single', 'Single call workflow']].map(([k, t]) => [t, P.filter(p => (/agentic/.test(p.r.suite)) === (k === 'agentic'))]).filter(([, g]) => g.length);
+    $('par-c').innerHTML = P.length ? groups.map(([t, G]) => `<div class="par-panel"><h3>${esc(t)}</h3>${paretoSvg(G, front, yl, yu)}</div>`).join('') +
+      `<p class="status">outlined: on the frontier of its suite · dashed line joins the frontier · unlabelled points are named in their tooltip and in the table</p>` : '<p class="status">No configuration with a cost per successful goal in the chosen suites.</p>';
     $('par-t').innerHTML = `<div class="scroll"><table><thead><tr><th class="left">Configuration</th><th>Successful goals/h</th><th>${esc(yl)} (${esc(yu)})</th><th class="left">Frontier</th><th></th></tr></thead><tbody>${P.sort((a, c) => a.y - c.y).map(p => `<tr><td class="left"><a href="#row/${encodeURIComponent(rowId(p.r))}">${esc(name(p.r))}</a></td><td>${f(p.x, 2)}</td><td>${f(p.y, 2)}</td><td class="left">${front.has(p.r) ? '<b>on the frontier</b>' : 'dominated'}</td><td>${pinButton(rowId(p.r))}</td></tr>`).join('')}</tbody></table></div>`;
     wirePins($('par-t'));
   };

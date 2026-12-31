@@ -10,28 +10,17 @@
 <link rel="preload" href="assets/fonts/source-serif-4-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css?v=4">
 <link rel="stylesheet" href="assets/campaign.css?v=4">
-<link rel="stylesheet" href="assets/terrain.css?v=3">
+<link rel="stylesheet" href="assets/terrain.css?v=4">
 <link rel="stylesheet" href="assets/atlas.css?v=14">
 <script>try{if(localStorage.theme==='light')document.documentElement.classList.add('light')}catch(e){}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <canvas id="haze" aria-hidden="true"></canvas>
-<canvas id="hgsky" aria-hidden="true"></canvas>
-<svg class="atlas-bg" aria-hidden="true" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
-  <text x="70" y="210" font-size="34">TEG = ∫ AF(T(t)) dt</text>
-  <text x="1060" y="150" font-size="30">AF(T) = exp[ (Eₐ / k) (1/T₀ − 1/T) ]</text>
-  <text x="1080" y="840" font-size="28">TESG = Σ TEG(g) / N(successful goals)</text>
-  <text x="90" y="890" font-size="26">TCG = Σ wᵢ (ΔTᵢ / ΔT_ref)²</text>
-  <text x="640" y="965" font-size="20">rainflow cycle counting, ASTM E1049</text>
-  <path class="mk" d="M180 560 L240 470 L300 560 L360 500 L420 560"/><path class="mk" d="M240 470 L240 560 M360 500 L360 560" stroke-dasharray="3 4"/>
-  <path class="mk" d="M1300 420 l40 -70 l40 70 z"/><path class="mk" d="M1240 600 q60 -110 120 0"/>
-  <path class="mk" d="M40 40 h40 M40 40 v40 M1560 40 h-40 M1560 40 v40 M40 960 h40 M40 960 v-40 M1560 960 h-40 M1560 960 v-40"/>
-  <path class="mk" d="M760 300 c40 -60 80 -60 120 0 s80 60 120 0" stroke-dasharray="2 5"/>
-</svg>
 <header class="top">
   <a class="brand" href="#home"><img src="assets/logo.svg" alt=""><span>HotGoals<small>thermal sustainability of AI workloads</small></span></a>
-  <nav class="groups" aria-label="Main">
+  <button id="navbtn" class="iconbtn navbtn" type="button" aria-label="Open the menu" aria-expanded="false" aria-controls="mainnav">☰ Menu</button>
+  <nav class="groups" id="mainnav" aria-label="Main">
     <details><summary>Results</summary><div class="menu">
       <a href="#leaderboard">Leaderboard</a><a href="#compare">Compare configurations</a><a href="#goalthermal">Task costs</a><a href="#heatmap">Heat map</a></div></details>
     <details><summary>Explore</summary><div class="menu">

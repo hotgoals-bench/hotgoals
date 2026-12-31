@@ -353,3 +353,99 @@ ol.steps li{margin:0 0 14px;line-height:1.6}
 .h4-num strong{font-size:16.5px;color:var(--head,var(--ink))}
 tr.rev td{background:color-mix(in srgb,var(--exposure,#b54708) 10%,transparent)}
 a.pop{text-decoration:none!important;color:inherit}a.pop:hover{border-color:var(--cool)}
+
+/* ================= chunk 2: one visual system (review palette and type scale, Dec 31) =================
+   One meaning per colour on every page: gold exposure, blue cycling, teal navigation and selection,
+   red failed checks and violated limits, grey insufficient evidence. Symbols and words always accompany colour. */
+:root,html:not(.light){
+  --bg:#07111d; --bg2:#0a1624; --surface:#0e1c2c; --surface2:#122336; --line:#30445a; --line2:#4a6178;
+  --ink:#f1f5fa; --head:#f1f5fa; --sub:#bdccdc; --ink3:#9fb1c4;
+  --accent:#69dcd3; --cool:#69dcd3; --link:#69dcd3; --exposure:#ffca78; --cycling:#7cc9ff; --gold:#ffca78; --copper:#7cc9ff;
+  --energy:#9db8ff; --warn:#ffad91; --bad:#ffad91; --good:#7ee2a8; --hot:#ffca78; --agent:#ffca78; --linear:#7cc9ff;
+  --grid:none;
+}
+:root.light,html.light{
+  --bg:#f7f9fc; --bg2:#eef2f7; --surface:#ffffff; --surface2:#f8fafc; --line:#ccd6e1; --line2:#9aabbe;
+  --ink:#122235; --head:#122235; --sub:#35485f; --ink3:#35485f;
+  --accent:#006a67; --cool:#006a67; --link:#006a67; --exposure:#914900; --cycling:#155aa0; --gold:#914900; --copper:#155aa0;
+  --energy:#3a4fb0; --warn:#a53619; --bad:#a53619; --good:#0b6b3a; --hot:#914900; --agent:#914900; --linear:#155aa0;
+  --grid:none;
+}
+body{font-size:16.5px;line-height:1.6}
+h1{font-size:clamp(32px,3.2vw,44px)!important;line-height:1.12!important}
+h2{font-size:clamp(23px,2vw,27px)!important;line-height:1.25!important;margin-top:30px!important}
+h3{font-size:19px!important}
+.lead{font-size:18px;line-height:1.6;max-width:900px}
+.eyebrow{font:600 12.5px/1.4 var(--hg-mono)!important;letter-spacing:.08em!important;color:var(--accent)!important}
+table{font-size:14.5px}
+th{font-size:13.5px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
+td{font-variant-numeric:tabular-nums}
+svg text{font-size:max(13px,1em)}
+.status,small.status,p.status{font-size:14px}
+a{color:var(--link)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* the analytical page shape: question, scope, primary visual, one sentence answer, evidence */
+.pg-answer{font-size:19px;line-height:1.55;color:var(--head);margin:8px 0 14px;max-width:960px}
+.pg-scope{font-size:14px;color:var(--sub);border-left:3px solid var(--accent);padding:4px 12px;margin:8px 0 16px}
+/* mobile: a visible menu and stacked layouts (tested at 390 px) */
+.navbtn{display:none}
+@media (max-width:980px){
+  .navbtn{display:inline-flex}
+  body.navopen .groups{display:flex!important;flex-direction:column;position:absolute;left:0;right:0;top:100%;z-index:60;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 16px;max-height:80vh;overflow:auto}
+  body.navopen .groups details{width:100%} body.navopen .groups .menu{position:static!important;display:flex;flex-direction:column;box-shadow:none;border:0;padding:4px 0 8px 12px}
+  .top{position:relative}
+}
+@media (max-width:720px){
+  body{font-size:16px}
+  #view{padding-left:16px!important;padding-right:16px!important}
+  .controls{flex-wrap:wrap;gap:8px}
+  .scroll{-webkit-overflow-scrolling:touch}
+  table{font-size:14px}
+  .hg-stats,.grid2,.hg-two,.pop-band,.dec-grid{grid-template-columns:1fr!important}
+}
+/* ---------- home v5 (review composition): problem first, landscape at ~60%, evidence below */
+.h5-hero{max-width:1320px;margin:0 auto;padding:40px 0 18px;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:36px;align-items:center}
+.h5-eyebrow{font:600 12.5px/1.4 var(--hg-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.h5-copy h1{font-size:clamp(36px,4.2vw,60px)!important;line-height:1.08!important;margin:0 0 18px!important;color:var(--head)!important}
+.h5-copy p{font-size:18px;line-height:1.6;color:var(--sub);margin:0 0 24px;max-width:520px}
+.h5-btns{display:flex;gap:10px;flex-wrap:wrap}
+.h5-b{padding:11px 18px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--head)!important;text-decoration:none!important;font-weight:600;font-size:15px}
+.h5-b.primary{background:var(--accent);border-color:var(--accent);color:var(--bg)!important}
+.h5-b:hover{border-color:var(--accent)}
+.h5-fig{margin:0}
+.h5-stage{position:relative;height:clamp(300px,40vw,540px);border-radius:14px;overflow:hidden;background:radial-gradient(120% 100% at 60% 40%,#0f2338 0%,#07111d 65%);border:1px solid #30445a}
+.h5-flat,.h5-3d{position:absolute;inset:0;width:100%;height:100%;transition:opacity 1s ease}
+.h5-3d{opacity:0}.h5-3d #terrain{position:absolute;inset:0}
+.h5-stage.ready .h5-3d{opacity:1}.h5-stage.ready .h5-flat{opacity:0}
+.h5-stage.flat .h5-3d{opacity:0;pointer-events:none}.h5-stage.flat .h5-flat{opacity:1}
+.h5-switch{position:absolute;top:12px;right:12px;z-index:5;display:flex;border:1px solid #4a6178;border-radius:8px;overflow:hidden}
+.h5-switch button{background:rgba(7,17,29,.7);color:#bdccdc;border:0;padding:6px 12px;font-weight:600;cursor:pointer}
+.h5-switch button.on{background:#69dcd3;color:#07111d}
+.h5-hint{position:absolute;left:14px;bottom:10px;z-index:5;font:12.5px var(--hg-mono);color:#69dcd3;pointer-events:none}
+.h5-fig figcaption{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:13.5px;color:var(--sub)}
+.h5-scale{display:inline-flex;align-items:center;gap:8px;font:12.5px var(--hg-mono)} .h5-scale i{display:block;width:140px;height:8px;border-radius:4px}
+.h5-scale span:first-of-type{order:-1}
+.tg.tg-hero .tg-tools{bottom:12px;right:12px;top:auto}
+.h5-cross{max-width:1320px;margin:14px auto 0}
+.h5-cross-h{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px} .h5-cross-h b{color:var(--head)} .h5-cross-h span{color:var(--sub);font-size:14px}
+.h5-cross svg text{font-size:13px;fill:var(--sub)}
+.h5-notes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:10px}
+.h5-notes a{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none!important}
+.h5-notes small{color:var(--sub);font-size:13px} .h5-notes b{color:var(--head);font-size:22px;font-family:var(--serif)} .h5-notes span{color:var(--link);font-size:14px}
+.h5-notes a:hover{border-color:var(--accent)}
+.h5-finds{max-width:1320px;margin:18px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.h5-find{display:flex;flex-direction:column;gap:6px;padding:20px 22px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-decoration:none!important}
+.h5-find b{font-family:var(--serif);font-size:42px;line-height:1;color:var(--head)} .h5-find strong{font-size:17px;color:var(--head)}
+.h5-find span{font-size:15px;line-height:1.5;color:var(--ink)} .h5-find em{font-style:normal;font-size:14px;color:var(--link);margin-top:auto}
+.h5-find:hover{border-color:var(--accent)}
+.h5-parts{max-width:1320px;margin:10px auto 0} .h5-parts>div{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.h5-parts a{display:flex;flex-direction:column;gap:3px;padding:14px 4px;border-top:2px solid var(--line);text-decoration:none!important}
+.h5-parts small{font:600 12px var(--hg-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)} .h5-parts b{color:var(--head);font-size:16px} .h5-parts span{color:var(--sub);font-size:14px;line-height:1.45}
+.h5-parts a:hover{border-top-color:var(--accent)}
+.h5-status{max-width:1320px;margin:22px auto 40px;font:12.5px/1.6 var(--hg-mono);color:var(--sub)}
+@media (max-width:980px){.h5-hero{grid-template-columns:1fr;gap:22px;padding-top:22px}.h5-finds,.h5-notes{grid-template-columns:1fr}.h5-parts>div{grid-template-columns:repeat(2,1fr)}.h5-stage{height:300px}}
+@media (max-width:720px){.h5-copy h1{font-size:clamp(32px,9vw,42px)!important;line-height:1.12!important}.h5-btns{display:grid;grid-template-columns:1fr}.h5-stage{height:280px}.h5-parts>div{grid-template-columns:1fr}}
+@media print{.h5-stage,.h5-switch{display:none}}
+.par-panel{margin-bottom:10px}.par-panel h3{margin:4px 0 2px;font-size:16px;color:var(--head)}
+@media (max-width:720px){.h5-stage .ann,.h5-stage .tg-high,.h5-stage .tg-datum,.h5-stage .tg-tools,.h5-hint{display:none!important}
+  .h5-cross .hg-svg{min-width:640px}.h5-cross{overflow-x:auto}}
