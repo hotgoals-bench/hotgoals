@@ -22,7 +22,7 @@ export function tray() {
   if (!t) { t = document.createElement('aside'); t.id = 'pin-tray'; t.setAttribute('aria-label', 'pinned configurations'); document.body.appendChild(t); }
   const lab = id => { const [m, pr, s] = id.split('|'); return `${m} ${pr} · ${pub(s)}`; };
   t.innerHTML = `<b>Pinned</b>${p.map(id => `<span>${esc(lab(id))} <button type="button" data-unpin="${esc(id)}" aria-label="unpin">×</button></span>`).join('')}
-    ${p.length === 2 ? `<a class="pin-go" href="#compare/${p.map(encodeURIComponent).join(',')}">Compare the two →</a>` : '<small>pin one more to compare</small>'}`;
+    ${p.length === 2 ? `<a class="pin-go" href="#compare/${p.map(encodeURIComponent).join(',')}">Compare the two →</a>` : '<small>pin one more to compare</small>'} <a class="pin-go" href="#sets/${encodeURIComponent(p.join(','))}">Keep as a set →</a>`;
   t.querySelectorAll('[data-unpin]').forEach(b => b.onclick = () => togglePin(b.dataset.unpin));
 }
 

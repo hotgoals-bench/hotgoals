@@ -56,20 +56,35 @@ async function one(r, pick) {
       ${shown.map((c, i) => `<tr data-i="${i}" class="${i === pick ? 'on' : ''}"><td>${i + 1}</td><td>${f(c.range_c, 1)}</td><td>${c.n}</td><td>${f(c.weight, 3)}</td><td>${f(c.t0, 0)}</td><td>${f(c.t1, 0)}</td>
         <td class="left">${c.windows.map(w => w.startsWith('goal') ? `<a href="#goal/${w.slice(4)}">${w.slice(4)}</a>` : esc(w === 'between' ? 'between windows' : w)).join(', ')}</td><td class="left">${c.inside_one_goal ? 'inside one goal' : '<b>crosses a boundary</b>'}</td></tr>`).join('')}
     </tbody></table></div>${r.cycles_counted > shown.length ? `<p class="status">The ${shown.length} cycles with the largest weight are listed; all ${r.cycles_counted} are in the totals.</p>` : ''}`;
+  // linked inspector: trace, a timeline of goal windows and cycles (click a bar to select), and the details of the selection
   const draw = i => {
     const c = i == null ? null : shown[i], n = rep.temp_c.length;
     const bands = r.goals.map(g => ({ x0: g.t0, x1: g.t1, color: 'var(--good)', op: .08, tip: `goal ${g.id}` }));
     if (c) bands.push({ x0: c.t0, x1: c.t1, color: 'var(--cycling,var(--copper))', op: .28, tip: `cycle ${i + 1}: ${f(c.range_c, 1)} °C` });
-    $('acc-chart').innerHTML = `<b>Session s${r.session}: 1 s trace, goal windows${c ? `, cycle ${i + 1} (${f(c.range_c, 1)} °C range, weight ${f(c.weight, 3)}, ${c.inside_one_goal ? 'inside one goal' : 'crosses a boundary'})` : ''}</b>` +
-      lineChart({ series: [{ x: [...Array(n).keys()], y: rep.temp_c, color: 'var(--exposure,var(--hot))', width: 1.3 }], bands, xlab: 'session time (s)', ylab: '°C', h: 280 }) +
-      `<p class="status">Select a cycle in the table to mark its span. ${c ? `<a href="#replay/session/${r.session}">Replay this session</a> and move to ${f(c.t0, 0)} s.` : ''}</p>`;
+    const TW = 1000, X = t => 10 + t / n * (TW - 20), maxR = Math.max(...shown.map(z => z.range_c), 1);
+    const timeline = `<svg class="hg-svg acc-tl" viewBox="0 0 ${TW} 106" role="img" aria-label="timeline of goal windows and cycles">
+      ${r.goals.map(g => `<a href="#goal/${g.id}"><rect x="${X(g.t0)}" y="6" width="${Math.max(1.5, X(g.t1) - X(g.t0))}" height="14" rx="2" fill="${g.verified ? 'var(--good)' : 'var(--warn)'}" fill-opacity=".7"><title>goal ${g.id}: ${g.verified ? 'verified' : 'not verified'}, peak ${f(g.peak_c, 1)} °C</title></rect></a>`).join('')}
+      ${shown.map((z, k) => { const h = 6 + z.range_c / maxR * 56; return `<rect data-cy="${k}" x="${X(z.t0)}" y="${86 - h}" width="${Math.max(2, X(z.t1) - X(z.t0))}" height="${h}" fill="var(--cycling,var(--copper))" fill-opacity="${k === i ? .9 : z.inside_one_goal ? .18 : .4}" stroke="${k === i ? 'var(--ink)' : 'none'}" style="cursor:pointer"><title>cycle ${k + 1}: ${f(z.range_c, 1)} °C, ${z.inside_one_goal ? 'inside one goal' : 'crosses a boundary'}</title></rect>`; }).join('')}
+      <text x="10" y="101" style="font-size:11px;fill:var(--sub)">goal windows (green verified, red not)</text><text x="${TW - 10}" y="101" text-anchor="end" style="font-size:11px;fill:var(--sub)">cycles, bar height = range; click to select</text></svg>`;
+    const touched = c ? r.goals.filter(g => (c.goals || []).includes(g.id)) : [];
+    const det = c ? `<div class="panel acc-det"><b>Cycle ${i + 1} of ${r.cycles_counted}</b>
+        <table><tbody><tr><td class="left">Range</td><td>${f(c.range_c, 1)} °C</td></tr><tr><td class="left">Count</td><td>${c.n === 0.5 ? 'half cycle' : 'full cycle'}</td></tr>
+        <tr><td class="left">Weight</td><td>${f(c.weight, 3)} (${f(100 * c.weight / r.cycles_weight, 1)}% of the session)</td></tr>
+        <tr><td class="left">Span</td><td>${f(c.t0 / 60, 1)} to ${f(c.t1 / 60, 1)} min</td></tr>
+        <tr><td class="left">Where</td><td>${c.inside_one_goal ? 'inside one goal' : `crosses ${c.windows.length} windows`}</td></tr></tbody></table>
+        ${touched.length ? `<b>Goals it touches</b><table><tbody>${touched.map(g => `<tr><td class="left"><a href="#goal/${g.id}">goal ${g.id}</a></td><td>${g.verified ? 'verified' : 'not verified'}</td><td title="cycling counted alone ${f(g.cycling_isolated, 2)}, allocated ${f(g.cycling_allocated, 2)}">peak ${f(g.peak_c, 1)} °C</td></tr>`).join('')}</tbody></table>` : ''}
+        <p class="status"><a href="#replay/session/${r.session}">Replay this session</a> and move to ${f(c.t0 / 60, 1)} min.</p></div>`
+      : `<div class="panel acc-det"><b>No cycle selected</b><p class="status">Click a bar in the timeline or a row in the table. The selection is kept in the address, so the view can be shared.</p></div>`;
+    $('acc-chart').innerHTML = `<b>Session s${r.session}: 1 s trace, goal windows${c ? `, cycle ${i + 1}` : ''}</b>
+      <div class="acc-ins"><div>${lineChart({ series: [{ x: [...Array(n).keys()], y: rep.temp_c, color: 'var(--exposure,var(--hot))', width: 1.3 }], bands, xlab: 'session time (s)', ylab: '°C', h: 260 })}${timeline}</div>${det}</div>`;
+    $('acc-chart').querySelectorAll('[data-cy]').forEach(b => b.onclick = () => select(+b.dataset.cy));
+  };
+  const select = i => {
+    host.querySelectorAll('table.acc-cyc tbody tr').forEach(x => x.classList.toggle('on', +x.dataset.i === i)); draw(i);
+    history.replaceState(null, '', `#boundaries/${r.session}/${i}`);   // shareable without reloading the page
   };
   draw(pick);
-  host.querySelectorAll('table.acc-cyc tbody tr').forEach(tr => tr.onclick = e => {
-    if (e.target.closest('a')) return;
-    const i = +tr.dataset.i; host.querySelectorAll('table.acc-cyc tr').forEach(x => x.classList.toggle('on', x === tr)); draw(i);
-    history.replaceState(null, '', `#boundaries/${r.session}/${i}`);   // shareable without reloading the page
-  });
+  host.querySelectorAll('table.acc-cyc tbody tr').forEach(tr => tr.onclick = e => { if (!e.target.closest('a')) select(+tr.dataset.i); });
 }
 
 // the characterisation population: the paper's 81 sessions and 784 goals (data/characterisation/session_accounts.json)
