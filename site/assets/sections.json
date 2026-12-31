@@ -11,6 +11,12 @@
      "purpose": "Which configuration does the most successful work for the least exposure, cycling and energy."
     },
     {
+     "route": "community",
+     "title": "Community results",
+     "kind": "verifies",
+     "purpose": "Results measured by others on their own machines, recalculated from their raw readings, kept apart from the campaign"
+    },
+    {
      "route": "compare",
      "title": "Compare configurations",
      "kind": "decides",
@@ -194,9 +200,9 @@
     },
     {
      "route": "contribute",
-     "title": "Contribute",
+     "title": "Contribute a result",
      "kind": "decides",
-     "purpose": "Add a model, machine or workload: tracks, evidence and the validator."
+     "purpose": "Record, assemble, check and submit a result; every number is recalculated from your readings"
     },
     {
      "route": "guide",

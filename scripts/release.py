@@ -16,7 +16,8 @@ The configuration lives outside the repository (it holds machine paths, which ne
   interrupted: /path/to/guard_stopped_goals.csv
   headless_python: /path/to/venv/bin/python   # a Python with playwright, for the 2 theme check of every route
 
-Stops at the first failure. Writes RELEASE_REPORT.md (gates, counts and test results; no paths) at the repository root.
+Stops at the first failure. Publishing is automatic: a push to main runs the submissions workflow, which rebuilds the
+community results and publishes site/ to the gh-pages branch. Writes RELEASE_REPORT.md (gates, counts and test results; no paths) at the repository root.
 """
 from __future__ import annotations
 
@@ -79,8 +80,10 @@ def main():
     run("tests", [py, "-m", "pytest", "-q", "tests/test_site_static.py", "tests/test_reproduce.py", "tests/test_run_local.py", "tests/test_export_calls.py"], log)
     if not a.skip_headless and cfg.get("headless_python"):
         run("every route in both themes (headless)", [cfg["headless_python"], "tests/test_site.py", "site"], log)
+    if pathlib.Path(ROOT / "submissions").exists():
+        run("community results (every submission re-validated)", [py, "scripts/build_community.py", "--submissions", "submissions", "--out", "site/data/community"], log)
     report(log)
-    print("\nRELEASE READY: commit with the neutral identity and push.")
+    print("\nRELEASE READY: commit and push to main; the publishing job puts site/ on GitHub Pages by itself.")
 
 
 if __name__ == "__main__":

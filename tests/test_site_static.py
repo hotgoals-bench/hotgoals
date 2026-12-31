@@ -76,16 +76,12 @@ def test_phase3_pages():
 
 
 def test_validator(tmp_path):
-    import json, subprocess, sys
-    root = SITE.parent
-    good = {k: {} for k in ("identity", "ai_configuration", "workload", "environment", "measurement", "outcomes", "accounting", "results", "integrity", "repetition")}
-    good["measurement"] = {"parameter_hash": "x"}
-    good["identity"] = {"track": "Reference"}
-    f = tmp_path / "b.json"; f.write_text(json.dumps(good))
-    assert subprocess.run([sys.executable, str(root / "scripts/validate_submission.py"), str(f)]).returncode == 0
-    del good["results"]; f.write_text(json.dumps(good))
-    assert subprocess.run([sys.executable, str(root / "scripts/validate_submission.py"), str(f)], capture_output=True).returncode == 1
-
+    """the old entry point forwards to the strict validator, which refuses an incomplete submission folder"""
+    import subprocess, sys
+    root = pathlib.Path(__file__).resolve().parents[1]
+    (tmp_path / "submission.json").write_text("{}")
+    p = subprocess.run([sys.executable, str(root / "scripts/validate_submission.py"), str(tmp_path)], capture_output=True, text=True)
+    assert p.returncode == 1 and "REFUSED" in p.stdout
 
 def test_terrain_on_real_pages():
     land = (SITE / "assets/js/landing.js").read_text(); rep = (SITE / "assets/js/replay.js").read_text()

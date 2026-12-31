@@ -1,0 +1,52 @@
+# Community submissions (docs/SUBMISSION.md).
+# On a pull request that touches submissions/: run the strict validator on every changed submission; refuse on any failure.
+# After the merge to main: rebuild the community results and publish site/ to the gh-pages branch, with no manual step.
+name: submissions
+on:
+  pull_request:
+    paths: ["submissions/**"]
+  push:
+    branches: [main]
+    paths: ["submissions/**", "site/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: submissions-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install "git+https://github.com/hotgoals-bench/heatspan@dc4b48c"
+      - name: Validate every changed submission
+        run: |
+          set -e
+          dirs=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- submissions | cut -d/ -f2 | sort -u)
+          [ -n "$dirs" ] || { echo "no submission folders changed"; exit 0; }
+          fail=0
+          for d in $dirs; do python3 scripts/hotgoals_validate.py "submissions/$d" || fail=1; done
+          exit $fail
+  publish:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install "git+https://github.com/hotgoals-bench/heatspan@dc4b48c"
+      - run: python3 scripts/build_community.py --submissions submissions --out site/data/community
+      - name: Publish site/ to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site
+          publish_branch: gh-pages
+          user_name: "github-actions[bot]"
+          user_email: "41898282+github-actions[bot]@users.noreply.github.com"
+          commit_message: "Publish site and community results"

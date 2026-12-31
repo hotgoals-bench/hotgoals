@@ -342,3 +342,4 @@ button.pin.on{background:var(--cool);color:var(--bg);border-color:var(--cool)}
 #pin-tray .pin-go{font-weight:600}
 @media (max-width:900px){.dec-grid{grid-template-columns:1fr 1fr}}
 @media print{#pin-tray{display:none}}
+ol.steps li{margin:0 0 14px;line-height:1.6}
