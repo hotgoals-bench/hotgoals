@@ -1,0 +1,10 @@
+{
+ "built": "2026-12-31 17:49 UTC",
+ "tolerance": {
+  "tesg": 0.25,
+  "tcsg": 0.25,
+  "success_rate_points": 5.0
+ },
+ "submissions": [],
+ "not_published": 0
+}

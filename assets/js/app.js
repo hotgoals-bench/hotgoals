@@ -11,6 +11,7 @@ import { homePage } from './home.js';
 import { accountsPage } from './accounts.js';
 import { observe } from './observe.js';
 import { decide, pareto, tray, pinButton, wirePins } from './decide.js';
+import { contributeV2, community } from './community.js';
 import { profiles, objectives, contribute, verificationTop, datasetCard, sessionChecks, explain, reproduce, runLocal } from './phase3.js';
 import { landing } from './landing.js';
 
@@ -451,7 +452,7 @@ const ROUTES = { home, tasks: tasksView, task: tasksView, leaderboard: async a =
     addTop(await readingsTop()); },
   trust: async () => { trust(); addTop(await trustTop()); },
   verify: async () => { await runVerification(view(), { head, table, cards, sortable }); addTop(await verifyTop()); addTop(await verificationTop()); },
-  profiles, objectives, contribute, explain, reproduce, run: runLocal,
+  profiles, objectives, contribute: contributeV2, community, explain, reproduce, run: runLocal,
   learn: async () => { await learnView(view(), { head, table, sortable }); const e = view().querySelector('.eyebrow'), h = view().querySelector('h1'); if (e) e.textContent = 'Query the data'; if (h && /learn/i.test(h.textContent)) h.textContent = 'Query the released data with SQL'; }, science: async () => { await science(); view().insertAdjacentHTML('beforeend', sessionChecks()); }, guide, data: async () => { await data(); addTop(await dataTop()); addTop(await datasetCard()); } };
 const NAV_OF = { row: 'leaderboard', goal: 'goals', task: 'tasks', levers: 'compare', machine: 'readings' };
 async function route() {
