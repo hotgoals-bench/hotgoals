@@ -134,4 +134,5 @@ export function download(name, rows) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 export function sel(id, label, opts, value) { return `<label>${esc(label)}<select id="${id}">${Object.entries(opts).map(([k, v]) => `<option value="${esc(k)}"${String(k) === String(value) ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`; }
-export function provisional() { return C.man?.provisional !== false && C.lb?.provisional !== false ? `<div class="hg-banner" role="status"><b>Provisional.</b> Campaign numbers come from the measurement export and are not yet matched against the paper's final analysis keys. This banner disappears when the parity check passes.</div>` : ''; }
+// A release is built only when every check passes, so the public site carries no banner. A local --draft build says so.
+export function provisional() { return C.man?.draft || C.lb?.draft ? `<div class="hg-banner" role="status"><b>Local draft.</b> Built with --draft: not every check passed. This copy is never released.</div>` : ''; }
