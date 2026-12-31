@@ -31,7 +31,7 @@ export async function loadCampaign() {
   return C;
 }
 export const key = k => C.keys[k];
-export const keyNum = k => { const v = C.keys[k]; if (v == null) return null; const n = parseFloat(String(v).replace(/[−–]/g, '-').replace(/[,\s$%]/g, '')); return Number.isFinite(n) ? n : null; };
+export const keyNum = k => { const v = C.keys[k]; if (v == null) return null; const n = parseFloat(String(v).replace(/[−–]/g, '-').replace(/\\[,;:!]?/g, '').replace(/[,\s$%]/g, '')); return Number.isFinite(n) ? n : null; };
 
 // ---------- formatting
 export const esc = v => String(v ?? '—').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

@@ -7,13 +7,17 @@ import { learnView } from './learn.js';
 import { initTips, reveal } from './kit.js';
 import { cLeaderboard, cGoals, goalThermal, cCompare, traceView, boundaries, readingsTop, plan, trustTop, verifyTop, analysis, dataTop, machinesView, cSignatures, studyHub, cGoal } from './campaign.js';
 import { replayView } from './replay.js';
-import { profiles, objectives, contribute, verificationTop, datasetCard, sessionChecks, explain } from './phase3.js';
+import { homePage } from './home.js';
+import { accountsPage } from './accounts.js';
+import { observe } from './observe.js';
+import { decide, pareto, tray, pinButton, wirePins } from './decide.js';
+import { profiles, objectives, contribute, verificationTop, datasetCard, sessionChecks, explain, reproduce, runLocal } from './phase3.js';
 import { landing } from './landing.js';
 
 const $ = id => document.getElementById(id);
 const view = () => $('view');
 const V = k => S.values[k];
-const N = k => { const v = S.values[k]; if (v == null) return null; const n = parseFloat(String(v).replace(/[−–]/g, '-').replace(/[,\s$]/g, '')); return Number.isFinite(n) ? n : null; };
+const N = k => { const v = S.values[k]; if (v == null) return null; const n = parseFloat(String(v).replace(/[−–]/g, '-').replace(/\\[,;:!]?/g, '').replace(/[,\s$]/g, '')); return Number.isFinite(n) ? n : null; };
 
 // ---------- UI helpers
 // energy per successful goal; per completed goal (marked *) where no goal of the row has a recorded verdict
@@ -310,8 +314,15 @@ async function science() {
 }
 
 // ---------- Guide
-function guide() {
-  view().innerHTML = head('Guide', 'How to read HotGoals', 'The units, the fair comparisons and the limits, in plain words.') +
+function guideMap() {
+  if (!SECTIONS) return '';
+  const tag = { answers: 'answers a question', decides: 'examines a decision', verifies: 'verifies a measurement' };
+  return `<section class="panel"><h2>Every page and what it is for</h2><p class="status">Generated from the same section list as the menus, so this map and the site cannot disagree.</p>` +
+    SECTIONS.groups.map(g => `<h3>${esc(g.name)}</h3><table class="tbl"><tbody>${g.pages.map(p => `<tr><td class="left" style="width:240px"><a href="#${p.route}">${esc(p.title)}</a></td><td class="left">${esc(p.purpose)}</td><td class="left status" style="width:170px">${tag[p.kind] || ''}</td></tr>`).join('')}</tbody></table>`).join('') + '</section>';
+}
+async function guide() {
+  await NAVP;
+  view().innerHTML = head('Guide', 'How to read HotGoals', 'Every page, what it is for, and how to read the numbers.') + guideMap() +
     `<div class="grid2"><div class="panel"><h3>The goal is the unit</h3><p>A goal is one task given to one setup. It may take several attempts; its curve and its exposure include all of them. An attempt is internal; the goal is what a user asked for.</p></div>
     <div class="panel"><h3>Three units of exposure</h3><p><b>TEG per goal</b>: what a setup costs in exposure when you give it a task. <b>TEG per completed goal</b>: for each goal that finishes, right or wrong. <b>TESG</b>: for each goal whose result passed its check, charging every failure to the successes.</p></div>
     <div class="panel"><h3>Fair comparisons</h3><p>Two rows are compared only on the tasks both ran, each task counted once. Pause sessions carry heat from earlier goals, so compare pause policies over equal scheduled time on the Schedules page, not by peak alone.</p></div>
@@ -333,7 +344,7 @@ async function data() {
 // ---------- router
 // campaign pages sit above the earlier-study pages; the earlier pages stay reachable unchanged
 const addTop = html => { const lead = view().querySelector('.lead') || view().querySelector('h1'); (lead || view()).insertAdjacentHTML(lead ? 'afterend' : 'afterbegin', html); };
-const home = () => landing(view(), earlierHome);
+const home = () => homePage(view(), N);   // earlierHome (characterisation summary) stays on the study hub
 // ---------- one page per concept (S16): both populations behind one selector; retired routes redirect
 const go = h => location.replace('#' + h);
 function popBar(concept, ch) {
@@ -369,35 +380,78 @@ async function glossaryView() {
   const g = await fetch('assets/glossary.json').then(r => r.json());
   view().innerHTML = head('Methods', 'Glossary', 'The words this site uses, each with one meaning, the same as in the paper. Every number states its population, boundary and denominator in these terms.') +
     g.groups.map(grp => `<section class="panel"><h2>${esc(grp.name)}</h2><dl class="gloss">${grp.terms.map(t => `<dt id="t-${esc(t.id)}">${esc(t.term)}</dt><dd>${esc(t.def)}</dd>`).join('')}</dl></section>`).join('') +
-    `<section class="panel"><h2>Words this site does not use</h2><p>${esc(g.avoid.join(', '))}. Each is replaced by one of the terms above.</p></section>`;
+    '';   // the banned word list stays in the tests, never on a public page
 }
 
-// ---------- navigation: one menu open at a time, hover opens, leaving, outside click or Escape closes; search jumps
-const menus = [...document.querySelectorAll('.groups details')];
+// ---------- navigation from the one section list (assets/sections.json): menus and guide cannot disagree.
+// One menu open at a time; hover opens after a short intent delay and leaving closes after a grace delay, so moving
+// the pointer into the menu never drops it; click, Enter and Escape work too.
+let SECTIONS = null, menus = [];
 const closeAll = except => menus.forEach(d => { if (d !== except) d.open = false; });
-menus.forEach(d => {
-  d.addEventListener('toggle', () => d.open && closeAll(d));
-  d.addEventListener('mouseenter', () => { closeAll(d); d.open = true; });
-  d.addEventListener('mouseleave', () => { d.open = false; });
-});
+function wireMenus() {
+  menus = [...document.querySelectorAll('.groups details')];
+  menus.forEach(d => {
+    let tIn = 0, tOut = 0;
+    d.addEventListener('toggle', () => d.open && closeAll(d));
+    d.addEventListener('mouseenter', () => { clearTimeout(tOut); tIn = setTimeout(() => { closeAll(d); d.open = true; }, 120); });
+    d.addEventListener('mouseleave', () => { clearTimeout(tIn); tOut = setTimeout(() => { d.open = false; }, 450); });
+  });
+}
+async function buildNav() {
+  try { SECTIONS = await (await fetch('assets/sections.json')).json(); } catch (e) { wireMenus(); return; }
+  const nav = document.querySelector('nav.groups');
+  if (nav && SECTIONS?.groups) nav.innerHTML = SECTIONS.groups.map(g => `<details><summary>${esc(g.name)}</summary><div class="menu">${g.pages.map(p => `<a href="#${p.route}" title="${esc(p.purpose)}">${esc(p.title)}</a>`).join('')}</div></details>`).join('');
+  wireMenus();
+}
+const NAVP = buildNav();
 document.addEventListener('click', e => { if (!e.target.closest('.groups') || e.target.closest('.groups a')) closeAll(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
 const q = document.getElementById('q');
 if (q) q.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const v = q.value.trim();
   location.hash = /^s\d+$/i.test(v) ? '#replay/session/' + v.slice(1) : /^\d+$/.test(v) ? '#goal/' + v : '#tasks'; });
 
+// ---------- downloads behind every scientific result: each table gets its CSV, each chart its SVG (P0).
+// Applied after every page render and again when a page redraws itself, so no table is left without its data.
+function tableCsv(t) {
+  const rows = [...t.querySelectorAll('tr')].map(tr => [...tr.children].map(c => (c.dataset.v ?? c.innerText).replace(/\s+/g, ' ').trim()));
+  return rows.filter(r => r.length).map(r => r.map(x => /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x).join(',')).join('\n');
+}
+function saveBlob(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+function addDownloads(root, route) {
+  const slug = String(route || 'page').replace(/[^a-z0-9]+/gi, '_');
+  root.querySelectorAll('table').forEach((t, i) => {
+    if (t.dataset.dl || t.closest('.tg, .hg-rp') || t.querySelectorAll('tr').length < 2) return;
+    t.dataset.dl = 1;
+    const box = t.closest('.scroll') || t;
+    if (box.previousElementSibling?.classList?.contains('dlrow') || box.parentElement?.querySelector(':scope > .controls button')?.innerText.match(/csv/i)) return;
+    const b = document.createElement('div'); b.className = 'dlrow';
+    b.innerHTML = '<button class="dl" type="button" title="Download this table as CSV">CSV</button>';
+    b.querySelector('button').onclick = () => saveBlob(`hotgoals_${slug}_table${i + 1}.csv`, tableCsv(t), 'text/csv');
+    box.insertAdjacentElement('afterend', b);
+  });
+  root.querySelectorAll('svg.hg-svg, .panel > svg').forEach((g, i) => {
+    if (g.dataset.dl || g.closest('.tg') || g.getBoundingClientRect().height < 60) return;
+    g.dataset.dl = 1;
+    const b = document.createElement('div'); b.className = 'dlrow';
+    b.innerHTML = '<button class="dl" type="button" title="Download this chart as SVG">SVG</button>';
+    b.querySelector('button').onclick = () => saveBlob(`hotgoals_${slug}_chart${i + 1}.svg`, new XMLSerializer().serializeToString(g), 'image/svg+xml');
+    g.insertAdjacentElement('afterend', b);
+  });
+}
+new MutationObserver(() => { clearTimeout(window.__dlT); window.__dlT = setTimeout(() => addDownloads(view(), (location.hash.slice(1).split('/')[0]) || 'home'), 300); }).observe(document.getElementById('view'), { childList: true, subtree: true });
+
 const ROUTES = { home, tasks: tasksView, task: tasksView, leaderboard: async a => { const ch = a === 'characterisation' || a === 'earlier'; await cLeaderboard(ch ? 'earlier' : a, leaderboard); popBar('leaderboard', ch); }, row: a => rowView(decodeURIComponent(a)),
   compare: pop('compare', cCompare, compare), levers: a => go('compare/characterisation' + (a ? '/' + a : '')),
   goals: pop('goals', a => cGoals(a, '#goals/characterisation'), goals), egoals: () => go('goals/characterisation'), goal: async a => { if (!(await cGoal(a))) await goal(a); },
-  signatures: pop('signatures', cSignatures, signatures), esignatures: a => go('signatures/characterisation' + (a ? '/' + a : '')), glossary: glossaryView, study: studyHub, retries, heatmap, schedules, physics,
-  goalthermal: goalThermal, trace: traceView, replay: replayView, boundaries, plan, analysis, machines: machinesView,
+  signatures: pop('signatures', cSignatures, signatures), esignatures: a => go('signatures/characterisation' + (a ? '/' + a : '')), glossary: glossaryView, study: async () => { studyHub(); const el = document.createElement('section'); el.innerHTML = '<h2>Findings from the characterisation dataset</h2>'; const box = document.createElement('div'); el.append(box); view().append(el); await earlierHome(box); }, retries, heatmap, schedules, physics,
+  goalthermal: goalThermal, trace: traceView, replay: replayView, observe, decide, pareto, boundaries: a => (a === 'schedules' ? boundaries() : accountsPage(a)), plan, analysis: () => go('data'), machines: machinesView,
   machine: () => ROUTES.readings(), readings: async () => { machine(); const e = view().querySelector('.eyebrow'), h = view().querySelector('h1'), l = view().querySelector('.lead');
     if (e) e.textContent = 'Readings'; if (h) h.textContent = 'Sensors, baselines and machines'; if (l) l.textContent = 'Which temperature every number uses, the baseline of each machine and firmware state, and the three machines the method runs on. The desktop GB10 is measured in depth; its thermal card follows the machine list.';
     view().querySelectorAll('.note').forEach(n => { if (/More machines/.test(n.textContent)) n.remove(); });
     addTop(await readingsTop()); },
   trust: async () => { trust(); addTop(await trustTop()); },
   verify: async () => { await runVerification(view(), { head, table, cards, sortable }); addTop(await verifyTop()); addTop(await verificationTop()); },
-  profiles, objectives, contribute, explain,
+  profiles, objectives, contribute, explain, reproduce, run: runLocal,
   learn: async () => { await learnView(view(), { head, table, sortable }); const e = view().querySelector('.eyebrow'), h = view().querySelector('h1'); if (e) e.textContent = 'Query the data'; if (h && /learn/i.test(h.textContent)) h.textContent = 'Query the released data with SQL'; }, science: async () => { await science(); view().insertAdjacentHTML('beforeend', sessionChecks()); }, guide, data: async () => { await data(); addTop(await dataTop()); addTop(await datasetCard()); } };
 const NAV_OF = { row: 'leaderboard', goal: 'goals', task: 'tasks', levers: 'compare', machine: 'readings' };
 async function route() {
@@ -407,6 +461,9 @@ async function route() {
   document.querySelectorAll('nav a').forEach(a => a.toggleAttribute('aria-current', a.hash === '#' + full || (!document.querySelector(`nav a[href="#${CSS.escape(full)}"]`) && a.hash === '#' + (NAV_OF[p] || p))));
   document.body.dataset.route = ROUTES[p] ? p : 'home';
   try { await (ROUTES[p] || home)(arg); } catch (e) { console.error(e); view().innerHTML = head('Error', 'Something went wrong', esc(e.message)); }
+  addDownloads(view(), p);
+  tray();
+  if (p === 'row' && arg) { const h = view().querySelector('h1'); if (h && !view().querySelector('[data-pin]')) { h.insertAdjacentHTML('afterend', `<p>${pinButton(decodeURIComponent(arg))} <span class="status">pin two configurations to compare them from any page</span></p>`); wirePins(view()); } }
   reveal(view()); scrollTo({ top: 0 });
 }
 function themeButton() { $('theme').textContent = document.documentElement.classList.contains('light') ? '☀ Dawn' : '☾ Night'; }

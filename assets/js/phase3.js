@@ -213,3 +213,70 @@ export async function explain(arg) {
   const upd = () => { const k = +$('xps').value, s = T.slice(0, k); $('xpc').setAttribute('x', X(Math.max(0, k - 1))); $('xe').textContent = k + ' s'; $('x85').textContent = s.filter(c => c >= 85).length + ' s'; $('x92').textContent = s.filter(c => c >= 92).length + ' s'; };
   $('xps').oninput = upd; upd();
 }
+
+// ---------- Reproduce: four levels, every command tested before release (tests/test_reproduce.py)
+export async function reproduce() {
+  await loadCampaign();
+  const ex = await getJSON(D.replace('campaign/', '') + 'reproduce/expected.json').catch(() => null);
+  const man = C.man || {}, hv = man.heatspan_version || '1.2.1', ph = String(man.heatspan_param_hash || '').slice(0, 12);
+  const g0 = ex?.goals?.[0];
+  const pre = s => `<pre class="cmd">${esc(s)}</pre>`;
+  $('view').innerHTML = head('Resources', 'Reproduce the results', 'Four levels, from checking the released files to applying the method to your own temperature log. Every command on this page is run by a test before each release.') +
+    `<div class="note">The measurement platform that recorded these sessions is not public during the review. Everything below works from the released files and the public thermal library, HeatSpan ${esc(hv)}.</div>
+    <section class="panel"><h2>1. Check the integrity of the released files</h2><p>Every released file has its SHA-256 in the manifest. The <a href="#verify">Verification</a> page checks them in your browser. From a copy of the site:</p>
+      ${pre('python3 -c "import json,hashlib,pathlib;m=json.load(open(\'site/data/campaign/manifest.json\'));bad=[f for f,h in m[\'files\'].items() if hashlib.sha256((pathlib.Path(\'site/data/campaign\')/f).read_bytes()).hexdigest()!=h];print(\'all files match\' if not bad else bad)"')}</section>
+    <section class="panel"><h2>2. Recalculate the published aggregates</h2><p>Leaderboard cells, counts and the per round costs come from the released goal records alone. Each cell's own command is in its <i>Verify this number</i> drawer; for example:</p>
+      ${pre('python3 scripts/recompute_cell.py --site site --metric tesg --config "Qwen3 30B A3B|FP8|common agentic"')}
+      <p class="status">Prints the cost of each round, the median, the published value and MATCH. Session cycling, continuous accounts and schedule comparisons are not in the goal file: they need level 3.</p></section>
+    <section class="panel"><h2>3. Recompute thermal quantities from the released traces</h2><p>Each released session replay holds the 1 s temperature trace and the goal windows. Convert one, run HeatSpan, and compare every goal's exposure and cycling with the released values:</p>
+      ${pre('pip install "git+https://github.com/hotgoals-bench/heatspan@dc4b48c"\npython3 scripts/replay_to_heatspan.py --session 497 --out /tmp/s497\nheatspan report --temps /tmp/s497/temps.csv --windows /tmp/s497/windows.csv --baseline-c 43.6 --json /tmp/s497/report.json\npython3 scripts/replay_to_heatspan.py --session 497 --out /tmp/s497 --check /tmp/s497/report.json')}
+      <p class="status">Expected last line: <b>38 goals compared: MATCH</b>. Use the baseline of the session's firmware: 43.6 °C after the firmware update, 49.8 °C before (manifest, baselines). Parameter hash ${esc(ph)}.</p></section>
+    <section class="panel"><h2>4. Analyse your own temperature log with HeatSpan</h2>
+      <p>HeatSpan needs two plain CSV files. <b>Temperatures</b>: columns <code>time_s</code> (seconds, increasing) and <code>temp_c</code> (degrees Celsius); an optional <code>zone</code> column takes the hottest zone at each time. <b>Windows</b>: <code>id</code>, <code>start_s</code>, <code>end_s</code>, <code>kind</code> (goal or pause) and <code>success</code> (1, 0 or empty).</p>
+      <p><a class="btn" href="data/reproduce/example_temps.csv" download>example_temps.csv</a> <a class="btn" href="data/reproduce/example_windows.csv" download>example_windows.csv</a> <a class="btn" href="data/reproduce/expected.json" download>expected.json</a></p>
+      ${pre('heatspan report --temps example_temps.csv --windows example_windows.csv --baseline-c 43.6 --json report.json')}
+      ${ex ? `<table class="tbl"><tbody><tr><td class="left">Goals, successful</td><td>${ex.n_goals}, ${ex.n_success}</td></tr><tr><td class="left">Exposure of the whole log</td><td>${f(ex.exposure, 4)} eq. s</td></tr><tr><td class="left">Cycling, continuous count</td><td>${f(ex.cycling, 4)} eq. cycles</td></tr><tr><td class="left">Cycling, goals counted alone</td><td>${f(ex.cycling_goals_isolated, 4)} eq. cycles</td></tr>${g0 ? `<tr><td class="left">First goal (${esc(g0.id)}): exposure, cycling, peak</td><td>${f(g0.exposure, 4)} eq. s · ${f(g0.cycling_isolated, 4)} · ${f(g0.peak_c, 1)} °C</td></tr>` : ''}<tr><td class="left">Parameter hash, version</td><td>${esc(String(ex.params_hash).slice(0, 12))} · ${esc(ex.version)}</td></tr></tbody></table>` : ''}
+      <h3>Reading the result</h3><p>Exposure weights each second by an Arrhenius factor against your baseline: a second at the baseline counts zero, hotter seconds count more. Cycling counts rises and falls with rainflow, each weighted by the square of its range over 10 °C. Per success values divide by successful goals and are undefined with none. The continuous count is larger than the goals counted alone because swings that span goals are only seen in the continuous record.</p>
+      <h3>Known answer cases</h3><p>The HeatSpan repository carries a conformance suite of traces with known answers; run <code>python3 conformance/run_suite.py</code> in it before trusting a new installation. Your machine's sensor, sampling interval and baseline decide what your numbers mean; HeatSpan reports them, it does not convert them into a lifetime.</p></section>`;
+}
+
+// ---------- Run it on your machine: record your own workload with public tools, compute with HeatSpan, compare here.
+export function summariseReport(r) {
+  // Same definitions as the leaderboard: costs per successful goal over goal windows; peak is the median goal peak.
+  const goals = (r.goals || r.windows || []).filter(w => (w.kind || 'goal') === 'goal');
+  const succ = goals.filter(g => g.success === true || g.success === 1).length;
+  const hours = (r.duration_s || 0) / 3600;
+  const sum = k => goals.reduce((a, g) => a + (Number.isFinite(g[k]) ? g[k] : 0), 0);
+  return {
+    goals: goals.length, succ, success_rate: goals.length ? succ / goals.length : null,
+    tesg: succ ? sum('exposure') / succ : null, tcsg: succ ? sum('cycling_isolated') / succ : null,
+    peak_p50: median(goals.map(g => g.peak_c).filter(Number.isFinite)), verified_per_h: hours ? succ / hours : null,
+    version: r.version, hash: String(r.params_hash || '').slice(0, 8)
+  };
+}
+export async function runLocal() {
+  await loadCampaign();
+  const pre = s => `<pre class="cmd">${esc(s)}</pre>`;
+  $('view').innerHTML = head('Resources', 'Run it on your machine', 'Measure the thermal cost of your own AI workload with the same method, using a temperature sensor your machine already has, a small recorder and the public HeatSpan library. Then place your goals beside the leaderboard.') +
+    `<div class="note">You need Python 3.9 or newer and a readable temperature sensor: Linux thermal zones, an NVIDIA GPU (nvidia-smi) or hwmon. The recorder takes the hottest available sensor once a second, matching the 1 s traces released here.</div>
+    <section class="panel"><h2>1. Install</h2><p>Install HeatSpan and download the recorder, <a class="btn" href="data/reproduce/hotgoals_record.py" download>hotgoals_record.py</a> (one file, standard library only).</p>${pre('pip install "git+https://github.com/hotgoals-bench/heatspan@dc4b48c"')}</section>
+    <section class="panel"><h2>2. Record temperature, starting idle</h2><p>Start the recorder, then leave the machine idle with your model loaded for at least ten minutes. Those idle samples set your baseline.</p>${pre('python3 hotgoals_record.py record --out temps.csv          # Ctrl+C when the workload is done')}<p class="status">Choose a sensor with <code>--source nvidia</code>, <code>--source hwmon</code> or <code>--pattern</code> if the automatic choice is not your hottest sensor.</p></section>
+    <section class="panel"><h2>3. Mark each goal from your agent code</h2><p>Mark the start and end of each goal and whether it succeeded. Any process on the same machine can do this; times share the system clock.</p>${pre('python3 hotgoals_record.py goal start g1\n# ... your agent works on the goal ...\npython3 hotgoals_record.py goal end g1 --success 1')}<p class="status">From Python, call the same commands with <code>subprocess</code>, or append rows yourself: <code>id,start_s,end_s,kind,success</code> with times from <code>time.time()</code>.</p></section>
+    <section class="panel"><h2>4. Baseline and report</h2><p>The baseline is the 25th percentile of the idle samples before the first goal, the rule behind every published baseline.</p>${pre('B=$(python3 hotgoals_record.py baseline --temps temps.csv --windows windows.csv)\nheatspan report --temps temps.csv --windows windows.csv --baseline-c $B --json my_report.json')}<p class="status">The report holds each goal's exposure (TEG), cycling, peak and time above 85 and 92 °C, plus session totals. Try the whole chain first on the example log from <a href="#reproduce">Reproduce</a>, level 4.</p></section>
+    <section class="panel"><h2>5. Place your goals beside the leaderboard</h2><p>Choose your <code>my_report.json</code>. It is read in your browser and never uploaded.</p>
+      <input type="file" id="rlf" accept=".json,application/json"><div id="rlout" style="margin-top:14px"></div>
+      <p class="status">A different machine, cooler, room or baseline changes every thermal number, so this placement is a reference, not a ranking. Costs here use the leaderboard definitions over goal windows; your success verdicts are your own, not checked by this benchmark.</p></section>
+    <section class="panel"><h2>6. Contribute</h2><p>To add your machine to the benchmark, bundle the report with the machine description and verdict method, and check it on <a href="#contribute">Contribute</a>.</p></section>`;
+  $('rlf').onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    let r; try { r = JSON.parse(await file.text()); } catch (err) { $('rlout').textContent = 'not valid JSON: ' + err.message; return; }
+    const m = summariseReport(r);
+    if (!m.goals) { $('rlout').textContent = 'no goal windows in this report'; return; }
+    const rows = (C.lb?.rows || []).map(x => ({ name: `${x.model} ${x.precision} · ${x.suite}`, tesg: x.tesg, tcsg: x.tcsg, peak: x.peak_p50, sr: x.success_rate, ph: x.verified_per_h, mine: false }));
+    rows.push({ name: `<b>your run</b> (${m.goals} goals, HeatSpan ${esc(m.version || '?')} ${esc(m.hash)})`, tesg: m.tesg, tcsg: m.tcsg, peak: m.peak_p50, sr: m.success_rate, ph: m.verified_per_h, mine: true });
+    rows.sort((a, b) => (a.tesg ?? 1e18) - (b.tesg ?? 1e18));
+    $('rlout').innerHTML = `<div class="scroll"><table><thead><tr><th>Configuration</th><th>TESG (eq. s)</th><th>TCSG</th><th>Peak p50 (°C)</th><th>Success rate</th><th>Successful goals/h</th></tr></thead><tbody>` +
+      rows.map(x => `<tr${x.mine ? ' style="outline:2px solid var(--cool)"' : ''}><td style="text-align:left">${x.mine ? x.name : esc(x.name)}</td><td data-v="${x.tesg ?? ''}">${f(x.tesg, 1)}</td><td data-v="${x.tcsg ?? ''}">${f(x.tcsg, 2)}</td><td data-v="${x.peak ?? ''}">${f(x.peak, 1)}</td><td data-v="${x.sr ?? ''}">${x.sr == null ? '—' : f(100 * x.sr, 0) + '%'}</td><td data-v="${x.ph ?? ''}">${f(x.ph, 1)}</td></tr>`).join('') + '</tbody></table></div>' +
+      (m.hash && C.man?.heatspan_param_hash && !String(C.man.heatspan_param_hash).startsWith(m.hash) ? '<p class="status">Your report used different HeatSpan parameters from this release; costs are not on the same scale.</p>' : '');
+  };
+}

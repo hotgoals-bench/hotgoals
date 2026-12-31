@@ -28,8 +28,11 @@ export async function runVerification(root, ui) {
       step('recomputing exposure from traces…');
       const n = +root.querySelector('#ns').value, sample = K.filter(g => g.trace).sort((a, b) => a.id - b.id).filter((_, i, a) => i % Math.max(1, Math.floor(a.length / n)) === 0).slice(0, n);
       const diffs = [], off = []; let done = 0;
+      // traces fetched twelve at a time instead of one after another
+      const trs = new Map();
+      for (let i = 0; i < sample.length; i += 12) { const part = sample.slice(i, i + 12); (await Promise.all(part.map(g => loadTrace(g.id)))).forEach((t, k) => trs.set(part[k].id, t)); step(`recomputing exposure from traces… ${Math.min(i + 12, sample.length)}/${sample.length}`); }
       for (const g of sample) {
-        const tr = await loadTrace(g.id); done++; if (done % 25 === 0) step(`recomputing exposure from traces… ${done}/${sample.length}`);
+        const tr = trs.get(g.id); done++;
         const rw = rawOf(tr); if (!rw) continue;
         const r = teg(rw.ts, rw.T, { from: tr.exec[0], to: tr.exec[1] });
         const d = Math.abs(r.teg - g.teg) / Math.max(10, Math.abs(g.teg)); diffs.push(d); if (d > 0.02) off.push(g.id);
@@ -76,5 +79,5 @@ export async function runVerification(root, ui) {
     root.querySelector('#go').disabled = false;
   };
   root.querySelector('#go').onclick = go;
-  go();
+  prog.textContent = 'Press Run all checks: about 400 traces are recomputed in your browser.';   // not started on page open: the page stays fast
 }
