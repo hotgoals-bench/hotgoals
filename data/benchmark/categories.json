@@ -1,0 +1,71 @@
+{
+ "categories": [
+  {
+   "label": "Reasoning",
+   "n": 7,
+   "example": "Solve a multi-step arithmetic word problem"
+  },
+  {
+   "label": "Code",
+   "n": 9,
+   "example": "Write or repair a short Python function"
+  },
+  {
+   "label": "Factual questions",
+   "n": 5,
+   "example": "Answer a question with one known answer"
+  },
+  {
+   "label": "Classification",
+   "n": 2,
+   "example": "Assign a sentiment label to a short text"
+  },
+  {
+   "label": "Extraction",
+   "n": 2,
+   "example": "List the people and organizations named in a text"
+  },
+  {
+   "label": "Summarization",
+   "n": 3,
+   "example": "Condense a news article to a few sentences"
+  },
+  {
+   "label": "Translation",
+   "n": 3,
+   "example": "Translate a technical passage into Hindi"
+  },
+  {
+   "label": "Writing",
+   "n": 3,
+   "example": "Draft a short abstract or blog post"
+  },
+  {
+   "label": "Planning",
+   "n": 3,
+   "example": "Design an experiment under stated limits"
+  },
+  {
+   "label": "Data analysis",
+   "n": 4,
+   "example": "Query a database and interpret the result"
+  },
+  {
+   "label": "Research",
+   "n": 3,
+   "example": "Combine findings from several searches"
+  },
+  {
+   "label": "Tool use",
+   "n": 15,
+   "example": "Chain calls to a database, a file reader and a calculator"
+  },
+  {
+   "label": "Function calling (BFCL)",
+   "n": 48,
+   "example": "Complete a multi-turn exchange through function calls"
+  }
+ ],
+ "tasks": 107,
+ "common_suite": 16
+}
