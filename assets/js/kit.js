@@ -104,7 +104,7 @@ export function lineChart({ series = [], bands = [], hlines = [], marks = [], w 
     ${ticks(xlo, xhi, 8).map(v => `<text x="${X(v)}" y="${h - 10}" text-anchor="middle">${v}</text>`).join('')}
     <text x="${w / 2}" y="${h - 1}" text-anchor="middle">${esc(xlab)}</text><text transform="translate(11 ${h / 2}) rotate(-90)" text-anchor="middle">${esc(ylab)}</text></svg>`;
 }
-// temperature trace coloured by temperature (one segment per sample pair; gaps stay gaps)
+// temperature trace colored by temperature (one segment per sample pair; gaps stay gaps)
 export function heatPath(x, y, X, Y, lo = 40, hi = 95, width = 2) {
   let out = '';
   for (let i = 1; i < y.length; i++) { if (y[i] == null || y[i - 1] == null) continue; out += `<line x1="${X(x[i - 1]).toFixed(1)}" y1="${Y(y[i - 1]).toFixed(1)}" x2="${X(x[i]).toFixed(1)}" y2="${Y(y[i]).toFixed(1)}" stroke="${tempColor((y[i] + y[i - 1]) / 2, lo, hi)}" stroke-width="${width}" stroke-linecap="round"/>`; }

@@ -65,7 +65,7 @@ async function earlierHome(el) {
   const star = K.filter(g => g.trace).reduce((x, y) => (y.teg > (x?.teg ?? -1) ? y : x), null);
   el.innerHTML = `
     ${cards([['Goals', fmt(K.length)], ['Setups', nC, 'model and serving engine'], ['Tasks', nT], ['Entries per signature', SIG.length], ['Median peak, agent', fmt(ag.peak, 1) + ' °C', 'single call ' + fmt(li.peak, 1) + ' °C']])}
-    <p class="status">These come from the characterisation studies (${fmt(S.kept.length)} executions in the analysis population), kept apart from the verified campaign.</p>
+    <p class="status">These come from the characterization studies (${fmt(S.kept.length)} executions in the analysis population), kept apart from the verified campaign.</p>
     <div class="grid3">
       <div class="panel finding"><div class="eyebrow">Energy is not exposure</div><div class="big grad">${pair ? `${signed(100 * (pair.tB / pair.tA - 1), 0)}% exposure` : 'Same energy'}</div><p>${pair ? `Two executions of one agentic task used ${fmt(pair.eA, 1)} and ${fmt(pair.eB, 1)} kJ, almost the same chip energy, but their thermal exposure differed by ${fmt(Math.abs(100 * (pair.tB / pair.tA - 1)), 0)}%. The curve, not the energy, sets the exposure.` : 'An example pair appears here when its values are in the release.'}</p><a href="#goals">Open the goals →</a></div>
       <div class="panel finding"><div class="eyebrow">Model size is not heat</div><div class="big grad">${mis && qw ? fmt(mis / qw, 1) + '×' : '—'}</div><p>Exposure per scheduled hour of the smaller Mistral 7B against Qwen3 30B in the pause sessions. A small model that serves goals faster keeps the GPU busier and the chip hotter.</p><a href="#schedules">See the schedules →</a></div>
@@ -137,7 +137,7 @@ function goalTable(gs) {
 }
 function goals() {
   view().innerHTML = head('Goals', 'Every goal and its curve', `All ${fmt(S.goals.length)} goals in the release, including excluded ones with their reason. Open a goal for its temperature curve, its signature and its attempts.`) +
-    `<div class="controls"><label>Search<input id="q" placeholder="goal id, task, model, type…" size="38"></label>${select('wf', 'Workflow', { all: 'Both', linear: 'Single call', agentic: 'Agent' }, 'all')}${select('oc', 'Outcome', { all: 'All', ok: 'Successful', bad: 'Failed check', nj: 'No recorded verdict', ex: 'Excluded' }, 'all')}${select('hot', 'Heat', { all: 'All', h85: 'Crossed 85 °C', h90: 'Crossed 90 °C' }, 'all')}</div><p id="n" class="status"></p><div id="out"></div>`;
+    `<div class="controls"><label>Search<input id="q" placeholder="goal id, task, model, type…" size="38"></label>${select('wf', 'Workflow', { all: 'Both', linear: 'Single call', agentic: 'Agent' }, 'all')}${select('oc', 'Outcome', { all: 'All', ok: 'Successful', bad: 'Failed check', nj: 'No recorded verdict', ex: 'Excluded' }, 'all')}${select('hot', 'Heat', { all: 'All', h85: 'Reached 85 °C or more', h90: 'Reached 92 °C or more' }, 'all')}</div><p id="n" class="status"></p><div id="out"></div>`;
   const render = () => {
     const q = $('q').value.toLowerCase(), wf = $('wf').value, oc = $('oc').value, hot = $('hot').value;
     const gs = S.goals.filter(g => (wf === 'all' || g.wf === wf) && (oc === 'all' || (oc === 'ok' && g.correct === 1) || (oc === 'bad' && g.correct === 0) || (oc === 'nj' && g.correct == null) || (oc === 'ex' && g.reason)) && (hot === 'all' || (hot === 'h85' ? g.t85 > 0 : (g.t92 ?? g.t90) > 0)) && [g.id, g.task, g.model, g.engine, g.type, g.plan, g.reason].join(' ').toLowerCase().includes(q));
@@ -159,7 +159,7 @@ async function goal(id) {
   const tr = await loadTrace(g.id);
   if (!tr) { $('tr').innerHTML = '<b>Temperature curve</b><p class="status">No trace for this goal in this release (excluded goals and goals without a recorded run have none).</p>'; return; }
   const rw = rawOf(tr), tb = g.baseline_c ?? tr.baseline_c ?? C.baseline_c, local = rw ? teg(rw.ts, rw.T, { from: tr.exec[0], to: tr.exec[1], tb }) : teg(tr.t, tr.z1, { from: tr.exec[0], to: tr.exec[1], tb });
-  $('tr').innerHTML = `<b>Temperature curve</b> <small class="status">hottest sensor coloured by temperature, GPU zone in violet, GPU power in cyan below; green: execution window, amber: ${C.recovery_window_s} s recovery; dashed lines mark attempt starts</small>${goalTrace(tr, { thresholds: C.thresholds_c, baseline: C.baseline_c })}
+  $('tr').innerHTML = `<b>Temperature curve</b> <small class="status">hottest sensor colored by temperature, GPU zone in violet, GPU power in cyan below; green: execution window, amber: ${C.recovery_window_s} s recovery; dashed lines mark attempt starts</small>${goalTrace(tr, { thresholds: C.thresholds_c, baseline: C.baseline_c })}
     <div class="legend"><span><i style="background:${heat(.8)}"></i>hottest sensor</span><span><i style="background:var(--gpu)"></i>GPU zone</span><span><i style="background:var(--cool)"></i>GPU power</span><span>TEG recomputed here from the trace: <b>${fmt(local.teg)}</b> eq. s (stored ${fmt(g.teg)})</span></div>`;
 }
 
@@ -197,7 +197,7 @@ async function tasksView(arg) {
       '<h2>Goals</h2>' + goalTable(gs);
     sortable(); return;
   }
-  view().innerHTML = head('Tasks', 'Exactly what was measured', `HotGoals ${esc(ver?.suite)} (fingerprint <code>${esc(ver?.fingerprint)}</code>): ${T.length} tasks with their catalogue prompts, tools and success rules (the questions as written in the catalogue; the prompts and answers of individual executions are not released). Numbers are comparable only within one fingerprint.`) +
+  view().innerHTML = head('Tasks', 'Exactly what was measured', `HotGoals ${esc(ver?.suite)} (fingerprint <code>${esc(ver?.fingerprint)}</code>): ${T.length} tasks with their catalog prompts, tools and success rules (the questions as written in the catalog; the prompts and answers of individual executions are not released). Numbers are comparable only within one fingerprint.`) +
     `<div class="controls"><label>Search<input id="q" placeholder="task, type, prompt…" size="34"></label></div><div id="out"></div>`;
   const render = () => { const q = $('q').value.toLowerCase();
     const rows = T.filter(t => JSON.stringify(t).toLowerCase().includes(q));
@@ -213,7 +213,7 @@ async function signatures(arg) {
   // goals grouped by task, each option names the goal, its setup and workflow; nothing is chosen until the reader picks
   const byTask = [...group(K, g => g.task)].sort((a, b) => a[0].localeCompare(b[0]));
   const opts = sel => `<option value="">choose a goal</option>` + byTask.map(([t, gs]) => `<optgroup label="${esc(t)}">${gs.map(g => `<option value="${g.id}"${g.id === sel ? ' selected' : ''}>${g.id} · ${esc(cfgName(g))} · ${wfLabel(g.wf)}</option>`).join('')}</optgroup>`).join('');
-  view().innerHTML = head('Signatures', 'Every execution signs its heat', `Like a handwritten signature, the temperature curve records how a goal ran. The ${SIG.length} entries recorded for the characterisation studies reduce it to a fingerprint. Pick up to three goals to overlay, or browse typical signatures by goal type.`) +
+  view().innerHTML = head('Signatures', 'Every execution signs its heat', `Like a handwritten signature, the temperature curve records how a goal ran. The ${SIG.length} entries recorded for the characterization studies reduce it to a fingerprint. Pick up to three goals to overlay, or browse typical signatures by goal type.`) +
     `<div class="controls">${[0, 1, 2].map(i => `<label>Goal ${i + 1}<select id="sg${i}">${opts(pick[i])}</select></label>`).join('')}</div><div id="sgout"></div>
     <h2>Gallery: the median signature of each goal type</h2><div class="gallery" id="gal"></div>`;
   const show = () => {
@@ -238,7 +238,7 @@ function heatmap() {
     const cfgs = [...new Set(pool.map(cfgName))].sort(), ts = [...new Set(pool.map(g => g.task))].sort();
     const cell = (t, c) => mean(pool.filter(g => g.task === t && cfgName(g) === c).map(g => g[m]));
     const all = ts.flatMap(t => cfgs.map(c => cell(t, c))).filter(v => v != null), lo = quantile(all, .02), hi = quantile(all, .98), log = m === 'teg';
-    $('out').innerHTML = `<div class="scroll"><table><thead><tr><th>Task</th>${cfgs.map(c => `<th title="${esc(c)}">${esc(c.replace(' · vLLM', '').replace(' · SGLang', ' (SGLang)'))}</th>`).join('')}</tr></thead><tbody>${ts.map(t => `<tr><td><a href="#goals" onclick="setTimeout(()=>{const q=document.getElementById('q');if(q){q.value='${esc(t)}';q.dispatchEvent(new Event('input'))}},60)">${esc(t)}</a></td>${cfgs.map(c => { const v = cell(t, c); return `<td style="background:${v == null ? 'transparent' : heatScale(v, Math.max(lo, log ? 1 : lo), hi, log)};color:#1a0710;text-align:center" title="${esc(t)} · ${esc(c)}: ${v == null ? 'not run' : fmt(v, 1)}">${v == null ? '' : fmt(v, m === 'rate' ? 2 : 0)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div><p class="status">Continuous runs only, so that the heat left by a pause schedule does not colour the comparison.</p>`;
+    $('out').innerHTML = `<div class="scroll"><table><thead><tr><th>Task</th>${cfgs.map(c => `<th title="${esc(c)}">${esc(c.replace(' · vLLM', '').replace(' · SGLang', ' (SGLang)'))}</th>`).join('')}</tr></thead><tbody>${ts.map(t => `<tr><td><a href="#goals" onclick="setTimeout(()=>{const q=document.getElementById('q');if(q){q.value='${esc(t)}';q.dispatchEvent(new Event('input'))}},60)">${esc(t)}</a></td>${cfgs.map(c => { const v = cell(t, c); return `<td style="background:${v == null ? 'transparent' : heatScale(v, Math.max(lo, log ? 1 : lo), hi, log)};color:#1a0710;text-align:center" title="${esc(t)} · ${esc(c)}: ${v == null ? 'not run' : fmt(v, 1)}">${v == null ? '' : fmt(v, m === 'rate' ? 2 : 0)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div><p class="status">Continuous runs only, so that the heat left by a pause schedule does not color the comparison.</p>`;
   };
   view().querySelectorAll('select').forEach(n => n.onchange = render); render();
 }
@@ -291,10 +291,10 @@ function pkgMap() {
 // ---------- Trust
 function trust() {
   const K = S.kept, cov = K.map(g => g.coverage).filter(Number.isFinite), ex = S.goals.filter(g => g.reason);
-  view().innerHTML = head('Trust', 'When is a curve complete enough?', 'Exposure is integrated between neighbouring samples; an interval longer than the gap rule is left out and reported as missing coverage. Two recorders, one per session and one per model run, share one clock and are merged.') +
+  view().innerHTML = head('Trust', 'When is a curve complete enough?', 'Exposure is integrated between neighboring samples; an interval longer than the gap rule is left out and reported as missing coverage. Two recorders, one per session and one per model run, share one clock and are merged.') +
     cards([['Median coverage', fmt(100 * median(cov), 1) + '%'], ['Goals at ≥ 95% coverage', fmt(100 * cov.filter(c => c >= .95).length / (cov.length || 1), 0) + '%'], ['Gap rule', S.consts.max_gap_s + ' s'], ['Excluded goals', ex.length]]) +
     `<div class="panel chart"><b>Coverage of every goal</b>${scatter({ points: K.filter(g => isFinite(g.coverage)).map(g => ({ x: g.seconds, y: 100 * g.coverage, color: g.coverage >= .95 ? 'var(--good)' : 'var(--warn)', r: 2.4, opacity: .5, title: `goal ${g.id}: ${fmt(100 * g.coverage, 1)}%`, href: '#goal/' + g.id })), xlog: true, xlabel: 'goal duration (s)', ylabel: 'covered share of the window (%)', height: 280 })}</div>
-    <h2>What we checked, and how the analysis handles it</h2>${table(['Check', 'Finding', 'Handling'], [['Recorder coverage', 'Up to and including the pause sweep, the session recorder paused during model runs', 'Merged with the run recorder on the common clock; from the matched-throughput runs on, the session recorder runs without interruption'], ['Hottest sensor', 'The GPU reads several degrees below the package maximum at peaks', 'Package maximum for all headline results'], ['Firmware units', 'Raw channel values need a channel-specific divisor', 'Converted per channel and cross-checked against the ACPI zone'], ['Machine state', 'Dust raised peaks before cleaning; three abrupt power losses', 'Cleaned period analysed; an independent guard watched the hottest sensor'], ['Aborted sessions', 'A session that ended without closing has no end time', 'It ends where the next session starts, so no goal is lost'], ['Room temperature', 'Not recorded; air conditioning set to 75 °F', 'Stated as a limitation']].map(r => r.map((c, i) => ({ h: i ? esc(c) : `<b>${esc(c)}</b>`, v: c, left: true }))))}
+    <h2>What we checked, and how the analysis handles it</h2>${table(['Check', 'Finding', 'Handling'], [['Recorder coverage', 'Up to and including the pause sweep, the session recorder paused during model runs', 'Merged with the run recorder on the common clock; from the matched-throughput runs on, the session recorder runs without interruption'], ['Hottest sensor', 'The GPU reads several degrees below the package maximum at peaks', 'Package maximum for all headline results'], ['Firmware units', 'Raw channel values need a channel-specific divisor', 'Converted per channel and cross-checked against the ACPI zone'], ['Machine state', 'Dust raised peaks before cleaning; three abrupt power losses', 'Cleaned period analyzed; an independent guard watched the hottest sensor'], ['Aborted sessions', 'A session that ended without closing has no end time', 'It ends where the next session starts, so no goal is lost'], ['Room temperature', 'Not recorded; air conditioning set to 75 °F', 'Stated as a limitation']].map(r => r.map((c, i) => ({ h: i ? esc(c) : `<b>${esc(c)}</b>`, v: c, left: true }))))}
     <h2>Excluded goals</h2>${ex.length ? table(['Goal', 'Setup', 'Task', 'Reason'], ex.map(g => [{ h: `<a href="#goal/${g.id}">${g.id}</a>`, v: g.id }, { h: esc(cfgName(g)), v: cfgName(g), left: true }, { h: esc(g.task), v: g.task, left: true }, `<span class="tag bad">${esc(g.reason)}</span>`])) : '<p>None.</p>'}`;
   sortable();
 }
@@ -304,10 +304,10 @@ async function science() {
   const C = S.consts, a = t => fmt(af(t), 2);
   view().innerHTML = head('Science', 'From a temperature curve to a number', 'The arithmetic behind every view, in the order you need it. Every formula here is the one behind every number on this site.') +
     `<div class="lessons"><div class="panel toc"><b>Contents</b>${['af', 'teg', 'tesg', 'trap', 'sig', 'r', 'tau', 'taylor', 'limits'].map(k => `<a href="#science" data-j="${k}">${{ af: '1. Wear speeds up with temperature', teg: '2. Exposure of one goal (TEG)', tesg: '3. Per successful goal (TESG)', trap: '4. Adding up between samples', sig: '5. The thermal signature', r: '6. Heat follows power (R)', tau: '7. How fast it cools', taylor: '8. Exposure and energy, to second order', limits: '9. What this does not claim' }[k]}</a>`).join('')}</div><div>
-    <section id="s-af" class="panel"><h2>1. Weighting time by temperature</h2><p>Several ageing mechanisms in chips accelerate with temperature following the Arrhenius law, so exposure weights each second by an Arrhenius factor; the weighting is a benchmark convention for comparing stress, not an estimate of damage. The acceleration factor compares the rate at temperature T with the rate at a reference of ${C.t0_c} °C:</p><div class="math">AF(T) = exp[ (E<sub>a</sub>/k) · (1/T<sub>0</sub> − 1/T) ]</div><p>with T in kelvin, k = 8.617×10⁻⁵ eV/K, T₀ = ${C.t0_c} °C and activation energy E<sub>a</sub> = ${C.ea_ev} eV (results are also reported for 0.5 and 0.9 eV). Live values: AF(60 °C) = ${a(60)}, AF(70 °C) = ${a(70)}, AF(85 °C) = ${a(85)}, AF(90 °C) = ${a(90)}. A second at 90 °C counts as about ${a(90)} seconds at 50 °C.</p></section>
+    <section id="s-af" class="panel"><h2>1. Weighting time by temperature</h2><p>Several aging mechanisms in chips accelerate with temperature following the Arrhenius law, so exposure weights each second by an Arrhenius factor; the weighting is a benchmark convention for comparing stress, not an estimate of damage. The acceleration factor compares the rate at temperature T with the rate at a reference of ${C.t0_c} °C:</p><div class="math">AF(T) = exp[ (E<sub>a</sub>/k) · (1/T<sub>0</sub> − 1/T) ]</div><p>with T in kelvin, k = 8.617×10⁻⁵ eV/K, T₀ = ${C.t0_c} °C and activation energy E<sub>a</sub> = ${C.ea_ev} eV (results are also reported for 0.5 and 0.9 eV). Live values: AF(60 °C) = ${a(60)}, AF(70 °C) = ${a(70)}, AF(85 °C) = ${a(85)}, AF(90 °C) = ${a(90)}. A second at 90 °C counts as about ${a(90)} seconds at 50 °C.</p></section>
     <section id="s-teg" class="panel"><h2>2. Exposure of one goal (TEG)</h2><p>Thermal exposure measures temperature-weighted time relative to the machine’s idle baseline over the goal’s execution window W<sub>g</sub>. It is a stress indicator and does not estimate physical damage or remaining lifetime.</p><div class="math">TEG(g) = ∫<sub>W<sub>g</sub></sub> [ AF(T(t)) − AF(T<sub>b</sub>) ] dt</div><p>in equivalent seconds at ${C.t0_c} °C, with T the hottest sensor and T<sub>b</sub> the idle baseline of the machine and firmware state, the 25th percentile of its idle readings before measurement windows (${BASELINES()}); results from different firmware states are never pooled. A goal includes all its attempts, so failures are never free. The same integral over the ${C.recovery_window_s} s after the goal gives the recovery exposure, and over a whole session the session exposure.</p></section>
     <section id="s-tesg" class="panel"><h2>3. Per successful goal (TESG)</h2><div class="math">TESG(S) = Σ<sub>g∈S</sub> TEG(g) / (number of successful goals in S)</div><p>Failed goals add their exposure to the numerator and nothing to the denominator, in the same way that energy per successful goal counts energy. TESG is undefined when no goal in S succeeds.</p></section>
-    <section id="s-trap" class="panel"><h2>4. Adding up between samples</h2><p>Temperatures are samples, not a continuous curve. Between neighbouring samples the integrand is taken as the average of its two ends times the time between them (the trapezoid rule). When two samples are more than ${C.max_gap_s} s apart, that interval is left out and reported as missing coverage, because a straight line across a long gap is a guess.</p></section>
+    <section id="s-trap" class="panel"><h2>4. Adding up between samples</h2><p>Temperatures are samples, not a continuous curve. Between neighboring samples the integrand is taken as the average of its two ends times the time between them (the trapezoid rule). When two samples are more than ${C.max_gap_s} s apart, that interval is left out and reported as missing coverage, because a straight line across a long gap is a guess.</p></section>
     <section id="s-sig" class="panel"><h2>5. The thermal signature</h2><p>The curve of each goal is reduced to twelve entries: start, peak, rise, heating rate, time at or above 85 °C and 92 °C, exposure (TEG), cycling (TCG), largest swing, attempts, recovery fall and recovery exposure over the recovery window after the goal. The same twelve entries are used on every goal page and on <a href="#signatures">Signatures</a>. Each answers one question an engineer asks about a goal.</p></section>
     <section id="s-r" class="panel"><h2>6. Heat follows power (R)</h2><p>For a linear thermal system the area under the temperature rise over a window relates to the energy above idle:</p><div class="math">∫<sub>W</sub> ΔT dt = R · E<sub>W</sub> + ε<sub>W</sub></div><p>R was calibrated for the GPU zone against the GPU rail: ${V('rCalibration') ?? '—'} °C·s/J at about ${V('calPowerW') ?? '—'} W. Since a joule per second is a watt, the same number is the steady rise per watt. ε<sub>W</sub> collects a warm start, cooling that falls outside the window and heat from other sources. The <a href="#physics">Physics</a> page tests this on every execution.</p></section>
     <section id="s-tau" class="panel"><h2>7. How fast it cools</h2><p>After a load stops, the chip cools with a fast and a slow time scale (${V('tauFastLowS') ?? '—'} to ${V('tauFastHighS') ?? '—'} s and ${V('tauSlowLowS') ?? '—'} to ${V('tauSlowHighS') ?? '—'} s). If cooling were a single exponential towards T<sub>b</sub>, the wait needed to fall from T<sub>end</sub> to a start limit T<sub>s</sub> would be</p><div class="math">gap = τ · ln[ (T<sub>end</sub> − T<sub>b</sub>) / (T<sub>s</sub> − T<sub>b</sub>) ]</div><p>This is a prediction to test against recorded pauses, not a rule the benchmark relies on.</p></section>
@@ -347,13 +347,13 @@ async function data() {
 // ---------- router
 // campaign pages sit above the earlier-study pages; the earlier pages stay reachable unchanged
 const addTop = html => { const lead = view().querySelector('.lead') || view().querySelector('h1'); (lead || view()).insertAdjacentHTML(lead ? 'afterend' : 'afterbegin', html); };
-const home = () => homePage(view(), N);   // earlierHome (characterisation summary) stays on the study hub
+const home = () => homePage(view(), N);   // earlierHome (characterization summary) stays on the study hub
 // ---------- one page per concept (S16): both populations behind one selector; retired routes redirect
 const go = h => location.replace('#' + h);
 function popBar(concept, ch) {
   const html = `<div class="popbar" role="tablist" aria-label="Population"><span>Population</span>` +
     `<a role="tab" href="#${concept}" class="${ch ? '' : 'on'}" aria-selected="${!ch}">comparison campaign</a>` +
-    `<a role="tab" href="#${concept}/characterisation" class="${ch ? 'on' : ''}" aria-selected="${ch}">characterisation studies</a></div>`;
+    `<a role="tab" href="#${concept}/characterisation" class="${ch ? 'on' : ''}" aria-selected="${ch}">characterization studies</a></div>`;
   view().insertAdjacentHTML('afterbegin', html);
 }
 const pop = (concept, campaignFn, charFn) => async a => {
@@ -365,7 +365,7 @@ const pop = (concept, campaignFn, charFn) => async a => {
 
 // ---------- public words (the paper's): a last safety net over labels rendered from data keys
 const PUBLIC = [[/\b(common|extended)\s+linear\b/g, '$1 single call'], [/·\s*linear\b/g, '· single call'], [/\(linear\)/g, '(single call)'],
-  [/\bearlier studies\b/g, 'characterisation studies'], [/\bEarlier studies\b/g, 'Characterisation studies']];
+  [/\bearlier studies\b/g, 'characterization studies'], [/\bEarlier studies\b/g, 'Characterization studies']];
 function publicWords(root) {
   if (!root) return;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -450,7 +450,7 @@ function BASELINES() {
   const b = MANB || {}, gb = Object.entries(b).filter(([k]) => /GB10/.test(k));
   return gb.length ? gb.map(([k, v]) => `${v} °C ${k.replace(/^.*GB10\s*/, '').replace('old firmware', 'before the firmware update').replace('new firmware', 'after it')}`).join(', ') : '49.8 °C before the firmware update, 43.6 °C after it';
 }
-// the characterisation dataset on this site is the first export; say so wherever it is shown
+// the characterization dataset on this site is the first export; say so wherever it is shown
 const FIRST_ONLY = new Set(['physics']);   // still read from the first export's session and physics files
 const CHAR_ROUTES = new Set(['study', 'heatmap', 'schedules', 'retries', 'physics', 'task', 'tasks', 'esignatures', 'levers', 'goalthermal']);
 function charBanner(p, arg) {
@@ -458,7 +458,7 @@ function charBanner(p, arg) {
   const ch = final ? FIRST_ONLY.has(p) : (CHAR_ROUTES.has(p) || String(arg || '').includes('characterisation') || (p === 'goal' && /^\d+$/.test(String(arg)) && S.byId?.has(+arg)));
   if (!ch || view().querySelector('.char-banner')) return;
   if (final) { view().insertAdjacentHTML('afterbegin', `<div class="note char-banner"><b>Session rates and physics from the first export.</b> The goals on this site are on the final method (HeatSpan 1.2.1, firmware baselines, 85 and 92 °C); the session rate and physics tables on this page still come from the first export and are replaced in the next release. Cite the paper's values for them.</div>`); return; }
-  view().insertAdjacentHTML('afterbegin', `<div class="note char-banner"><b>Characterisation dataset, first export.</b> These values were computed before the final method: idle baseline ${esc(String(S.consts?.baseline_c ?? '—'))} °C, thresholds ${esc((S.consts?.thresholds_c || []).join(' and '))} °C and a ten entry signature. The paper reports the characterisation studies on HeatSpan 1.2.1 with the firmware baselines (${BASELINES()}), thresholds 85 and 92 °C and twelve entries. The re-export on the final method replaces these pages; until then, cite the paper's values, not these.</div>`);
+  view().insertAdjacentHTML('afterbegin', `<div class="note char-banner"><b>Characterization dataset, first export.</b> These values were computed before the final method: idle baseline ${esc(String(S.consts?.baseline_c ?? '—'))} °C, thresholds ${esc((S.consts?.thresholds_c || []).join(' and '))} °C and a ten entry signature. The paper reports the characterization studies on HeatSpan 1.2.1 with the firmware baselines (${BASELINES()}), thresholds 85 and 92 °C and twelve entries. The re-export on the final method replaces these pages; until then, cite the paper's values, not these.</div>`);
 }
 
 // mobile menu: one button opens the same five groups; any navigation closes it
@@ -470,8 +470,8 @@ function charBanner(p, arg) {
 const ROUTES = { home, tasks: tasksView, task: tasksView, leaderboard: async a => { const ch = a === 'characterisation' || a === 'earlier'; await cLeaderboard(ch ? 'earlier' : a, leaderboard); popBar('leaderboard', ch); }, row: a => rowView(decodeURIComponent(a)),
   compare: pop('compare', cCompare, compare), levers: a => go('compare/characterisation' + (a ? '/' + a : '')),
   goals: pop('goals', a => cGoals(a, '#goals/characterisation'), goals), egoals: () => go('goals/characterisation'), goal: async a => { if (!(await cGoal(a))) await goal(a); },
-  signatures: pop('signatures', cSignatures, signatures), esignatures: a => go('signatures/characterisation' + (a ? '/' + a : '')), glossary: glossaryView, study: async () => { studyHub(); const el = document.createElement('section'); el.innerHTML = '<h2>Findings from the characterisation dataset</h2>'; const box = document.createElement('div'); el.append(box); view().append(el); await earlierHome(box); }, retries, heatmap, schedules, physics,
-  goalthermal: goalThermal, trace: traceView, replay: replayView, observe, decide, pareto, boundaries: a => (a === 'schedules' ? boundaries() : accountsPage(a)), plan, analysis: () => go('data'), machines: machinesView,
+  signatures: pop('signatures', cSignatures, signatures), esignatures: a => go('signatures/characterisation' + (a ? '/' + a : '')), glossary: glossaryView, study: async () => { studyHub(); const el = document.createElement('section'); el.innerHTML = '<h2>Findings from the characterization dataset</h2>'; const box = document.createElement('div'); el.append(box); view().append(el); await earlierHome(box); }, retries, heatmap, schedules, physics,
+  goalthermal: goalThermal, trace: traceView, replay: replayView, observe, decide, pareto, boundaries: a => (a && /^schedules(\/|$)/.test(a) ? boundaries(a.slice(10)) : accountsPage(a)), plan, analysis: () => go('data'), machines: machinesView,
   machine: () => ROUTES.readings(), readings: async () => { machine(); const e = view().querySelector('.eyebrow'), h = view().querySelector('h1'), l = view().querySelector('.lead');
     if (e) e.textContent = 'Readings'; if (h) h.textContent = 'Sensors, baselines and machines'; if (l) l.textContent = 'Which temperature every number uses, the baseline of each machine and firmware state, and the three machines the method runs on. The desktop GB10 is measured in depth; its thermal card follows the machine list.';
     view().querySelectorAll('.note').forEach(n => { if (/More machines/.test(n.textContent)) n.remove(); });
@@ -482,13 +482,20 @@ const ROUTES = { home, tasks: tasksView, task: tasksView, leaderboard: async a =
   profiles, objectives, contribute: contributeV2, community, explain, reproduce, run: runLocal,
   learn: async () => { await learnView(view(), { head, table, sortable }); const e = view().querySelector('.eyebrow'), h = view().querySelector('h1'); if (e) e.textContent = 'Query the data'; if (h && /learn/i.test(h.textContent)) h.textContent = 'Query the released data with SQL'; }, science: async () => { await science(); view().insertAdjacentHTML('beforeend', sessionChecks()); }, guide, data: async () => { await data(); addTop(await dataTop()); addTop(await datasetCard()); } };
 const NAV_OF = { row: 'leaderboard', goal: 'goals', task: 'tasks', levers: 'compare', machine: 'readings' };
+// route tokens: a slow earlier page must never leave its content or its errors on the current route
+let routeSeq = 0, routeDone = 0;
 async function route() {
+  const my = ++routeSeq;
   const [p, ...rest] = (location.hash.slice(1) || 'home').split('/');
   const arg = rest.join('/');
   const full = location.hash.slice(1) || 'home';
   document.querySelectorAll('nav a').forEach(a => a.toggleAttribute('aria-current', a.hash === '#' + full || (!document.querySelector(`nav a[href="#${CSS.escape(full)}"]`) && a.hash === '#' + (NAV_OF[p] || p))));
   document.body.dataset.route = ROUTES[p] ? p : 'home';
-  try { await (ROUTES[p] || home)(arg); } catch (e) { console.error(e); view().innerHTML = head('Error', 'Something went wrong', esc(e.message)); }
+  try { await (ROUTES[p] || home)(arg); } catch (e) { if (my !== routeSeq) return; console.error(e); view().innerHTML = head('Error', 'Something went wrong', esc(e.message)); }
+  if (my !== routeSeq) { if (routeDone === routeSeq) route(); return; }   // stale: redraw the current route if it already finished
+  routeDone = my;
+  // any table not already in a scrolling box gets one, so a wide table never widens the page
+  view().querySelectorAll('table').forEach(t => { if (t.closest('.scroll,.scroll-x,.hg-svg')) return; const w = document.createElement('div'); w.className = 'scroll-x'; t.before(w); w.appendChild(t); });
   addDownloads(view(), p);
   tray();
   charBanner(p, arg);

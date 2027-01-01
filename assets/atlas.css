@@ -454,3 +454,33 @@ a{color:var(--link)}
 .set-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 14px;max-height:280px;overflow:auto}.set-chg{background:color-mix(in srgb,var(--exposure) 16%,transparent)}
 .walks{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:16px}.walk h2{margin:0 0 4px;font-size:20px}.walk ol{margin:10px 0 0;padding-left:20px}.walk li{margin:8px 0}.walk li a{font-weight:600;display:block}.walk li span{color:var(--sub);font-size:14px}
 @media (max-width:720px){.walks{grid-template-columns:1fr}}
+.h5-link{align-self:center;padding:11px 6px;font-weight:600;font-size:15px}
+.h5-disc{display:block;margin-top:22px;padding:12px 16px;border-left:3px solid var(--cycling);background:color-mix(in srgb,var(--cycling) 8%,transparent);color:var(--ink)!important;text-decoration:none!important;font-size:15.5px;line-height:1.5;max-width:520px}
+.h5-disc b{font-family:var(--serif);font-size:22px;color:var(--head);margin-right:4px}
+@media (max-width:720px){.h5-btns{grid-template-columns:1fr 1fr}.h5-link{grid-column:1/-1;padding:4px 0}.h5-copy p{font-size:16px;margin-bottom:16px}.h5-hero{padding-top:14px}}
+/* ---------- phone layout at the source (review P0.5): nothing wider than the screen; each wide table scrolls by itself */
+@media (max-width:720px){
+  html,body{max-width:100%}
+  header.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;height:auto;min-height:0}
+  header.top .brand small{display:none}
+  header.top .spacer{display:none}
+  header.top #q{order:10;flex:1 0 100%;min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+  header.top #theme,header.top #navbtn{min-width:44px;min-height:44px;margin-left:auto}
+  header.top #navbtn{margin-left:auto}header.top #theme{margin-left:0}
+  main,#view,.panel,.grid2>*,.grid3>*,.acc-ins>*,.dec-grid>*,.h5-hero>*{min-width:0;max-width:100%}
+  .grid2,.grid3,.dec-grid,.acc-ins{grid-template-columns:minmax(0,1fr)!important}
+  .scroll,pre,.equation,.eq,.math{max-width:100%;overflow-x:auto}
+  table:not(.scroll table){display:block;max-width:100%;overflow-x:auto}
+  .hash,td code,dd,code{overflow-wrap:anywhere;word-break:break-word}
+  .chk{display:flex;align-items:center;min-height:44px;gap:10px}
+  .controls{flex-wrap:wrap}.controls>*{min-width:0;max-width:100%}
+  .hg-svg{max-width:100%;height:auto}
+  .hg-svg text{font-size:max(12px,1em)}
+  .hg-tabs{overflow-x:auto;white-space:nowrap;max-width:100%}
+  input,select,textarea{max-width:100%;box-sizing:border-box}
+}
+/* overflow at every width: grid children may shrink, long tokens wrap, loose tables scroll inside their own box */
+.grid2>*,.grid3>*,.hg-two>*,.acc-ins>*{min-width:0}
+#view p,#view li,#view td,#view dd{overflow-wrap:break-word}
+.scroll-x{max-width:100%;overflow-x:auto}
+.popbar{flex-wrap:wrap}

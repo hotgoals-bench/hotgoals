@@ -20,10 +20,10 @@ export async function accountsPage(arg = '') {
   const name = s => { const g = C.goals.find(x => x.session === s); return g ? `${g.model} ${g.precision} · ${String(g.suite).replace('linear', 'single call')}${exc.has(g.model + '|' + g.precision) ? ' (stopped by the thermal policy; not on the leaderboard)' : ''}` : ''; };
   v.innerHTML = head('Methods', 'Goal windows and the whole session', 'A goal window holds only what happened between its start and end. Heat carried into the next goal, cooling during pauses and temperature cycles that close after the goal ends belong to the session. Every released session is shown here in both accounts, computed by HeatSpan from the released 1 s trace.') +
     `<div class="pop-band"><a class="pop on" href="#boundaries"><small>Population shown below</small><b>Campaign · ${R.length} sessions · ${R.reduce((a, r) => a + r.goals.length, 0)} goals</b><span>median shortfall <b>${f(A.shortfall_median_pct, 1)}%</b>, computed here by HeatSpan from the released replays</span></a>
-      ${keyNum('absCycMissMedPct') != null ? `<a class="pop" href="#boundaries/characterisation"><small>The paper's figure · open</small><b>Characterisation · ${f(keyNum('absCycSessN'), 0)} sessions · ${f(keyNum('absCycGoalsN'), 0)} goals</b><span>median shortfall <b>${f(keyNum('absCycMissMedPct'), 1)}%</b>${keyNum('absCycMissPooledPct') != null ? `, pooled ${f(keyNum('absCycMissPooledPct'), 1)}%` : ''}; open its ${f(keyNum('absCycSessN'), 0)} session accounts</span></a>` : ''}</div>
+      ${keyNum('absCycMissMedPct') != null ? `<a class="pop" href="#boundaries/characterisation"><small>The paper's figure · open</small><b>Characterization · ${f(keyNum('absCycSessN'), 0)} sessions · ${f(keyNum('absCycGoalsN'), 0)} goals</b><span>median shortfall <b>${f(keyNum('absCycMissMedPct'), 1)}%</b>${keyNum('absCycMissPooledPct') != null ? `, pooled ${f(keyNum('absCycMissPooledPct'), 1)}%` : ''}; open its ${f(keyNum('absCycSessN'), 0)} session accounts</span></a>` : ''}</div>
     <div class="hg-stats"><div class="hg-stat"><b>${f(A.shortfall_median_pct, 1)}%</b><p>median share of session cycling missed when each goal is counted on its own (${R.length} campaign sessions; range ${f(Math.min(...sf), 1)} to ${f(Math.max(...sf), 1)}%)</p></div>
       ${A.reset_median_pct != null ? `<div class="hg-stat"><b>${f(A.reset_median_pct, 1)}% + ${f(A.omitted_median_pct, 1)}%</b><p>the two causes, as medians of session cycling: restarting the cycle counter at every goal boundary, and the pauses and gaps a goal-only count leaves out. Within each session they add up to the shortfall; their medians need not.</p></div>` : ''}
-      <div class="hg-stat"><b>${A.values_checked}</b><p>released goal values (exposure and cycling) reproduced exactly by HeatSpan ${esc(A.heatspan_version || '')} at build time; the build stops on any difference</p></div>
+      <div class="hg-stat"><b>${A.values_checked}</b><p>released goal values (exposure and cycling) reproduced by HeatSpan ${esc(A.heatspan_version || '')} at build time within 1e-9; the build stops if any value falls outside that tolerance</p></div>
       <div class="hg-stat"><b>${R.filter(r => r.laws_hold).length} of ${R.length}</b><p>sessions where allocated cycling plus residual equals the session total</p></div></div>
     <p class="status">This page counts campaign sessions. The headline finding on the home page comes from the paper's own analysis, linked from its value.</p>
     <h2>Every session, both accounts</h2><p class="hg-cap">Cycling, weighted rainflow. <b>Goals on their own</b>: each goal window counted separately. <b>Session</b>: the continuous trace. <b>Allocated</b>: session cycles shared among the windows their legs pass through. <b>Residual</b>: the part held by pauses and time between windows.</p>
@@ -35,6 +35,8 @@ export async function accountsPage(arg = '') {
     <h2 id="acc-one">One session: allocation and cycles</h2><div id="acc1"></div>
     ${hasSched ? '<h2>Pause schedules</h2><p><a href="#boundaries/schedules">Cooling schedule comparisons with the model execution and whole schedule boundaries →</a></p>' : ''}`;
   v.querySelectorAll('table.acc tbody tr').forEach(tr => tr.onclick = e => { if (e.target.closest('a')) return; location.hash = '#boundaries/' + tr.dataset.s; });
+  // a deep link to one session opens its inspector first; the catalog of every session follows below it
+  if (+a0) { const h = $('acc-one'), box = $('acc1'), cat = [...v.querySelectorAll('h2')].find(x => /Every session/.test(x.textContent)); if (h && box && cat) { cat.before(h); cat.before(box); } }
   await one(R.find(r => r.session === sid), pick);
 }
 
@@ -73,7 +75,7 @@ async function one(r, pick) {
         <tr><td class="left">Span</td><td>${f(c.t0 / 60, 1)} to ${f(c.t1 / 60, 1)} min</td></tr>
         <tr><td class="left">Where</td><td>${c.inside_one_goal ? 'inside one goal' : `crosses ${c.windows.length} windows`}</td></tr></tbody></table>
         ${touched.length ? `<b>Goals it touches</b><table><tbody>${touched.map(g => `<tr><td class="left"><a href="#goal/${g.id}">goal ${g.id}</a></td><td>${g.verified ? 'verified' : 'not verified'}</td><td title="cycling counted alone ${f(g.cycling_isolated, 2)}, allocated ${f(g.cycling_allocated, 2)}">peak ${f(g.peak_c, 1)} °C</td></tr>`).join('')}</tbody></table>` : ''}
-        <p class="status"><a href="#replay/session/${r.session}">Replay this session</a> and move to ${f(c.t0 / 60, 1)} min.</p></div>`
+        <p class="status">The span is elapsed time from the cycle’s first to its last turning point; the goals listed are the windows its legs pass through, and time between them belongs to pauses and gaps.</p><p><a href="#replay/session/${r.session}/-/session/t=${Math.floor(c.t0)}">Replay this session from ${f(c.t0 / 60, 1)} min →</a></p></div>`
       : `<div class="panel acc-det"><b>No cycle selected</b><p class="status">Click a bar in the timeline or a row in the table. The selection is kept in the address, so the view can be shared.</p></div>`;
     $('acc-chart').innerHTML = `<b>Session s${r.session}: 1 s trace, goal windows${c ? `, cycle ${i + 1}` : ''}</b>
       <div class="acc-ins"><div>${lineChart({ series: [{ x: [...Array(n).keys()], y: rep.temp_c, color: 'var(--exposure,var(--hot))', width: 1.3 }], bands, xlab: 'session time (s)', ylab: '°C', h: 260 })}${timeline}</div>${det}</div>`;
@@ -87,16 +89,16 @@ async function one(r, pick) {
   host.querySelectorAll('table.acc-cyc tbody tr').forEach(tr => tr.onclick = e => { if (!e.target.closest('a')) select(+tr.dataset.i); });
 }
 
-// the characterisation population: the paper's 81 sessions and 784 goals (data/characterisation/session_accounts.json)
+// the characterization population: the paper's 81 sessions and 784 goals (data/characterisation/session_accounts.json)
 async function charAccounts() {
   const v = $('view'), X = await getJSON('data/characterisation/session_accounts.json');
-  if (!X) { v.innerHTML = head('Methods', 'Characterisation sessions', '') + '<p class="status">Not in this build.</p>'; return; }
+  if (!X) { v.innerHTML = head('Methods', 'Characterization sessions', '') + '<p class="status">Not in this build.</p>'; return; }
   const R = X.rows, med = a => median(a.filter(Number.isFinite)), pctOf = (n, d) => d ? 100 * n / d : null;
   const sf = med(R.map(r => r.shortfall_pct)), reset = med(R.map(r => pctOf(r.session_cycling_C - r.all_pieces_P, r.session_cycling_C))), omit = med(R.map(r => pctOf(r.all_pieces_P - r.goals_alone_G, r.session_cycling_C)));
   const resid = r => (r.residual_before_first_goal || 0) + (r.residual_between_goals || 0) + (r.residual_after_last_goal || 0) + (r.residual_unlabelled || 0);
   const outside = med(R.map(r => pctOf(resid(r), r.session_cycling_C)));
-  v.innerHTML = head('Methods', 'Goal windows and the whole session: the characterisation sessions', `The population behind the paper's figure: ${R.length} sessions containing ${R.reduce((a, r) => a + (r.goals || 0), 0)} goals, each counted continuously and goal by goal by HeatSpan 1.2.1.`) +
-    `<div class="pop-band"><a class="pop" href="#boundaries"><small>Campaign · open</small><b>Comparison campaign sessions</b><span>computed here from the released replays</span></a><a class="pop on" href="#boundaries/characterisation"><small>Population shown below</small><b>Characterisation · ${R.length} sessions</b><span>median shortfall <b>${f(sf, 1)}%</b>${keyNum('absCycMissMedPct') != null ? ` (paper: ${f(keyNum('absCycMissMedPct'), 1)}%)` : ''}</span></a></div>
+  v.innerHTML = head('Methods', 'Goal windows and the whole session: the characterization sessions', `The population behind the paper's figure: ${R.length} sessions containing ${R.reduce((a, r) => a + (r.goals || 0), 0)} goals, each counted continuously and goal by goal by HeatSpan 1.2.1.`) +
+    `<div class="pop-band"><a class="pop" href="#boundaries"><small>Campaign · open</small><b>Comparison campaign sessions</b><span>computed here from the released replays</span></a><a class="pop on" href="#boundaries/characterisation"><small>Population shown below</small><b>Characterization · ${R.length} sessions</b><span>median shortfall <b>${f(sf, 1)}%</b>${keyNum('absCycMissMedPct') != null ? ` (paper: ${f(keyNum('absCycMissMedPct'), 1)}%)` : ''}</span></a></div>
     <div class="hg-stats"><div class="hg-stat"><b>${f(sf, 1)}%</b><p>median share of continuous cycling missed when each goal is counted on its own</p></div>
       <div class="hg-stat"><b>${f(reset, 1)}% + ${f(omit, 1)}%</b><p>restarting the counter at goal boundaries, and the intervals a goal-only count leaves out (medians; they add within each session)</p></div>
       <div class="hg-stat"><b>${f(outside, 1)}%</b><p>median share of continuous cycling allocated outside goals (before, between and after them)</p></div></div>

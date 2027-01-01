@@ -8,10 +8,10 @@
 <script type="importmap">{ "imports": { "three": "./assets/vendor/three.module.min.js" } }</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/source-serif-4-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=30">
-<link rel="stylesheet" href="assets/campaign.css?v=30">
-<link rel="stylesheet" href="assets/terrain.css?v=30">
-<link rel="stylesheet" href="assets/atlas.css?v=30">
+<link rel="stylesheet" href="assets/style.css?v=31">
+<link rel="stylesheet" href="assets/campaign.css?v=31">
+<link rel="stylesheet" href="assets/terrain.css?v=31">
+<link rel="stylesheet" href="assets/atlas.css?v=31">
 <script>try{if(localStorage.theme==='light')document.documentElement.classList.add('light')}catch(e){}</script>
 </head>
 <body>
@@ -22,15 +22,15 @@
   <button id="navbtn" class="iconbtn navbtn" type="button" aria-label="Open the menu" aria-expanded="false" aria-controls="mainnav">☰ Menu</button>
   <nav class="groups" id="mainnav" aria-label="Main">
     <details><summary>Results</summary><div class="menu">
-      <a href="#leaderboard">Leaderboard</a><a href="#compare">Compare configurations</a><a href="#goalthermal">Task costs</a><a href="#heatmap">Heat map</a></div></details>
+      <a href="#leaderboard">Leaderboard</a><a href="#community">Community results</a><a href="#compare">Compare configurations</a><a href="#goalthermal">Task costs</a><a href="#heatmap">Heat map</a></div></details>
     <details><summary>Explore</summary><div class="menu">
-      <a href="#tasks">Workload catalogue</a><a href="#goals">Goals</a><a href="#signatures">Signatures</a><a href="#replay">Replay</a><a href="#trace">Trace explorer</a><a href="#plan">Plan a goal</a></div></details>
+      <a href="#replay">Replay</a><a href="#observe">Six levels of observation</a><a href="#sessions">Sessions</a><a href="#goals">Goals</a><a href="#tasks">Workload catalog</a><a href="#signatures">Signatures</a><a href="#trace">Trace explorer</a></div></details>
     <details><summary>Engineering</summary><div class="menu">
-      <a href="#boundaries">Thermal boundaries</a><a href="#schedules">Pause schedules</a><a href="#retries">Retries</a><a href="#physics">Thermal behaviour</a><a href="#profiles">Workload and thermal profiles</a><a href="#objectives">Explore by objective</a></div></details>
+      <a href="#boundaries">Thermal boundaries</a><a href="#decide">Decision explorer</a><a href="#pareto">Throughput against cost</a><a href="#sets">Comparison sets</a><a href="#objectives">Explore by objective</a><a href="#profiles">Workload and thermal profiles</a><a href="#firmware">Firmware and GPU power</a><a href="#schedules">Pause schedules</a><a href="#retries">Retries</a><a href="#physics">Thermal behavior</a><a href="#plan">Plan a goal</a></div></details>
     <details><summary>Methods</summary><div class="menu">
-      <a href="#science">How the numbers are made</a><a href="#glossary">Glossary</a><a href="#readings">Sensors and baselines</a><span id="navmachines"></span><a href="#trust">Trust and checks</a><a href="#verify">Verification</a></div></details>
+      <a href="#science">How the numbers are made</a><a href="#readings">Sensors, baselines and machines</a><span id="navmachines"></span><a href="#trust">Measurement quality</a><a href="#verify">Verification</a><a href="#glossary">Glossary</a></div></details>
     <details><summary>Resources</summary><div class="menu">
-      <a href="#data">Dataset</a><a href="#learn">Query the data</a><a href="#analysis">Paper figures</a><a href="#guide">Run it on your machine</a><a href="#contribute">Contribute</a><a href="#explain">Learn the method</a></div></details>
+      <a href="#walkthroughs">Walkthroughs</a><a href="#data">Dataset</a><a href="#reproduce">Reproduce</a><a href="#run">Run it on your machine</a><a href="#learn">Query the data</a><a href="#explain">Learn the method</a><a href="#contribute">Contribute a result</a><a href="#guide">Guide</a></div></details>
   </nav>
   <span class="spacer"></span>
   <input id="q" class="search" placeholder="goal id, s497…" aria-label="Search: a goal id opens its signature, s and a session number opens its replay">
@@ -40,10 +40,10 @@
   <main id="main" tabindex="-1"><div id="view"><p class="status">Warming up…</p></div></main>
   <footer>
     <div><b>HotGoals</b> · release <span id="relid">v1.0-review</span><span id="ver" hidden></span> · <span id="footmachines">machines on the Machines pages</span> · temperatures are the hottest reported sensor unless stated.</div>
-    <div>Every number is read from the released files; the <a href="#verify">Verification</a> page checks them. Words follow the <a href="#glossary">glossary</a>. Code MIT, data CC BY 4.0.</div>
+    <div><a href="#verify">Verify file integrity, inspect build checks and recompute selected results.</a> Words follow the <a href="#glossary">glossary</a>. Code MIT, data CC BY 4.0.</div>
   </footer>
 </div>
 <script type="module" src="assets/js/haze.js?v=4"></script>
-<script type="module" src="assets/js/app.js?v=30"></script>
+<script type="module" src="assets/js/app.js?v=31"></script>
 </body>
 </html>

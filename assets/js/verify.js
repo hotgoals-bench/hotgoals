@@ -1,11 +1,11 @@
 // Verification engine: recomputes exposure from the released traces and checks the data, in the reader's browser.
-import { S, json, loadTrace, rawOf, loadSessions, sum, median, quantile, fmt, esc, af, teg, score, leaderboardRows } from './core.js';
+import { S, json, loadTrace, rawOf, loadSessions, sum, median, quantile, fmt, esc, af, teg, tegRef, TEG_RULE, score, leaderboardRows } from './core.js';
 
 async function sha256(buf) { const h = await crypto.subtle.digest('SHA-256', buf); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join(''); }
 
 export async function runVerification(root, ui) {
   root.innerHTML = ui.head('Verify', 'Recompute it yourself', 'This page reloads the released files, integrates the temperature traces again and tests the data against its own rules, in your browser and without sending anything. A red line is a finding and says exactly what failed.') +
-    `<p class="status">These checks run on the characterisation dataset in its first export (see the note on its pages). The campaign files, their manifest and the release gates are checked in the panel above.</p><div class="controls"><button class="primary" id="go">Run all checks</button><label>Goals to recompute from traces<select id="ns"><option value="100">100</option><option value="400" selected>400</option><option value="100000">all</option></select></label><button id="rep" disabled>Download report</button><span class="status" id="prog"></span></div><div id="sum"></div><div class="panel" id="list"></div>`;
+    `<p class="status">${S.consts?.export === 'final' ? `These checks run on the characterization dataset, final export${S.consts.export_date ? ` of ${esc(S.consts.export_date)}` : ''} (build check C1 in data/manifest.json).` : 'These checks run on the characterization dataset in its first export.'} The campaign files and their checksums are checked in <a href="#verify" onclick="document.getElementById('camp-check')?.scrollIntoView();return false">the campaign file check</a>.</p><div class="controls"><button class="primary" id="go">Run all checks</button><label>Goals to recompute from traces<select id="ns"><option value="100">100</option><option value="400" selected>400</option><option value="100000">all</option></select></label><button id="rep" disabled>Download report</button><span class="status" id="prog"></span></div><div id="sum"></div><div class="panel" id="list"></div>`;
   const list = root.querySelector('#list'), prog = root.querySelector('#prog'), report = [];
   const add = (status, title, detail, value = '') => { report.push({ status, title, detail, value }); list.insertAdjacentHTML('beforeend', `<div class="check"><div class="icon ${status}">${status === 'ok' ? '✔' : status === 'fail' ? '✘' : '●'}</div><div><b>${esc(title)}</b><br><small class="status">${detail}</small></div><div class="${status}"><b>${value}</b></div></div>`); };
   const go = async () => {
@@ -26,19 +26,23 @@ export async function runVerification(root, ui) {
 
       // 3 recompute TEG from the traces
       step('recomputing exposure from traces…');
-      const n = +root.querySelector('#ns').value, sample = K.filter(g => g.trace).sort((a, b) => a.id - b.id).filter((_, i, a) => i % Math.max(1, Math.floor(a.length / n)) === 0).slice(0, n);
-      const diffs = [], off = []; let done = 0;
-      // traces fetched twelve at a time instead of one after another
+      // every eligible goal is counted: tested, skipped (with the reason) or failed; nothing is dropped silently
+      const n = +root.querySelector('#ns').value, elig = K.filter(g => g.teg != null).sort((a, b) => a.id - b.id);
+      const sample = elig.filter((_, i, a) => i % Math.max(1, Math.floor(a.length / n)) === 0).slice(0, n);
+      const TOL = 1e-6, within = (x, ref) => Math.abs(x - ref) <= TOL * Math.max(1, Math.abs(ref));
+      const off = [], skip = { 'no trace file': 0, 'no execution window': 0 }; let tested = 0, maxAbs = 0, res = 'the 1 s traces';
       const trs = new Map();
-      for (let i = 0; i < sample.length; i += 12) { const part = sample.slice(i, i + 12); (await Promise.all(part.map(g => loadTrace(g.id)))).forEach((t, k) => trs.set(part[k].id, t)); step(`recomputing exposure from traces… ${Math.min(i + 12, sample.length)}/${sample.length}`); }
+      for (let i = 0; i < sample.length; i += 12) { const part = sample.slice(i, i + 12); (await Promise.all(part.map(g => g.trace ? loadTrace(g.id) : null))).forEach((t, k) => trs.set(part[k].id, t)); step(`recomputing exposure from traces… ${Math.min(i + 12, sample.length)}/${sample.length}`); }
       for (const g of sample) {
-        const tr = trs.get(g.id); done++;
-        if (!tr || g.teg == null) continue;
-        const rw = rawOf(tr), tb = g.baseline_c ?? tr.baseline_c ?? C.baseline_c;
-        const r = rw ? teg(rw.ts, rw.T, { from: tr.exec[0], to: tr.exec[1], tb }) : teg(tr.t, tr.z1, { from: tr.exec[0], to: tr.exec[1], tb });
-        const d = Math.abs(r.teg - g.teg) / Math.max(10, Math.abs(g.teg)); diffs.push(d); if (d > 0.02) off.push(g.id);
+        const tr = trs.get(g.id);
+        if (!tr) { skip['no trace file']++; continue; }
+        if (!tr.exec) { skip['no execution window']++; continue; }
+        const rw = rawOf(tr), tb = g.baseline_c ?? tr.baseline_c ?? C.baseline_c; if (rw) res = 'the raw-resolution traces where released, otherwise the 1 s traces';
+        const r = rw ? tegRef(rw.ts, rw.T, { from: tr.exec[0], to: tr.exec[1], tb }) : tegRef(tr.t, tr.z1, { from: tr.exec[0], to: tr.exec[1], tb });
+        tested++; maxAbs = Math.max(maxAbs, Math.abs(r.teg - g.teg)); if (!within(r.teg, g.teg)) off.push(g.id);
       }
-      add(off.length ? 'fail' : diffs.length ? 'ok' : 'pending', 'TEG recomputed from the raw-resolution traces', `For ${fmt(diffs.length)} goals, the trapezoid integral with the ${C.max_gap_s} s gap rule over the execution window, compared with the stored TEG (within 2%, or 10 eq. s). Median difference ${fmt(100 * (median(diffs) ?? 0), 3)}%.${off.length ? ' Differ: ' + off.slice(0, 15).join(', ') : ''}`, diffs.length ? `${diffs.length - off.length}/${diffs.length}` : 'no traces');
+      const nskip = Object.values(skip).reduce((a, b) => a + b, 0), why = Object.entries(skip).filter(([, v]) => v).map(([k, v]) => `${v} ${k}`).join(', ');
+      add(off.length ? 'fail' : tested ? 'ok' : 'pending', 'TEG recomputed from the released traces', `${fmt(sample.length)} goals drawn from ${fmt(elig.length)} with a stored TEG: ${tested} tested, ${nskip} skipped${why ? ` (${why})` : ''}, ${off.length} failed. Rule ${TEG_RULE}: trapezoid of AF(T) minus AF(baseline) over intervals whose midpoint lies in the execution window, intervals longer than ${C.max_gap_s} s left out, Boltzmann constant 8.617333262e-5 eV/K, integrated on ${res}. Pass when the difference is at most 1e-6 of the stored value (floor 1e-6 eq. s); largest difference here ${maxAbs.toExponential(2)} eq. s.${off.length ? ' Differ: ' + off.slice(0, 15).join(', ') : ''}`, tested ? `${tested - off.length}/${tested}` : 'no traces');
 
       // 4 signature consistency
       // the start is the latest reading at or before dispatch and the peak the highest reading inside the window, so a goal
@@ -70,7 +74,7 @@ export async function runVerification(root, ui) {
       if (ses?.rows?.length) { const neg = ses.rows.filter(r => r.done > r.goals || r.succ > r.done); add(neg.length ? 'fail' : 'ok', 'Schedule counts are consistent', `Successful ≤ completed ≤ goals in each of ${ses.rows.length} pause sessions.`, neg.length ? neg.length + ' odd' : 'consistent'); }
 
       // 10 published numbers
-      const P = S.values, live = { nTasksAll: new Set(K.map(g => g.task)).size, nSetupsPaper: new Set(K.map(g => g.model + '|' + g.engine)).size };
+      const P = S.values, live = { nTasksAll: new Set(K.map(g => g.task)).size, nSetupsPaper: new Set(K.map(g => `${g.model}|${g.precision}|${g.engine}`)).size };   // a setup is model, precision and engine
       const keys = Object.keys(live).filter(k => P[k] != null);
       if (keys.length) { const badk = keys.filter(k => +String(P[k]).replace(/,/g, '') !== live[k]); add(badk.length ? 'fail' : 'ok', 'Published counts reproduce', keys.map(k => `${k}: paper ${P[k]}, here ${live[k]}`).join(' · '), `${keys.length - badk.length}/${keys.length}`); }
       else add('pending', 'Published counts reproduce', 'paper_values.json is added by the release build.', 'skipped');
