@@ -1,0 +1,23 @@
+{
+ "package": "hotgoals-workloads",
+ "version": "1.0.0rc4",
+ "task_schema": "hgwc-task/2",
+ "fingerprint": "4f07c56549f6b63ee6a742f1ff879ad0e3a49e2f47ee463165e3a63fe09406f6",
+ "suites": {
+  "common": "7b8c74f7b91ebecb",
+  "function_calling": "b24ef712f36e9dc6"
+ },
+ "catalog_path": "hotgoals_workloads/data/catalog.jsonl",
+ "url": null,
+ "ref": null,
+ "counts": {
+  "entries": 107,
+  "runnable_checked": 68,
+  "runnable_heat_only": 11,
+  "historical": 28,
+  "matched": 53,
+  "modified": 6,
+  "unestablished": 48
+ },
+ "files_checked": 132
+}

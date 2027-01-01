@@ -15,6 +15,8 @@ The configuration lives outside the repository (it holds machine paths, which ne
   scope: /path/to/cost_scope.csv
   interrupted: /path/to/guard_stopped_goals.csv
   characterisation: /path/to/char_export        # the analysis export of the characterization studies (final method)
+  workloads: /path/to/hotgoals-workloads         # the extracted workload package, for the Workload Catalog page
+  workloads_url: https://github.com/...          # optional: set only once the package repository is public (turns the download buttons on)
   headless_python: /path/to/venv/bin/python   # a Python with playwright, for the 2 theme check of every route
 
 Stops at the first failure. Publishing is automatic: a push to main runs the submissions workflow, which rebuilds the
@@ -83,8 +85,11 @@ def main():
     run("build the site data with every gate", build, log)
     if cfg.get("characterisation"):
         run("characterization studies from the final export (its parity refuses on any difference)", [py, "scripts/build_characterisation.py", "--export", cfg["characterisation"], "--site", "site"], log)
+    if cfg.get("workloads"):
+        run("workload catalog from the package (every file checked against its manifest)", [py, "scripts/build_catalog.py", "--package", cfg["workloads"], "--site", "site"]
+            + (["--url", cfg["workloads_url"]] if cfg.get("workloads_url") else []) + (["--ref", cfg["workloads_ref"]] if cfg.get("workloads_ref") else []), log)
     run("anonymity and gate check", [py, "scripts/check_release.py"] + (["--no-git"] if a.no_git else []), log)
-    run("tests", [py, "-m", "pytest", "-q", "tests/test_site_static.py", "tests/test_reproduce.py", "tests/test_run_local.py", "tests/test_export_calls.py", "tests/test_validate_submission.py", "tests/test_characterisation.py", "tests/test_suite_fingerprint.py"], log)
+    run("tests", [py, "-m", "pytest", "-q", "tests/test_site_static.py", "tests/test_reproduce.py", "tests/test_run_local.py", "tests/test_export_calls.py", "tests/test_validate_submission.py", "tests/test_characterisation.py", "tests/test_suite_fingerprint.py", "tests/test_catalog.py"], log)
     if not a.skip_headless and cfg.get("headless_python"):
         run("every route in both themes (headless)", [cfg["headless_python"], "tests/test_site.py", "site"], log)
     if pathlib.Path(ROOT / "submissions").exists():

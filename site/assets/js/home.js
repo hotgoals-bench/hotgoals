@@ -20,7 +20,7 @@ const FINDINGS = () => [
     text: `Of ${f(K('thrSilentAgN'), 0)} agentic executions that stayed below 85 °C, ${f(K('thrSilentAgCycPosN'), 0)} exhibited measurable thermal cycling.`, href: '#signatures', link: 'Inspect thermal signatures' },
 ].filter(Boolean);
 const PARTS = [
-  ['Benchmark', 'Workload catalog', 'Tasks, workflows and verification rules', '#tasks'],
+  ['Benchmark', 'Workload catalog', 'Download, run and check the same tasks, with their measurements', '#catalog'],
   ['Measurement', 'Six observation levels', 'From a whole session down to one model call', '#observe'],
   ['Accounting', 'HeatSpan', 'Continuous exposure and cycling, reconciled across goals', '#boundaries'],
   ['Data', 'Traces and replays', 'Downloadable records with checksums', '#data'],
