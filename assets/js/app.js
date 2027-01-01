@@ -10,6 +10,7 @@ import { replayView } from './replay.js';
 import { homePage } from './home.js';
 import { accountsPage } from './accounts.js';
 import { observe } from './observe.js';
+import { catalogView, workloadView } from './catalog.js';
 import { decide, pareto, tray, pinButton, wirePins } from './decide.js';
 import { contributeV2, community } from './community.js';
 import { profiles, objectives, contribute, verificationTop, datasetCard, sessionChecks, explain, reproduce, runLocal } from './phase3.js';
@@ -202,7 +203,7 @@ async function tasksView(arg) {
       '<h2>Goals</h2>' + goalTable(gs);
     sortable(); return;
   }
-  view().innerHTML = head('Tasks', 'Exactly what was measured', `HotGoals ${esc(ver?.suite)} (fingerprint <code>${esc(ver?.fingerprint)}</code>): ${T.length} tasks with their catalog prompts, tools and success rules (the questions as written in the catalog; the prompts and answers of individual executions are not released). Numbers are comparable only within one fingerprint.`) +
+  view().innerHTML = head('Tasks', 'Exactly what was measured', `<a href="#catalog">The Workload Catalog</a> holds every task as a runnable, checked definition with its measurements; this page is the suite exactly as the campaign ran it. HotGoals ${esc(ver?.suite)} (fingerprint <code>${esc(ver?.fingerprint)}</code>): ${T.length} tasks with their catalog prompts, tools and success rules (the questions as written in the catalog; the prompts and answers of individual executions are not released). Numbers are comparable only within one fingerprint.`) +
     `<div class="controls"><label>Search<input id="q" placeholder="task, type, prompt…" size="34"></label></div><div id="out"></div>`;
   const render = () => { const q = $('q').value.toLowerCase();
     const rows = T.filter(t => JSON.stringify(t).toLowerCase().includes(q));
@@ -472,7 +473,7 @@ function charBanner(p, arg) {
   window.addEventListener('hashchange', () => { document.body.classList.remove('navopen'); b.setAttribute('aria-expanded', false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('navopen'); }); })();
 
-const ROUTES = { home, tasks: tasksView, task: tasksView, leaderboard: async a => { const ch = a === 'characterisation' || a === 'earlier'; await cLeaderboard(ch ? 'earlier' : a, leaderboard); popBar('leaderboard', ch); }, row: a => rowView(decodeURIComponent(a)),
+const ROUTES = { home, tasks: tasksView, task: tasksView, catalog: a => catalogView(view(), a, { head, table, cards, sortable }), workload: a => workloadView(view(), a, { head, table, cards, sortable }), leaderboard: async a => { const ch = a === 'characterisation' || a === 'earlier'; await cLeaderboard(ch ? 'earlier' : a, leaderboard); popBar('leaderboard', ch); }, row: a => rowView(decodeURIComponent(a)),
   compare: pop('compare', cCompare, compare), levers: a => go('compare/characterisation' + (a ? '/' + a : '')),
   goals: pop('goals', a => cGoals(a, '#goals/characterisation'), goals), egoals: () => go('goals/characterisation'), goal: async a => { if (!(await cGoal(a))) await goal(a); },
   signatures: pop('signatures', cSignatures, signatures), esignatures: a => go('signatures/characterisation' + (a ? '/' + a : '')), glossary: glossaryView, study: async () => { studyHub(); const el = document.createElement('section'); el.innerHTML = '<h2>Findings from the characterization dataset</h2>'; const box = document.createElement('div'); el.append(box); view().append(el); await earlierHome(box); }, retries, heatmap, schedules, physics,
@@ -486,7 +487,7 @@ const ROUTES = { home, tasks: tasksView, task: tasksView, leaderboard: async a =
   sessions: sessionsPage, sets: setsPage, firmware: firmwarePage, walkthroughs,
   profiles, objectives, contribute: contributeV2, community, explain, reproduce, run: runLocal,
   learn: async () => { await learnView(view(), { head, table, sortable }); const e = view().querySelector('.eyebrow'), h = view().querySelector('h1'); if (e) e.textContent = 'Query the data'; if (h && /learn/i.test(h.textContent)) h.textContent = 'Query the released data with SQL'; }, science: async () => { await science(); view().insertAdjacentHTML('beforeend', sessionChecks()); }, guide, data: async () => { await data(); addTop(await dataTop()); addTop(await datasetCard()); } };
-const NAV_OF = { row: 'leaderboard', goal: 'goals', task: 'tasks', levers: 'compare', machine: 'readings' };
+const NAV_OF = { row: 'leaderboard', goal: 'goals', task: 'tasks', workload: 'catalog', levers: 'compare', machine: 'readings' };
 // route tokens: a slow earlier page must never leave its content or its errors on the current route
 let routeSeq = 0, routeDone = 0;
 async function route() {

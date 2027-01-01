@@ -64,10 +64,16 @@
      "purpose": "Every goal with its outcome, temperatures, exposure and cycling."
     },
     {
-     "route": "tasks",
+     "route": "catalog",
      "title": "Workload catalog",
      "kind": "verifies",
-     "purpose": "Exactly what each task asks and how it is verified."
+     "purpose": "Every task as a versioned definition: whether it can be run and checked, its measurements, and how to reproduce it."
+    },
+    {
+     "route": "tasks",
+     "title": "Suite as run",
+     "kind": "verifies",
+     "purpose": "The campaign suite exactly as it ran: prompts, tools and success rules."
     },
     {
      "route": "signatures",
