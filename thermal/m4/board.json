@@ -1,7 +1,7 @@
 {
- "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine MAC (Mac16,10) \u00b7 thermal_laws_v1.10",
+ "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine Apple M4 \u00b7 thermal_laws_v1.10",
  "machines": [
-  "MAC (Mac16,10)"
+  "Apple M4"
  ],
  "sessions": 12,
  "goals": 114,
@@ -21,7 +21,7 @@
    },
    "cells": [
     "<a href='thermal_session_1.html'>1</a>",
-    "MAC (Mac16,10)",
+    "Apple M4",
     "TinyLlama 1B GGUF",
     "4",
     "2",
@@ -38,9 +38,9 @@
     "<span style='color:#ef4b55'>8</span>"
    ],
    "totals": {
-    "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine MAC (Mac16,10) \u00b7 thermal_laws_v1.10",
+    "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine Apple M4 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "MAC (Mac16,10)"
+     "Apple M4"
     ],
     "sessions": 1,
     "goals": 2,
@@ -61,7 +61,7 @@
    },
    "cells": [
     "<a href='thermal_session_2.html'>2</a>",
-    "MAC (Mac16,10)",
+    "Apple M4",
     "TinyLlama 1B GGUF",
     "4",
     "2",
@@ -78,9 +78,9 @@
     "<span style='color:#ef4b55'>12</span>"
    ],
    "totals": {
-    "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine MAC (Mac16,10) \u00b7 thermal_laws_v1.10",
+    "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine Apple M4 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "MAC (Mac16,10)"
+     "Apple M4"
     ],
     "sessions": 1,
     "goals": 2,
@@ -101,7 +101,7 @@
    },
    "cells": [
     "<a href='thermal_session_3.html'>3</a>",
-    "MAC (Mac16,10)",
+    "Apple M4",
     "TinyLlama 1B GGUF",
     "86",
     "38",
@@ -118,9 +118,9 @@
     "<span style='color:#ef4b55'>228</span>"
    ],
    "totals": {
-    "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine MAC (Mac16,10) \u00b7 thermal_laws_v1.10",
+    "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine Apple M4 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "MAC (Mac16,10)"
+     "Apple M4"
     ],
     "sessions": 1,
     "goals": 38,
@@ -141,7 +141,7 @@
    },
    "cells": [
     "<a href='thermal_session_4.html'>4</a>",
-    "MAC (Mac16,10)",
+    "Apple M4",
     "TinyLlama 1B GGUF",
     "67",
     "6",
@@ -158,9 +158,9 @@
     "<span style='color:#ef4b55'>42</span>"
    ],
    "totals": {
-    "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine MAC (Mac16,10) \u00b7 thermal_laws_v1.10",
+    "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine Apple M4 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "MAC (Mac16,10)"
+     "Apple M4"
     ],
     "sessions": 1,
     "goals": 6,
@@ -181,7 +181,7 @@
    },
    "cells": [
     "<a href='thermal_session_5.html'>5</a>",
-    "MAC (Mac16,10)",
+    "Apple M4",
     "TinyLlama 1B GGUF",
     "102",
     "9",
@@ -198,9 +198,9 @@
     "<span style='color:#3fb950'>0</span>"
    ],
    "totals": {
-    "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine MAC (Mac16,10) \u00b7 thermal_laws_v1.10",
+    "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine Apple M4 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "MAC (Mac16,10)"
+     "Apple M4"
     ],
     "sessions": 1,
     "goals": 9,
@@ -221,7 +221,7 @@
    },
    "cells": [
     "<a href='thermal_session_6.html'>6</a>",
-    "MAC (Mac16,10)",
+    "Apple M4",
     "TinyLlama 1B GGUF",
     "16",
     "3",
@@ -238,9 +238,9 @@
     "<span style='color:#ef4b55'>12</span>"
    ],
    "totals": {
-    "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine MAC (Mac16,10) \u00b7 thermal_laws_v1.10",
+    "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine Apple M4 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "MAC (Mac16,10)"
+     "Apple M4"
     ],
     "sessions": 1,
     "goals": 3,
@@ -261,7 +261,7 @@
    },
    "cells": [
     "<a href='thermal_session_7.html'>7</a>",
-    "MAC (Mac16,10)",
+    "Apple M4",
     "TinyLlama 1B GGUF",
     "80",
     "6",
@@ -278,9 +278,9 @@
     "<span style='color:#ef4b55'>36</span>"
    ],
    "totals": {
-    "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine MAC (Mac16,10) \u00b7 thermal_laws_v1.10",
+    "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine Apple M4 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "MAC (Mac16,10)"
+     "Apple M4"
     ],
     "sessions": 1,
     "goals": 6,
@@ -301,7 +301,7 @@
    },
    "cells": [
     "<a href='thermal_session_8.html'>8</a>",
-    "MAC (Mac16,10)",
+    "Apple M4",
     "TinyLlama 1B GGUF",
     "49",
     "12",
@@ -318,9 +318,9 @@
     "<span style='color:#ef4b55'>73</span>"
    ],
    "totals": {
-    "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine MAC (Mac16,10) \u00b7 thermal_laws_v1.10",
+    "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine Apple M4 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "MAC (Mac16,10)"
+     "Apple M4"
     ],
     "sessions": 1,
     "goals": 12,
@@ -341,7 +341,7 @@
    },
    "cells": [
     "<a href='thermal_session_9.html'>9</a>",
-    "MAC (Mac16,10)",
+    "Apple M4",
     "TinyLlama 1B GGUF",
     "67",
     "6",
@@ -358,9 +358,9 @@
     "<span style='color:#ef4b55'>36</span>"
    ],
    "totals": {
-    "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine MAC (Mac16,10) \u00b7 thermal_laws_v1.10",
+    "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine Apple M4 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "MAC (Mac16,10)"
+     "Apple M4"
     ],
     "sessions": 1,
     "goals": 6,
@@ -381,7 +381,7 @@
    },
    "cells": [
     "<a href='thermal_session_10.html'>10</a>",
-    "MAC (Mac16,10)",
+    "Apple M4",
     "TinyLlama 1B GGUF",
     "86",
     "6",
@@ -398,9 +398,9 @@
     "<span style='color:#ef4b55'>36</span>"
    ],
    "totals": {
-    "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine MAC (Mac16,10) \u00b7 thermal_laws_v1.10",
+    "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine Apple M4 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "MAC (Mac16,10)"
+     "Apple M4"
     ],
     "sessions": 1,
     "goals": 6,
@@ -421,7 +421,7 @@
    },
    "cells": [
     "<a href='thermal_session_11.html'>11</a>",
-    "MAC (Mac16,10)",
+    "Apple M4",
     "TinyLlama 1B GGUF",
     "58",
     "12",
@@ -438,9 +438,9 @@
     "<span style='color:#ef4b55'>73</span>"
    ],
    "totals": {
-    "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine MAC (Mac16,10) \u00b7 thermal_laws_v1.10",
+    "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine Apple M4 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "MAC (Mac16,10)"
+     "Apple M4"
     ],
     "sessions": 1,
     "goals": 12,
@@ -461,7 +461,7 @@
    },
    "cells": [
     "<a href='thermal_session_12.html'>12</a>",
-    "MAC (Mac16,10)",
+    "Apple M4",
     "TinyLlama 1B GGUF",
     "176",
     "12",
@@ -478,9 +478,9 @@
     "<span style='color:#ef4b55'>73</span>"
    ],
    "totals": {
-    "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine MAC (Mac16,10) \u00b7 thermal_laws_v1.10",
+    "header": "store paper3-m4 \u00b7 schema 148 \u00b7 machine Apple M4 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "MAC (Mac16,10)"
+     "Apple M4"
     ],
     "sessions": 1,
     "goals": 12,

@@ -79,6 +79,21 @@ async function crossSection(host, L) {
     </div>`;
 }
 
+// one card per machine (campaign_site.yaml machines, via readings.json) with its thermal board numbers; new machines
+// appear here, in the menu and on their own page as soon as they are listed there and their pages are released
+async function machinesRow(host) {
+  const r = await getJSON(D + 'readings.json').catch(() => null), ms = r?.machines || [];
+  if (!ms.length || !host) return;
+  const boards = await Promise.all(ms.map(m => getJSON(`thermal/${m.key}/board.json`).catch(() => null)));
+  const n = x => x == null ? '—' : f(x, Number.isInteger(x) ? 0 : 1);
+  host.innerHTML = `<h2>${ms.length === 1 ? 'One machine' : `${ms.length} machines`}, one method</h2>
+    <p class="h5-mcap">The same thermal accounting on every machine, each with its own sensor, sampling rate and idle baseline. ${ms.filter(m => m.depth).map(m => esc(m.name)).join(', ')} ${ms.filter(m => m.depth).length === 1 ? 'is' : 'are'} measured in depth; the others show that the method carries over.</p>
+    <div class="h5-mgrid">${ms.map((m, i) => { const b = boards[i] || {}; return `<a class="h5-m${m.depth ? ' depth' : ''}" href="#machines/${esc(m.key)}">
+      <small>${m.depth ? 'in depth' : 'portability'}</small><b>${esc(m.name)}</b><span>${esc(m.summary || '')}</span>
+      <dl><div><dt>Sessions</dt><dd>${n(b.sessions)}</dd></div><div><dt>Goals</dt><dd>${n(b.goals)}</dd></div><div><dt>Highest peak</dt><dd>${b.peak_c == null ? '—' : n(b.peak_c) + ' °C'}</dd></div></dl>
+      <em>${esc(m.sensor || '')}${m.rate ? ' · ' + esc(m.rate) : ''}</em></a>`; }).join('')}</div>`;
+}
+
 export async function homePage(view) {
   await loadCampaign();
   const par = await getJSON(D + 'parity.json').catch(() => null), L = await getJSON(D + 'landscape.json');
@@ -101,8 +116,10 @@ export async function homePage(view) {
   </section>
   ${nums.length ? `<section class="h5-finds">${nums.map(x => `<a class="h5-find" href="${x.href}"><b>${esc(x.big)}</b><strong>${esc(x.title)}</strong><span>${esc(x.text)}</span><em>${esc(x.link)} →</em></a>`).join('')}</section>` : ''}
   <section class="h5-cross panel" id="h5cross" aria-label="the hottest session as a cross section"></section>
+  <section class="h5-machines" id="h5machines" aria-label="machines"></section>
   <section class="h5-parts"><h2>An open benchmark for thermal sustainability</h2><div>${PARTS.map(([k, t, d, h]) => `<a href="${h}"><small>${k}</small><b>${t}</b><span>${d}</span></a>`).join('')}</div></section>
   <p class="h5-status">${[m.release ? `Release ${esc(m.release)}` : null, `${C.goals.length} campaign goals · ${sessions} sessions · ${cfgs.size} ranked configurations${stopped ? ` · ${stopped} interrupted configuration${stopped > 1 ? 's' : ''}` : ''}`, m.heatspan_version ? `HeatSpan ${esc(m.heatspan_version)}` : null, par?.pass ? 'paper parity passed' : null].filter(Boolean).join(' · ')} · <a href="#verify">verify the files</a> · <a href="#run">run it on your machine</a> · <a href="#contribute">contribute a result</a></p>`;
+  machinesRow($('h5machines')).catch(e => console.error(e));
   const stage = $('h5stage'), c = $('h5c');
   if (L && c) { const draw = () => { if (c.isConnected) ridges(c, L); }; draw(); new ResizeObserver(draw).observe(c); crossSection($('h5cross'), L).catch(e => console.error(e)); }
   stage.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const flat = b.dataset.v === '2d'; stage.classList.toggle('flat', flat); stage.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x === b)); const h = $('h5hint'); if (h) h.textContent = flat ? 'one ridge per session, oldest at the back · switch to 3D to turn the view' : 'drag to turn · double click a ridge to open its replay'; });
