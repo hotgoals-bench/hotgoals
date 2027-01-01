@@ -60,14 +60,14 @@ export function scatter({ points = [], lines = [], bands = [], hlines = [], xlog
   return s + '</svg>';
 }
 
-// a temperature curve coloured by temperature (segments on the inferno ramp)
+// a temperature curve colored by temperature (segments on the inferno ramp)
 export function heatCurve(t, T, X, Y, lo, hi, width = 2.2) {
   let s = '';
   for (let i = 1; i < t.length; i++) { if (!Number.isFinite(T[i]) || !Number.isFinite(T[i - 1])) continue; s += `<line x1="${X(t[i - 1]).toFixed(1)}" y1="${Y(T[i - 1]).toFixed(1)}" x2="${X(t[i]).toFixed(1)}" y2="${Y(T[i]).toFixed(1)}" stroke="${heatScale((T[i] + T[i - 1]) / 2, lo, hi)}" stroke-width="${width}" stroke-linecap="round"/>`; }
   return s;
 }
 
-// the goal trace: hottest sensor coloured by temperature, GPU zone, windows shaded, GPU power below
+// the goal trace: hottest sensor colored by temperature, GPU zone, windows shaded, GPU power below
 export function goalTrace(tr, { width = 860, height = 380, thresholds = [80, 90], baseline }) {
   const P = { l: 56, r: 56, t: 16, b: 40 }, split = 0.68, H1 = (height - P.t - P.b) * split, H2 = (height - P.t - P.b) * (1 - split) - 14;
   const t = tr.t, z1 = tr.z1, z6 = tr.z6 || [], p = tr.p || [];
@@ -101,7 +101,7 @@ export function radar(labels, series, { size = 300 } = {}) {
   return s + '</svg>';
 }
 
-// a small sparkline of a temperature curve, coloured by temperature
+// a small sparkline of a temperature curve, colored by temperature
 export function spark(t, T, lo, hi, { width = 220, height = 60 } = {}) {
   if (!t?.length) return '';
   const X = scaleFn(0, Math.max(...t), 2, width - 2, false), Y = scaleFn(lo, hi, height - 2, 2, false);

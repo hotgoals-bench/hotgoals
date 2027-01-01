@@ -13,12 +13,16 @@ submissions/<submission-id>/
 
 `<submission-id>` is lower case letters, digits and dashes, for example `rtx4090-qwen3-4b-fp8-quick-1`.
 
+## Before you open a pull request
+
+Public submissions are visible in repository history. Omit contact details, identifying paths, host names and private workload content. The validator refuses a `contributor.contact` field, e-mail addresses and home directory paths in any text file, so run it locally before you push.
+
 ## submission.json
 
 ```json
 {
   "schema": "hotgoals-submission/1",
-  "contributor": {"name": "shown on the result, optional", "contact": "optional, never published"},
+  "contributor": {"name": "shown on the result, optional; a handle is enough"},
   "machine": {"name": "RTX 4090 desktop", "accelerator": "NVIDIA RTX 4090", "cpu": "...", "memory_gb": 64,
               "cooling": "air, three fans", "os": "Ubuntu 24.04", "firmware": "...", "driver": "..."},
   "software": {"engine": "vLLM", "engine_version": "...", "model": "Qwen3 4B", "model_revision": "...",
@@ -60,9 +64,9 @@ A submission is **refused** when any check fails; the validator lists every reas
 |---|---|---|
 | submitted | the pull request exists; nothing is confirmed yet | opening the pull request |
 | recalculated | every check above passed: our tool reproduces the numbers from the submitter's own readings | the validator, automatically |
-| reproduced | a second contributor, on the same accelerator, configuration and suite, got a recalculated result within the stated tolerance (TESG and TCSG within 25%, success rate within 5 points) | the community build, automatically |
+| within tolerance | another recalculated submission with the same comparable method (accelerator, model and revision, precision, engine, suite name, version and workflow, sensor and sampling) and different recordings lies within the stated tolerance (TESG and TCSG within 25%, success rate within 5 points); agreement, not proof of independence | the community build, automatically |
 
-Recalculated confirms the arithmetic and the method, not the hardware: a maintainer cannot rerun your machine. That is
-what a second, independent submission is for.
+The validator recomputes reported metrics from supplied recordings. Hardware identity, workload execution and verdict
+provenance require separate evidence.
 
 Outside results are shown in their own section, with their label, and never mixed into the campaign ranking.

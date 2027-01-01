@@ -108,7 +108,7 @@ def _ratio(a, b):
 
 
 def test_theme_contrast():
-    """Every text colour against every background in both themes: at least 4.5:1 (WCAG AA for body text)."""
+    """Every text color against every background in both themes: at least 4.5:1 (WCAG AA for body text)."""
     css = (SITE / "assets/atlas.css").read_text()
     dark = _tokens(css.split(":root,html:not(.light){", 1)[1].split("}", 1)[0])
     light = _tokens(css.split(":root.light,html.light{", 1)[1].split("}", 1)[0])

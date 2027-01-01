@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Characterisation studies for the site, from the analysis export (HeatSpan 1.2.1, firmware baselines, 85 and 92 C).
+"""Characterization studies for the site, from the analysis export (HeatSpan 1.2.1, firmware baselines, 85 and 92 C).
 
   python3 scripts/build_characterisation.py --export /path/to/char_export --site site
 
 Reads goals.csv, attempts.csv, traces_1s.csv.gz, session_accounts.csv, session_goal_accounts.csv, boundaries.json and
-parity.csv, and writes the site's characterisation files: data/goals.json (twelve signature entries per goal),
+parity.csv, and writes the site's characterization files: data/goals.json (twelve signature entries per goal),
 data/traces/g<id>.json (1 s reference trace around each goal), data/characterisation/*.json (session accounts),
 data/paper_values.json (from the campaign build's keys.json) and a
 fresh data/manifest.json. It refuses (writes nothing) when the export's own parity has a recomputed key that differs.
@@ -67,7 +67,7 @@ def main():
     if bad:
         for p in bad[:20]:
             print(f"  parity: {p['key']} paper {p['paper']} files {p['from_files']}")
-        sys.exit(f"characterisation parity failed for {len(bad)} keys: nothing written")
+        sys.exit(f"characterization parity failed for {len(bad)} keys: nothing written")
     recomputed = sum(p["status"] == "recomputed" for p in par)
     G = list(csv.DictReader(open(X / "goals.csv", newline="")))
     A = defaultdict(list)
@@ -119,18 +119,18 @@ def main():
     sg = [{k: num(v) for k, v in r.items()} for r in csv.DictReader(open(X / "session_goal_accounts.csv", newline=""))]
     (cdir / "session_accounts.json").write_text(json.dumps({"rows": sa, "goals": sg}, separators=(",", ":"), allow_nan=False))
     shutil.copyfile(X / "parity.csv", cdir / "parity.csv")
-    # paper values for the characterisation pages: the public keys the campaign build wrote from the current values file
+    # paper values for the characterization pages: the public keys the campaign build wrote from the current values file
     kj = data / "campaign" / "keys.json"
     if kj.exists():
         (data / "paper_values.json").write_text(kj.read_text())
-    # fresh manifest of the characterisation files (the campaign has its own)
+    # fresh manifest of the characterization files (the campaign has its own)
     files = []
     for p in sorted(data.rglob("*")):
         rel = p.relative_to(site)
         if p.is_file() and rel.parts[1] not in ("campaign", "community", "reproduce") and p.name != "manifest.json":
             files.append({"path": str(rel), "sha256": hashlib.sha256(p.read_bytes()).hexdigest()})
-    (data / "manifest.json").write_text(json.dumps({"release": "characterisation, final export", "built_utc": gj["built"],
-        "gates": [{"id": "C1", "name": "Characterisation parity", "what": "paper keys recomputed from the exported files", "pass": True,
+    (data / "manifest.json").write_text(json.dumps({"release": "characterization, final export", "built_utc": gj["built"],
+        "gates": [{"id": "C1", "name": "Characterization parity", "what": "paper keys recomputed from the exported files", "pass": True,
                    "detail": f"{recomputed} keys recomputed, 0 differ"}], "files": files}, indent=1))
     pop = sum(1 for x in rows if not x[-2])
     print(f"characterisation: {len(rows)} goals ({pop} in the population), {ntr} traces, {len(sa)} session accounts, parity {recomputed} keys, 0 differ")

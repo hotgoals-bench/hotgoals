@@ -89,7 +89,7 @@ export async function objectives(arg) {
     const top = gs.filter(g => Number.isFinite(fn(g))).sort((a, b) => fn(b) - fn(a)).slice(0, 15);
     body = `<table class="tbl"><thead><tr><th class="left">Goal</th><th class="left">Task</th><th class="left">Configuration</th><th>${esc(what)}</th><th>Start</th><th class="left">Open</th></tr></thead><tbody>${top.map(g => row(g, fn(g), d, u)).join('')}</tbody></table><p class="status">The 15 campaign goals ranked by ${esc(what.toLowerCase())}; each row links its task, goal page, replay and trace, with the start temperature as the condition it began from.</p>`;
   }
-  $('view').innerHTML = head('Engineering', 'Explore by engineering objective', 'Start from a thermal behaviour and find the goals that show it most strongly. Every result links its task, configuration, trace and conditions.') +
+  $('view').innerHTML = head('Engineering', 'Explore by engineering objective', 'Start from a thermal behavior and find the goals that show it most strongly. Every result links its task, configuration, trace and conditions.') +
     `<div class="pills">${[...OBJ.map(o => [o[0], o[1]]), ['similar', 'Similar energy, different heat']].map(([k, l]) => `<a class="pill${k === sel ? ' on' : ''}" href="#objectives/${k}">${esc(l)}</a>`).join('')}</div><section class="panel">${body}</section>`;
 }
 
@@ -161,8 +161,9 @@ export async function verificationTop() {
     const L = await getJSON(D + 'landscape.json').catch(() => null), cm = await getJSON('data/manifest.json').catch(() => null), ck = L?.checks || {};
     const ex = [];
     if (ck.goal_peaks_checked && ck.goal_peaks_matching < ck.goal_peaks_checked) ex.push(`Landscape: ${ck.goal_peaks_matching} of ${ck.goal_peaks_checked} published goal peaks lie within ${ck.goal_peak_tolerance_c} °C of the replay maximum inside the goal window; ${(ck.goal_peaks_worst || []).map(([d, g]) => `goal ${g} differs by ${d} °C`).join(', ')}. The leaderboard and every cost use the published values; the landscape draws the replay. The rule: a release is refused if any ridge maximum differs from its replay maximum (it does not), and goal peak differences above the tolerance are listed here by goal.`);
-    if (cm?.rehashed?.length) ex.push(`Characterisation manifest: ${cm.rehashed.length} file(s) rehashed after proving every value unchanged (${cm.rehashed.map(r => esc(r.path)).join(', ')}): ${esc(cm.rehashed[0].reason)}.`);
-    ex.push('Characterisation dataset: shown in its first export (earlier baseline and thresholds) until its re-export on HeatSpan 1.2.1; every page that shows it says so.');
+    if (cm?.rehashed?.length) ex.push(`Characterization manifest: ${cm.rehashed.length} file(s) rehashed after proving every value unchanged (${cm.rehashed.map(r => esc(r.path)).join(', ')}): ${esc(cm.rehashed[0].reason)}.`);
+    if (!String(cm?.release || '').includes('final')) ex.push('Characterization dataset: shown in its first export (earlier baseline and thresholds); every page that shows it says so.');
+    const pf = String(cm?.release || '').includes('final') ? 'Session rates and physics tables still read the first export files; those two pages say so.' : null; if (pf) ex.push(pf);
     el.innerHTML = ex.map(x => `<p>${x}</p>`).join('');
   }, 0);
   return `<section class="panel"><h2>Three levels of verification</h2><div class="grid3">
@@ -172,8 +173,8 @@ export async function verificationTop() {
       ${flow([[{ t: 'Snapshot store', sub: 'read only' }], [{ t: 'Export', sub: 'goals, traces, windows' }], [{ t: 'HeatSpan', sub: 'parameter hash fixed' }, { t: 'Verdict rule', sub: 'reviewed, then assessed' }], [{ t: 'Gates G1 to G6', sub: 'tolerance 1e-9', kind: 'check' }], [{ t: 'Release files', sub: 'with manifest', kind: 'out' }, { t: 'Nothing written', sub: 'any gate fails', kind: 'stop' }]], { label: 'verification flowchart' })}
       <h3>Release status, in four parts</h3>
       <div class="scroll"><table class="tbl"><thead><tr><th class="left">Part</th><th class="left">What it establishes</th><th class="left">State</th></tr></thead><tbody>
-        <tr><td class="left"><b>Build parity</b></td><td class="left">the build recomputes the paper's benchmark table, the session accounts and the landscape from the released records and stops on any difference</td><td class="left">${gates ? gates.filter(g => !g.optional).map(g => `${esc(g.id)} ${g.pass ? 'passed' : '<b>failed</b>'}`).join(' · ') : 'not recorded in this build'}</td></tr>
-        <tr><td class="left"><b>Live integrity</b></td><td class="left">the files you are reading are the files the manifest names (SHA-256)</td><td class="left">run the file check in the panel above; it reads the deployed bytes</td></tr>
+        <tr><td class="left"><b>Build parity</b></td><td class="left">the build recomputes the paper's benchmark table, the session accounts and the landscape from the released records and stops on any violation of the published acceptance rules</td><td class="left">${gates ? gates.filter(g => !g.optional).map(g => `${esc(g.id)} ${g.pass ? 'passed' : '<b>failed</b>'}`).join(' · ') : 'not recorded in this build'}</td></tr>
+        <tr><td class="left"><b>Live integrity</b></td><td class="left">the files you are reading are the files the manifest names (SHA-256)</td><td class="left">run <a href="#verify" onclick="document.getElementById('camp-check')?.scrollIntoView();return false">the campaign file check</a>; it reads the deployed bytes</td></tr>
         <tr><td class="left"><b>Release readiness</b></td><td class="left">anonymity of every file and of the repository history, the test suite, every route in both themes; the release command publishes nothing otherwise</td><td class="left">${esc(man.release || '—')}, exported ${esc(String(man.export_date || '—'))}</td></tr>
         <tr><td class="left"><b>Known exceptions</b></td><td class="left">accepted differences, each with its rule</td><td class="left" id="known-ex">loading…</td></tr></tbody></table></div>
       <h3>Where reproducibility ends</h3><p>Prompts, answers, tool payloads, the measurement store and the 20 Hz acquisition are not released. Verdicts are reproducible from the released resolved verdict table and the verifier version only. An anonymised export of the source rows behind each verdict is planned for the dataset release.</p></section>`;
@@ -183,11 +184,14 @@ export async function verificationTop() {
 export async function datasetCard() {
   await loadCampaign();
   const man = C.man || {}, gs = C.goals, scoped = C.goals.some(g => g.in_b != null), ranked = gs.filter(g => (g.population ?? 'campaign') === 'campaign' && inScope(g)), outs = gs.filter(g => (g.population ?? 'campaign') === 'campaign' && !inScope(g)), ill = gs.filter(g => g.population === 'figure');
+  // reconciliation of the scope count with the published rows (computed from the files, never typed)
+  const L = C.lb?.rows || [], inRows = L.reduce((a, r) => a + (r.in_scope_n || 0), 0), rankedCfg = new Set(L.map(r => `${r.model}|${r.precision}`));
+  const nInt = new Set(ranked.map(g => `${g.model}|${g.precision}`).filter(k => !rankedCfg.has(k))).size;
   return `<section class="panel"><h2>Populations and versions</h2><div class="grid3">
-      <div class="card"><b>${scoped ? ranked.length : '—'}</b><small>ranked: comparison campaign goals in scope; these enter the leaderboard</small></div>
+      <div class="card"><b>${scoped ? ranked.length : '—'}</b><small>goals in accounting scope. ${inRows} contribute to ranked rows${ranked.length - inRows ? `; ${ranked.length - inRows} belong to ${nInt === 1 ? 'the configuration' : 'configurations'} stopped by the thermal policy, released but not ranked` : ''}</small></div>
       <div class="card"><b>${scoped ? outs.length : '—'}</b><small>outside the scope: released with their measurements, never ranked</small></div>
-      <div class="card"><b>${ill.length}</b><small>illustrative: characterisation goals used in figures</small></div></div>
-      <p>The characterisation studies are released as their own population. Goals that never started (no model run) are a named category there, without a count.</p>
+      <div class="card"><b>${ill.length}</b><small>illustrative: characterization goals used in figures</small></div></div>
+      <p>The characterization studies are released as their own population. Goals that never started (no model run) are a named category there, without a count.</p>
       <table class="tbl"><tbody><tr><td class="left">Release</td><td class="left">${esc(man.release || '—')}</td></tr><tr><td class="left">Method</td><td class="left">HeatSpan ${esc(man.heatspan_version || '—')}, parameters ${esc(String(man.heatspan_param_hash || '—').slice(0, 12))}</td></tr><tr><td class="left">Dataset</td><td class="left">${esc(man.dataset || '—')}, exported ${esc(man.export_date || '—')}</td></tr><tr><td class="left">Verification</td><td class="left">${man.draft ? 'local draft' : 'every release check passed'}</td></tr></tbody></table></section>`;
 }
 
@@ -245,7 +249,7 @@ export async function reproduce() {
     <section class="panel"><h2>3. Recompute thermal quantities from the released traces</h2><p>Each released session replay holds the 1 s temperature trace and the goal windows. Convert one, run HeatSpan, and compare every goal's exposure and cycling with the released values:</p>
       ${pre('pip install "git+https://github.com/hotgoals-bench/heatspan@dc4b48c"\npython3 scripts/replay_to_heatspan.py --session 497 --out /tmp/s497\nheatspan report --temps /tmp/s497/temps.csv --windows /tmp/s497/windows.csv --baseline-c 43.6 --json /tmp/s497/report.json\npython3 scripts/replay_to_heatspan.py --session 497 --out /tmp/s497 --check /tmp/s497/report.json')}
       <p class="status">Expected last line: <b>38 goals compared: MATCH</b>. Use the baseline of the session's firmware: 43.6 °C after the firmware update, 49.8 °C before (manifest, baselines). Parameter hash ${esc(ph)}.</p></section>
-    <section class="panel"><h2>4. Analyse your own temperature log with HeatSpan</h2>
+    <section class="panel"><h2>4. Analyze your own temperature log with HeatSpan</h2>
       <p>HeatSpan needs two plain CSV files. <b>Temperatures</b>: columns <code>time_s</code> (seconds, increasing) and <code>temp_c</code> (degrees Celsius); an optional <code>zone</code> column takes the hottest zone at each time. <b>Windows</b>: <code>id</code>, <code>start_s</code>, <code>end_s</code>, <code>kind</code> (goal or pause) and <code>success</code> (1, 0 or empty).</p>
       <p><a class="btn" href="data/reproduce/example_temps.csv" download>example_temps.csv</a> <a class="btn" href="data/reproduce/example_windows.csv" download>example_windows.csv</a> <a class="btn" href="data/reproduce/expected.json" download>expected.json</a></p>
       ${pre('heatspan report --temps example_temps.csv --windows example_windows.csv --baseline-c 43.6 --json report.json')}

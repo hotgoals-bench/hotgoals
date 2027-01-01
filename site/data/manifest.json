@@ -1,10 +1,10 @@
 {
- "release": "characterisation, final export",
- "built_utc": "2026-12-31 23:29 UTC",
+ "release": "characterization, final export",
+ "built_utc": "2027-01-01 00:28 UTC",
  "gates": [
   {
    "id": "C1",
-   "name": "Characterisation parity",
+   "name": "Characterization parity",
    "what": "paper keys recomputed from the exported files",
    "pass": true,
    "detail": "224 keys recomputed, 0 differ"
@@ -21,7 +21,7 @@
   },
   {
    "path": "data/goals.json",
-   "sha256": "992f760e6c167cf8248890281772ebafb13c349307016aec040fcb576d4a6ed6"
+   "sha256": "8a996f945eaac61b4c5a2d470f301ad2f59199d21cee04c91b6a5593e23d3c4b"
   },
   {
    "path": "data/lessons.json",

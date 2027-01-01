@@ -25,10 +25,11 @@ export async function cLeaderboard(arg, earlier) {
   const v = document.getElementById('view');
   const tab = arg === 'earlier' ? 'earlier' : 'campaign';
   const tabs = `<div class="hg-tabs" role="tablist"><a href="#leaderboard" class="${tab === 'campaign' ? 'on' : ''}" role="tab">Successful goals</a><a href="#leaderboard/characterisation" class="${tab === 'earlier' ? 'on' : ''}" role="tab">All executions, recorded success</a></div>`;
-  if (tab === 'earlier') { earlier(); v.insertAdjacentHTML('afterbegin', tabs + `<div class="hg-band"><b>The characterisation dataset.</b> The executions of 105 tasks across 8 model and serving configurations, with the pause schedules, the retry runs and the repeat study. It is the data behind the benchmark's thermal findings. Success here comes from the scoring used in the characterisation studies, a different procedure from the verified rescore of the comparison campaign, so this ranking is kept separate.</div>`); return; }
+  if (tab === 'earlier') { earlier(); v.insertAdjacentHTML('afterbegin', tabs + `<div class="hg-band"><b>The characterization dataset.</b> The executions of 105 tasks across 8 model and serving configurations, with the pause schedules, the retry runs and the repeat study. It is the data behind the benchmark's thermal findings. Success here comes from the scoring used in the characterization studies, a different procedure from the verified rescore of the comparison campaign, so this ranking is kept separate.</div>`); return; }
   const L = C.lb; if (!L) { v.innerHTML = head('Leaderboard', 'Campaign data not in this build', 'Run scripts/build_campaign_data.py.'); return; }
   const suites = [...new Set(L.rows.map(r => r.suite))], precs = [...new Set(L.rows.map(r => r.precision))];
-  v.innerHTML = tabs + head('Leaderboard', 'Thermal cost per successful goal', 'One row per model and suite in the verified campaign: the same goals, the same seeded order per round, the same 55 °C start gate (actual start temperatures varied and are reported with every peak) and the same guard policy, three rounds. Each cost per success is the median of the three rounds; in each round it is the cost of every goal in scope, wrong answers and goals without a verdict included, divided by the successful goals of that round; peak columns are the median and 95th percentile over every goal that ran. Differences are read against the repeat spread and the 95% interval in each hover card, never on a single goal.') +
+  v.innerHTML = tabs + head('Leaderboard', 'Thermal cost per successful goal', 'Three rounds · common 55 °C start gate · actual starts vary · failed work included. Columns are measured over goal windows.') +
+    `<details class="hg-how"><summary>How costs are calculated</summary><p>One row per model and suite in the verified campaign: the same goals, the same seeded order per round, the same start gate and guard policy. Each cost per success is the median of the three rounds; in each round it is the cost of every goal in scope, wrong answers and goals without a verdict included, divided by the successful goals of that round. Peak columns are the median and 95th percentile over every goal that ran; actual start temperatures are reported with every peak. Read differences against the repeat spread and the 95% interval in each hover card, never on a single goal. The cost of time between goals is on <a href="#boundaries">the session accounts</a>.</p></details>` +
     provisional() +
     `<div class="controls">${sel('lsuite', 'Suite', { all: 'All suites', ...Object.fromEntries(suites.map(s => [s, s])) }, 'all')}${sel('lwf', 'Workflow', { all: 'Both', linear: 'Single call', agentic: 'Agentic' }, 'all')}${sel('lprec', 'Precision', { all: 'All', ...Object.fromEntries(precs.map(p => [p, p])) }, 'all')}${sel('lsize', 'Model size', { all: 'All sizes', small: 'Up to 8B', large: 'Above 8B' }, 'all')}${sel('lper', 'Divide by', { success: 'Successful goals', completion: 'Completed goals' }, 'success')}${sel('lbnd', 'Boundary', { goal: 'Goal windows', runs: 'Model runs' }, 'goal')}<label class="chk"><input type="checkbox" id="lmore"> All eleven columns</label><button id="ldl">Download CSV</button></div><div id="lout"></div>`;
   const render = () => {
@@ -68,7 +69,7 @@ export async function cLeaderboard(arg, earlier) {
 export async function cGoals(arg, earlierLink = '#goals/characterisation') {
   await loadCampaign();
   const v = $('view'), pre = arg ? decodeURIComponent(arg).split('|') : null;
-  v.innerHTML = head('Goals', 'Every campaign goal', `All ${C.goals.length} campaign goals. Each links to its thermal page and its replay. <a href="${earlierLink}">Executions of the characterisation dataset →</a>`) + provisional() +
+  v.innerHTML = head('Goals', 'Every campaign goal', `All ${C.goals.length} campaign goals. Each links to its thermal page and its replay. <a href="${earlierLink}">Executions of the characterization dataset →</a>`) + provisional() +
     `<div class="controls"><label>Search<input id="gq" placeholder="goal id, task, model…" size="30"></label>${sel('gr', 'Round', { all: 'All', 1: '1', 2: '2', 3: '3' }, 'all')}${sel('go', 'Outcome', { all: 'All', verified: 'Verified', completed: 'Completed only', failed: 'Not completed' }, 'all')}${sel('gh', 'Heat', { all: 'All', h85: 'Above 85 °C', h92: 'Above 92 °C' }, 'all')}</div><p class="status" id="gn"></p><div id="gout"></div>`;
   const render = () => {
     const s = $('gq').value.toLowerCase();
@@ -82,7 +83,7 @@ export async function cGoals(arg, earlierLink = '#goals/characterisation') {
 export function goalTable(gs) {
   const cov = g => g.coverage != null && g.coverage < 0.9;
   return `<div class="scroll"><table><thead><tr>${['Goal', 'Round', 'Setup', 'Suite', 'Task', 'Outcome', 'Start °C', 'Peak °C', 'TEG', 'TCG', 'Energy kJ', 's', 'Open'].map(h => `<th data-sort>${h}</th>`).join('')}</tr></thead><tbody>` +
-    gs.map(g => `<tr><td data-v="${g.id}"><a href="#goal/${g.id}">${g.id}</a></td><td data-v="${g.round}">${g.round}</td><td class="left">${esc(setupOf(g))}</td><td class="left">${esc(g.population === 'figure' ? 'figure example (characterisation)' : g.suite)}</td><td class="left">${esc(g.task)}</td><td class="left" style="color:${OUTCOME[outcomeOf(g)]}">${outcomeLabel(g)}</td>` +
+    gs.map(g => `<tr><td data-v="${g.id}"><a href="#goal/${g.id}">${g.id}</a></td><td data-v="${g.round}">${g.round}</td><td class="left">${esc(setupOf(g))}</td><td class="left">${esc(g.population === 'figure' ? 'figure example (characterization)' : g.suite)}</td><td class="left">${esc(g.task)}</td><td class="left" style="color:${OUTCOME[outcomeOf(g)]}">${outcomeLabel(g)}</td>` +
       `<td data-v="${g.start}" style="background:${tempColor(g.start)}33">${f(g.start, 1)}</td><td data-v="${g.peak}" style="background:${tempColor(g.peak)}33">${f(g.peak, 1)}</td>` +
       (cov(g) ? `<td colspan="2" class="hg-unrel">unreliable (coverage ${f(100 * g.coverage, 0)}%)</td>` : `<td data-v="${g.teg}"${tipAttr(`TEG ${f(g.teg, 2)} eq. s · start ${f(g.start, 1)} °C · ${baselineNote(g)}`)}>${f(g.teg, 1)}</td><td data-v="${g.tcg}">${f(g.tcg, 2)}</td>`) +
       `<td data-v="${g.energy_j}">${f(g.energy_j / 1000, 2)}</td><td data-v="${g.seconds}">${f(g.seconds, 0)}</td><td class="left"><a href="#trace/${g.session}/${g.id}">trace</a> · <a href="#replay/goal/${g.session}/${g.id}">replay</a>${g.page ? ` · <a href="${esc(g.page)}">page</a>` : ''}</td></tr>`).join('') + '</tbody></table></div>';
@@ -162,7 +163,7 @@ export async function traceView(arg) {
   await loadCampaign();
   const v = $('view'), [s0, g0] = (arg || '').split('/').map(Number);
   const sid = s0 || C.figs.fig2_sessions?.[0] || C.sessions[0]?.session;
-  v.innerHTML = head('Trace', 'Metrics explorer', 'The hottest-sensor trace of a session at 1 s, with its goals as blocks coloured by verified outcome. Switch the boundary to see which heat each total counts: the whole session, the goal windows, or only the model runs. Arcs are the rainflow cycles; open half cycles are dashed.') + provisional() +
+  v.innerHTML = head('Trace', 'Metrics explorer', 'The hottest-sensor trace of a session at 1 s, with its goals as blocks colored by verified outcome. Switch the boundary to see which heat each total counts: the whole session, the goal windows, or only the model runs. Arcs are the rainflow cycles; open half cycles are dashed.') + provisional() +
     `<div class="controls">${sel('ts', 'Session', Object.fromEntries(C.sessions.map(s => [s.session, `${s.session} · r${s.round} · ${s.model} ${s.precision} · ${s.suite}`])), sid)}<div class="hg-tabs" id="tb" role="tablist"><a href="#" data-b="session" class="on">Session</a><a href="#" data-b="goal">Goal windows</a><a href="#" data-b="runs">Model runs</a></div></div>
     <div class="panel chart"><div id="tsvg"><p class="status">Loading…</p></div><div class="hg-legend"><span><i style="background:${OUTCOME.verified}"></i>verified goal</span><span><i style="background:${OUTCOME.completed}"></i>completed, not verified</span><span><i style="background:${OUTCOME.failed}"></i>not completed</span><span><i class="hg-scale" style="width:90px;display:inline-block"></i>temperature</span></div></div>
     <div class="cards" id="tcards"></div><div id="tgoal"></div>
@@ -214,21 +215,26 @@ export async function traceView(arg) {
 }
 
 // ---------- Boundaries: the schedule reversal, the cycling shortfall, the allocation and its residual
-export async function boundaries() {
+export async function boundaries(arg = '') {
   await loadCampaign();
   const B = await getJSON(D + 'boundaries.json'), v = $('view');
   if (!B) { v.innerHTML = head('Boundaries', 'Cooling schedules: not in this build', ''); return; }
   const groups = [...new Set(B.schedules.map(s => `${s.model} · ${s.workflow}${s.block != null ? ' · block ' + s.block : ''}`))];
   const gOf = s => `${s.model} · ${s.workflow}${s.block != null ? ' · block ' + s.block : ''}`;
   const P = B.pairs || [], revE = P.filter(p => p.metric === 'exposure' && p.reversed).length, nE = P.filter(p => p.metric === 'exposure').length;
-  v.innerHTML = head('Methods', 'Which cooling schedule is cheaper depends on what you measure', `The same queue of goals ran with no scheduled pause and with pauses between goals. Measured over model runs, goal windows or the whole schedule, the preferred schedule can change: by exposure per completed goal, it reversed between model runs and the whole schedule in ${revE} of ${nE} paired comparisons. Few of these goals have a verdict, so every cost here is per completed goal.`) +
+  v.innerHTML = head('Methods', 'Which cooling schedule is cheaper depends on what you measure', `The same queue of goals ran with no scheduled pause (the harness's default short rests retained) and with scheduled pauses between goals. Measured over model runs, goal windows or the whole schedule, the preferred schedule can change: by exposure per completed goal, it reversed between model runs and the whole schedule in ${revE} of ${nE} paired comparisons. Few of these goals have a verdict, so every cost here is per completed goal.`) +
     `<div class="controls"><label>Queue <select id="bg">${groups.map(g => `<option>${esc(g)}</option>`).join('')}</select></label>
       <div class="hg-tabs" id="bb"><a href="#" data-m="run" class="on">Model runs</a><a href="#" data-m="goal">Goal windows</a><a href="#" data-m="session">Whole schedule</a></div>
       <div class="hg-tabs" id="bm"><a href="#" data-x="teg" class="on">Exposure</a><a href="#" data-x="tcg">Cycling</a></div></div>
     <div id="brank"></div><div class="hg-two" id="bsch"></div><div id="bpairs"></div>`;
-  let mode = 'run', met = 'teg';
+  // queue, boundary and metric live in the address, so a view can be reopened exactly
+  const st0 = Object.fromEntries(String(arg || '').replace(/^\//, '').split('&').filter(Boolean).map(x => x.split('=').map(decodeURIComponent)));
+  let mode = ['run', 'goal', 'session'].includes(st0.b) ? st0.b : 'run', met = st0.m === 'tcg' ? 'tcg' : 'teg';
+  if (st0.q && groups.includes(st0.q)) $('bg').value = st0.q;
+  $('bb').querySelectorAll('a').forEach(x => x.classList.toggle('on', x.dataset.m === mode)); $('bm').querySelectorAll('a').forEach(x => x.classList.toggle('on', x.dataset.x === met));
   const KEY = { run: 'run_sum', goal: 'goal_sum', session: 'session' }, LAB = { run: 'model runs', goal: 'goal windows', session: 'the whole schedule' };
   const render = () => {
+    history.replaceState(null, '', `#boundaries/schedules/q=${encodeURIComponent($('bg').value)}&b=${mode}&m=${met}`);
     const S = B.schedules.filter(s => gOf(s) === $('bg').value).sort((a, b) => a.pause_s - b.pause_s), k = `${met}_${KEY[mode]}`, den = s => s.completed;
     const ranked = S.filter(s => s[k] != null && den(s)).sort((a, b) => a[k] / den(a) - b[k] / den(b));
     $('brank').innerHTML = ranked.length ? `<div class="panel"><b>${met === 'tcg' ? 'Cycling' : 'Exposure'} per completed goal over ${LAB[mode]}</b> <small class="status">lowest first</small>${hbar(ranked.map((s, i) => ({ label: `${i + 1}. pause ${s.pause_s} s`, v: s[k] / den(s), color: i === 0 ? 'var(--good)' : 'var(--cycling,var(--energy))', d: met === 'tcg' ? 3 : 1, tip: `${esc(s.name)}: ${f(s[k], 3)} over ${den(s)} completed goals` })))}</div>` : '<p class="status">No value for this boundary.</p>';
@@ -237,7 +243,7 @@ export async function boundaries() {
       return `<div class="panel chart"><b>Pause ${s.pause_s} s</b> <small class="status">${s.completed} completed · ${f((s.temp_c || []).length / 60, 0)} min</small>${lineChart({ series: [{ x: [...(s.temp_c || []).keys()], y: s.temp_c, color: 'var(--exposure,var(--hot))', width: 1.4 }], bands: [...gw, ...runs, ...(mode === 'session' ? [{ x0: 0, x1: (s.temp_c || []).length, color: 'var(--cool)', op: .06 }] : [])], xlab: 'seconds', ylab: '°C', h: 190 })}</div>`; }).join('');
     const PB = P.filter(p => p.metric === (met === 'tcg' ? 'cycling' : 'exposure'));
     const fmtB = (p, b) => { const x = p.per_completed_goal?.[b]; return x ? `${f(x.default, met === 'tcg' ? 3 : 1)} / ${f(x.paused, met === 'tcg' ? 3 : 1)}` : '—'; };
-    $('bpairs').innerHTML = PB.length ? `<div class="panel"><b>All paired comparisons, ${met === 'tcg' ? 'cycling' : 'exposure'} per completed goal (no pause / paused)</b> <small class="status">reversed between model runs and the whole schedule in ${PB.filter(p => p.reversed).length} of ${PB.length}${PB.some(p => p.reversed_opposite) ? `; the opposite way in ${PB.filter(p => p.reversed_opposite).length}` : ''}</small>
+    $('bpairs').innerHTML = PB.length ? `<div class="panel"><b>All paired comparisons, ${met === 'tcg' ? 'cycling' : 'exposure'} per completed goal (no scheduled pause / scheduled pause)</b> <small class="status">reversed between model runs and the whole schedule in ${PB.filter(p => p.reversed).length} of ${PB.length}${PB.some(p => p.reversed_opposite) ? `; the opposite way in ${PB.filter(p => p.reversed_opposite).length}` : ''}</small>
       <div class="scroll"><table><thead><tr><th class="left">Pair</th><th>Model runs</th><th>Goal windows</th><th>Whole schedule</th><th class="left">Preferred: runs → schedule</th></tr></thead><tbody>
       ${PB.map(p => `<tr${p.reversed ? ' class="rev"' : ''}><td class="left">${esc(p.label)}</td><td>${fmtB(p, 'model_runs')}</td><td>${fmtB(p, 'goal_windows')}</td><td>${fmtB(p, 'whole_schedule')}</td><td class="left">${esc(p.preferred_model_execution)} → ${esc(p.preferred_schedule)}${p.reversed ? ' <b>reversed</b>' : ''}</td></tr>`).join('')}
       </tbody></table></div></div>` : '';
@@ -324,7 +330,7 @@ export async function verifyTop() {
   await loadCampaign();
   const p = await getJSON(D + 'parity.json'), m = C.man;
   const rows = Object.entries(m?.files || {});
-  const out = `<div class="panel"><h3>Campaign files and parity</h3><p>${p ? `Parity against the independent analysis pipeline: <b style="color:${p.pass ? '#2fb57c' : '#e06a3a'}">${p.pass ? 'passed' : 'failed'}</b> · ${p.cells_checked ?? 0} leaderboard cells and ${p.keys_checked ?? 0} keys within ${p.tolerance ?? '1e-9'} · ${esc(p.date || '')}` : 'Parity has not been run for this build (provisional).'}</p>
+  const out = `<div class="panel" id="camp-check"><h3>Campaign files and parity</h3><p>${p ? `Parity against the independent analysis pipeline: <b style="color:${p.pass ? '#2fb57c' : '#e06a3a'}">${p.pass ? 'passed' : 'failed'}</b> · ${p.cells_checked ?? 0} leaderboard cells and ${p.keys_checked ?? 0} keys within ${p.tolerance ?? '1e-9'} · ${esc(p.date || '')}` : 'Parity has not been run for this build (provisional).'}</p>
     <p>HeatSpan ${esc(m?.heatspan_version)} · parameters ${esc(m?.heatspan_param_hash)} · campaign freeze ${esc(m?.freeze_commit)} · exported ${esc(m?.export_date)}</p>
     <button id="vh">Check the sha256 of every campaign file</button> <span id="vhr" class="status"></span></div>
     ${(m?.gates || []).length ? `<div class="panel"><h3>Release gates, written by the build</h3><p class="status">The build checks these before it writes any file; a release with a failed gate is refused.</p><div class="scroll"><table><thead><tr><th class="left">Gate</th><th class="left">What it checks</th><th class="left">Result</th><th class="left">Detail</th></tr></thead><tbody>${m.gates.map(g => `<tr><td class="left"><b>${esc(g.id)}</b> ${esc(g.name)}</td><td class="left">${esc(g.what)}</td><td class="left"><span class="ob-st ob-st-${g.pass ? 'M' : g.optional ? 'U' : 'R'}">${g.pass ? 'passed' : g.optional ? 'not in this build' : 'failed'}</span></td><td class="left">${esc(g.detail || '')}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
@@ -404,16 +410,16 @@ export async function cSignatures(arg) {
 }
 
 
-// ---------- Characterisation: the 2,604 executions, one hub page for its seven views
+// ---------- Characterization: the 2,604 executions, one hub page for its seven views
 export function studyHub() {
-  const P = [['#leaderboard/characterisation', 'Configurations', 'every model and serving setup, ranked on the characterisation data'],
+  const P = [['#leaderboard/characterisation', 'Configurations', 'every model and serving setup, ranked on the characterization data'],
     ['#goals/characterisation', 'Executions', 'every execution with its curve'],
     ['#signatures/characterisation', 'Signatures', 'the signature of each execution'],
     ['#heatmap', 'Heat map', 'peak temperature by task and setup'],
     ['#schedules', 'Pause schedules', 'how cooling pauses between goals changed the heat'],
     ['#retries', 'Retries', 'what failed attempts cost'],
     ['#physics', 'Physics', 'heat follows power: rise against GPU power, and cooling time']];
-  $('view').innerHTML = head('Characterisation', 'What drives the heat: the characterisation studies', 'The characterisation dataset: executions across tasks, setups, retries and pause schedules. The leaderboard ranks setups on the benchmark campaign; the characterisation explains where the heat comes from. Its signature has the 10 entries recorded for these executions.') +
+  $('view').innerHTML = head('Characterization', 'What drives the heat: the characterization studies', 'The characterization dataset: executions across tasks, setups, retries and pause schedules. The leaderboard ranks setups on the benchmark campaign; the characterization explains where the heat comes from. Its signature has the 10 entries recorded for these executions.') +
     `<div class="hg-two">${P.map(([h, t, d]) => `<a class="panel" href="${h}" style="display:block;text-decoration:none"><b>${t} →</b><p class="status" style="margin:6px 0 0">${d}</p></a>`).join('')}</div>`;
 }
 

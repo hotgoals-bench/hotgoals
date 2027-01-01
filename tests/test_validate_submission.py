@@ -78,3 +78,19 @@ def test_tampering_is_refused(good, tmp_path, case):
     (d / "submission.json").write_text(json.dumps(S))
     r = V.validate(d)
     assert r["label"] == "refused", f"{case} was not refused"
+
+
+def test_contact_and_identifying_strings_are_refused(good, tmp_path):
+    # a pull request is public: contact details and home paths are refused before anything is pushed
+    d = copy(good, tmp_path); S = json.loads((d / "submission.json").read_text())
+    S["contributor"] = {"name": "a handle", "contact": "someone@example.org"}
+    (d / "submission.json").write_text(json.dumps(S))
+    (d / "notes.txt").write_text("recorded under " + "/" + "home" + "/someone/runs\n")
+    r = V.validate(d)
+    assert r["label"] == "refused"
+    assert any("contributor.contact" in x for x in r["reasons"])
+    assert any("notes.txt" in x and "identifying" in x for x in r["reasons"])
+
+
+def test_good_bundle_has_no_identifying_strings(good):
+    assert not any("identifying" in x for x in V.validate(good)["reasons"])

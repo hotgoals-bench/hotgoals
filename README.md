@@ -1,76 +1,50 @@
-<p align="center">
-  <img src="site/assets/logo.svg" width="150" alt="HotGoals logo">
-</p>
-<p align="center"><b>How hot does an AI goal run the chip?</b><br>
-The temperature curve of every goal · a ten-entry thermal signature · thermal exposure per goal and per successful goal</p>
-<p align="center">
-  <a href="https://hotgoals-bench.github.io/hotgoals/"><img alt="Leaderboard" src="https://img.shields.io/badge/leaderboard-live-ff8a3d"></a>
-  <a href="https://hotgoals-bench.github.io/hotgoals/#verify"><img alt="Verify" src="https://img.shields.io/badge/verify-in%20your%20browser-5ef0b0"></a>
-  <a href="TUTORIAL.md"><img alt="SQL lessons" src="https://img.shields.io/badge/SQL%20lessons-30-ff3d7f"></a>
-  <a href="LICENSE"><img alt="Code: MIT" src="https://img.shields.io/badge/code-MIT-4dd6ff"></a>
-  <a href="LICENSE-DATA"><img alt="Data: CC BY 4.0" src="https://img.shields.io/badge/data-CC%20BY%204.0-ffb02e"></a>
-</p>
+# HotGoals
 
-# HotGoals: thermal signatures of AI goals
+An open benchmark for the thermal sustainability of AI workloads. HotGoals measures how many verified goals an AI system completes per hour, and the thermal exposure and cycling it takes per successful goal. Failed work counts toward each success. Continuous temperature traces show what happens between goals, which counting goal windows alone misses.
 
-**Leaderboard:** https://hotgoals-bench.github.io/hotgoals/
+Site: https://hotgoals-bench.github.io/hotgoals/
 
-HotGoals is an open benchmark of how AI goals heat a chip. For every goal an AI system was given, it records the temperature curve of the hottest reported sensor, reduces the curve to a thermal signature of ten entries, and computes the thermal exposure of the goal: the extra temperature-accelerated wear it adds above the idle machine, in equivalent seconds at 50 °C. The exposure of failed attempts and failed goals is charged to the goals that succeeded. The first machine is a desktop NVIDIA GB10; the method also runs on an Intel x86 laptop and an Apple M4.
+This repository is the anonymous companion to a paper under double blind review.
 
-## What you can do here
+## What is measured
 
-1. **Compare setups.** The leaderboard has one row per model, serving engine and workflow, with exposure per goal, per completed goal and per successful goal (TESG), median start and peak, heating rate and time above 85 °C, at an activation energy of 0.5, 0.7 or 0.9 eV.
-2. **Open any goal.** Every goal shows its temperature curve, coloured by temperature, with the execution and recovery windows, the GPU zone and GPU power, its attempts and its signature.
-3. **Compare signatures.** Overlay up to three goals as fingerprints, and browse the median signature of every goal type.
-4. **See what retries cost.** Exposure against attempts, and the same task at two, three and four attempts.
-5. **Choose a schedule.** The Schedules page shows what each pause policy buys in exposure and costs in completed goals per hour.
-6. **Check the physics.** See how the temperature rise follows GPU power across thousands of executions, and where it does not.
-7. **Check every number.** The Verify page recomputes exposure from the released traces in your browser.
-8. **Learn with SQL.** Lessons run in the browser on the same tables as the site ([TUTORIAL.md](TUTORIAL.md)).
+- **Successful goals per hour**: verified goals over elapsed time.
+- **TESG**, thermal exposure per successful goal (equivalent seconds): the Arrhenius weighted time above the idle baseline, AF(T) minus AF(baseline), summed over every goal in scope (wrong answers and goals without a verdict included) and divided by the successful goals. The reported value is the median of three rounds.
+- **TCSG**, thermal cycling per successful goal (equivalent cycles): weighted rainflow cycling, with the same cost rule.
+- **The 12-entry thermal signature** describes observed temperature, exposure and cycling during a goal and its recovery: start, peak, rise, heating rate, time at or above 85 °C, time at or above 92 °C, exposure, cycling, swing, attempts, fall and recovery exposure. These stress indicators do not quantify damage or lifetime.
 
-## Units
+Exposure and cycling are computed by HeatSpan 1.2.1 with a fixed parameter hash. An interval belongs to a goal when its midpoint lies in the goal window; intervals longer than the gap limit are left out.
 
-| Unit | Meaning |
-| --- | --- |
-| TEG | Thermal exposure of a goal: ∫ over its execution window of [AF(T) − AF(T_b)] dt, AF the Arrhenius acceleration factor (Ea 0.7 eV, AF = 1 at 50 °C), T the hottest sensor, T_b its idle temperature |
-| TESG | Sum of TEG over a set of goals, failures included, divided by the number of successful goals |
-| Signature | Start, peak, rise, heating rate, time above 80 °C and 90 °C, TEG, attempts, recovery fall, recovery exposure |
+## Populations
 
-The full derivation is in [docs/SCIENCE.md](docs/SCIENCE.md) and on the site's Science page.
+- **Campaign** (22 sessions, 640 goals): the leaderboard. Goals in accounting scope, the part that contributes to ranked rows and the part belonging to the configuration stopped by the thermal policy are reconciled on the Dataset page from the released files.
+- **Characterization** (81 session accounts in the cycling analysis): the studies behind the paper's cycling and schedule results, released as their own population with a build parity check (C1).
+
+Different populations give different medians; each page names the population it shows.
+
+## Check the results
+
+1. **Integrity**: every released file has its SHA-256 in `site/data/campaign/manifest.json` or `site/data/manifest.json`. The Verify page checks them in the browser.
+2. **Recalculation**: `python3 scripts/recompute_cell.py` recalculates any leaderboard cell from the goal records.
+3. **Recomputation**: the Verify page integrates the released traces again with the rule above and reports tested, skipped and failed counts with the exact tolerance.
+4. **Reproduce**: the Reproduce page gives a small script and example readings.
+
+Build checks (paper table parity, session accounts against HeatSpan, landscape parity, characterization parity) are written into the manifests; a release with a failed check is refused by `scripts/check_release.py`.
 
 ## Repository
 
-```
-site/                 the leaderboard website (static, served by GitHub Pages)
-  index.html          single page application
-  assets/             style, logo, scripts (charts, verification, SQL lessons, thermal space background)
-  data/               goals.json, traces/, sessions.json, physics.json, tables/, lessons.json, manifest.json
-scripts/
-  export_traces.py    temperature curve and signature of every goal from a measurement store (read only)
-  build_site_data.py  website data from the analysis outputs and the traces
-  build.sh            both steps and the anonymity check, in one command
-  make_release_db.py  allowlisted, scrubbed copy of the store for the dataset release
-  export_parquet.py   the release database and site tables as Parquet
-  merge_machines.py   one site from the builds of several machines
-  release_config.yaml what the release database copies and scrubs
-  check_anonymity.sh  run before every push
-  lessons.json        the SQL lessons
-sql/                  the analysis queries, each with what it answers
-docs/                 SCIENCE, DATA_MODEL, QUERIES, RUNS, SITE_DATA, VERIFY
-hf/                   dataset card
-```
+- `site/`: the static site and its data files (published to GitHub Pages by `.github/workflows/submissions.yml`).
+- `scripts/`: the build (`build_campaign_data.py`, `build_accounts.py`, `build_characterisation.py`), the release command (`release.py`), the checks (`check_release.py`) and the participation tools (`hotgoals_record.py`, `hotgoals_bundle.py`, `hotgoals_validate.py`, `build_community.py`).
+- `tests/`: static checks, reproduction tests, validator tests and a headless browser test of every route in both themes and at phone widths.
+- `docs/SUBMISSION.md`: how to add your own result.
+- `submissions/`: contributed results.
 
-## Rebuild
+## Contribute a result
 
-```
-pip install -r requirements.txt
-export BENCH_STORE=/path/to/store.db PIPELINE=/path/to/analysis/pipeline VALUES_TEX=/path/to/values.tex
-bash scripts/build.sh            # add judged outcomes with: python3 scripts/build_site_data.py ... --verdicts audit1.csv audit2.csv
-python3 -m http.server -d site 8000
-```
+Record a session with `scripts/hotgoals_record.py`, assemble a bundle with `scripts/hotgoals_bundle.py`, and check it locally with `scripts/hotgoals_validate.py` before opening a pull request. Public submissions are visible in repository history: omit contact details, identifying paths, host names and private workload content. The validator refuses a contact field, e-mail addresses and home paths.
 
-Dataset release: `python3 scripts/make_release_db.py --store "$BENCH_STORE"` then `python3 scripts/export_parquet.py`.
+Labels: **submitted** (the pull request exists), **recalculated** (the validator recomputes every reported metric from the supplied recordings), **within tolerance** (another submission with the same comparable method and different recordings agrees within the stated tolerance). Hardware identity, workload execution and verdict provenance require separate evidence.
 
-## Cite
+## License
 
-The paper describing HotGoals is under double-blind review. A full citation will appear here after the review; until then please cite this repository and its release version.
+Code MIT, data CC BY 4.0.

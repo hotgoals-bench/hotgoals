@@ -3,9 +3,11 @@
 
   python3 scripts/build_community.py --submissions submissions --out site/data/community
 
-Every submission is validated again here (the same strict check as on a pull request). Only submissions labelled
-"recalculated" are published; "reproduced" is added when a second contributor, on the same accelerator, configuration
-and suite, has a recalculated result within the tolerance below. Contact details are never published. Each published
+Every submission is validated again here (the same strict check as on a pull request). Only submissions labeled
+"recalculated" are published; "within tolerance" is added when another recalculated submission with the same comparable
+method (accelerator, model and revision, precision, engine, suite name, version and workflow, sensor and sampling) and
+different recordings (no shared temperature file hash) lies within the tolerance below. This is agreement, not proof of
+independence: provenance is not established by different names. A contact field is refused by the validator. Each published
 folder is copied with a SHA-256 list so anyone can check what they download.
 """
 from __future__ import annotations
@@ -58,16 +60,21 @@ def main():
         pub.append({"id": d.name, "label": "recalculated", "contributor": (S.get("contributor") or {}).get("name") or "anonymous",
                     "machine": S["machine"], "software": S["software"], "suite": S["suite"],
                     "measurement": {k: S["measurement"].get(k) for k in ("sensor", "sampling_s", "baseline_c", "heatspan_version")},
-                    "results": r["recomputed"], "files": sorted(sha), "warnings": r["warnings"]})
-    key = lambda x: (x["machine"]["accelerator"], x["software"]["model"], x["software"]["precision"], x["suite"]["name"], x["suite"]["workflow"])
+                    "results": r["recomputed"], "files": sorted(sha), "warnings": r["warnings"],
+                    "recording_sha": sorted(v for k, v in sha.items() if k.endswith("_temps.csv"))})
+    key = lambda x: (x["machine"]["accelerator"], x["software"]["model"], x["software"].get("model_revision"), x["software"]["precision"],
+                     x["software"]["engine"], x["suite"]["name"], x["suite"].get("version"), x["suite"]["workflow"],
+                     x["measurement"].get("sensor"), x["measurement"].get("sampling_s"))
     for x in pub:
-        twins = [y for y in pub if y is not x and key(y) == key(x) and y["contributor"] != x["contributor"] and similar(x, y)]
+        twins = [y for y in pub if y is not x and key(y) == key(x) and not (set(x["recording_sha"]) & set(y["recording_sha"])) and similar(x, y)]
         if twins:
-            x["label"], x["reproduced_by"] = "reproduced", [y["id"] for y in twins]
+            x["label"], x["within_tolerance_of"] = "within tolerance", [y["id"] for y in twins]
+    for x in pub:
+        x.pop("recording_sha", None)
     idx = {"built": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "tolerance": TOL,
            "submissions": pub, "not_published": len(refused)}
     (out / "index.json").write_text(json.dumps(idx, indent=1))
-    print(f"community: {len(pub)} published ({sum(x['label'] == 'reproduced' for x in pub)} reproduced), {len(refused)} refused")
+    print(f"community: {len(pub)} published ({sum(x['label'] == 'within tolerance' for x in pub)} within tolerance of another), {len(refused)} refused")
     for x in refused:
         print(f"  refused {x['id']}: {'; '.join(x['reasons'])}")
     return 0

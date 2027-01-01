@@ -1,5 +1,5 @@
 // The thermal landscape: x elapsed time, y sessions (categorical), z measured temperature, from the released replays.
-// Never a die map: the y axis is a list of sessions, labelled as such.
+// Never a die map: the y axis is a list of sessions, labeled as such.
 import * as THREE from "three";
 import { OrbitControls } from "../vendor/OrbitControls.js";
 

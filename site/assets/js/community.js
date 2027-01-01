@@ -1,7 +1,7 @@
 // Taking part: how to submit (Contribute) and the outside results (Community), from data/community/index.json,
 // which the publishing job builds after re-validating every submission. Outside results are never mixed into the
 // campaign ranking. Labels: submitted, recalculated (our tool reproduces the numbers from the submitter's own readings),
-// reproduced (a second contributor on the same accelerator, configuration and suite got a similar recalculated result).
+// within tolerance (another submission with the same comparable method and different recordings agrees within the tolerance).
 import { D, getJSON, esc, f } from './kit.js';
 
 const $ = id => document.getElementById(id);
@@ -10,7 +10,7 @@ const pre = s => `<pre class="cmd">${esc(s)}</pre>`;
 const LABELS = [
   ['submitted', 'U', 'the pull request exists; nothing is confirmed yet', 'opening the pull request'],
   ['recalculated', 'D', 'every check passed: our tool reproduces the numbers from the submitter’s own readings', 'the validator, automatically'],
-  ['reproduced', 'M', 'a second contributor on the same accelerator, configuration and suite got a recalculated result within the tolerance', 'the community build, automatically'],
+  ['within tolerance', 'M', 'another recalculated submission with the same comparable method and different recordings lies within the tolerance; agreement, not proof of independence', 'the community build, automatically'],
 ];
 const REQUIRED = { machine: ['name', 'accelerator', 'cpu', 'memory_gb', 'cooling', 'os'], software: ['engine', 'engine_version', 'model', 'precision', 'runner'], suite: ['name', 'version', 'workflow'],
   measurement: ['sensor', 'sampling_s', 'heatspan_version', 'params_hash', 'baseline_c', 'baseline_rule'], results: ['goals', 'with_verdict', 'successes', 'success_rate', 'tesg', 'tcsg', 'successful_goals_per_hour', 'peak_p50'] };
@@ -43,7 +43,7 @@ export async function contributeV2() {
       <li>any goal whose exposure or cycling HeatSpan cannot reproduce from your readings, a session where the conservation laws fail, more than 5% of goals below 90% coverage;</li>
       <li>any claimed result (successes, success rate, TESG, TCSG, successful goals per hour, median peak) that differs from the recalculation.</li></ul></section>
     <section class="panel"><h2>Three labels</h2><div class="scroll"><table><thead><tr><th class="left">Label</th><th class="left">Meaning</th><th class="left">Set by</th></tr></thead><tbody>${LABELS.map(([n, s, m, b]) => `<tr><td class="left"><span class="ob-st ob-st-${s}">${n}</span></td><td class="left">${esc(m)}</td><td class="left">${esc(b)}</td></tr>`).join('')}</tbody></table></div>
-      <p class="status">Recalculated confirms the arithmetic and the method, not the hardware: nobody can rerun your machine. That is what a second, independent submission is for. Outside results are shown in their own section and never mixed into the campaign ranking.</p></section>
+      <p class="status">The validator recomputes reported metrics from supplied recordings. Hardware identity, workload execution and verdict provenance require separate evidence. A sensor polled once a second is not necessarily equivalent to the maximum of many readings per second, so source, update rate, reducer and baseline are recorded with every result. Outside results are shown in their own section and never mixed into the campaign ranking.</p></section>
     <section class="panel"><h2>Preview a submission.json</h2><p class="status">A quick look at the fields only, in your browser. It does not recalculate anything; the check above decides.</p>
       <textarea id="vb" rows="8" spellcheck="false" placeholder="paste submission.json"></textarea><p><button id="vgo">Preview</button> <span id="vout" class="status"></span></p></section>`;
   $('vgo').onclick = () => { let S; try { S = JSON.parse($('vb').value); } catch (e) { $('vout').textContent = 'not valid JSON: ' + e.message; return; }
@@ -52,12 +52,12 @@ export async function contributeV2() {
 
 export async function community() {
   const I = await getJSON('data/community/index.json').catch(() => null), S = I?.submissions || [];
-  const st = { recalculated: 'D', reproduced: 'M' };
+  const st = { recalculated: 'D', 'within tolerance': 'M' };
   $('view').innerHTML = head('Results', 'Community results', 'Results that other people measured on their own machines, each recalculated from their raw readings by the published check. They are kept apart from the campaign leaderboard: different machines, rooms and baselines change every thermal number.') +
     (S.length ? `<div class="scroll"><table><thead><tr><th class="left">Label</th><th class="left">Accelerator</th><th class="left">Model and precision</th><th class="left">Suite</th><th>Goals</th><th>Success rate</th><th>TESG</th><th>TCSG</th><th>Successful goals/h</th><th>Median peak</th><th>Baseline</th><th class="left">Contributor</th><th class="left">Files</th></tr></thead><tbody>
       ${S.map(x => { const r = x.results || {}; return `<tr><td class="left"><span class="ob-st ob-st-${st[x.label] || 'U'}">${esc(x.label)}</span></td><td class="left">${esc(x.machine.accelerator)}<br><small class="status">${esc(x.machine.cooling || '')}</small></td><td class="left">${esc(x.software.model)} ${esc(x.software.precision)}<br><small class="status">${esc(x.software.engine)} ${esc(x.software.engine_version || '')}</small></td><td class="left">${esc(x.suite.name)} · ${esc(x.suite.workflow)}</td>
         <td>${r.goals ?? '—'}</td><td>${r.success_rate == null ? '—' : f(100 * r.success_rate, 1) + '%'}</td><td>${f(r.tesg, 1)}</td><td>${f(r.tcsg, 2)}</td><td>${f(r.successful_goals_per_hour, 1)}</td><td>${f(r.peak_p50, 1)} °C</td><td>${f(x.measurement?.baseline_c, 1)} °C</td><td class="left">${esc(x.contributor)}</td>
         <td class="left"><a href="data/community/${encodeURIComponent(x.id)}/submission.json">submission</a> · <a href="data/community/${encodeURIComponent(x.id)}/SHA256SUMS.json">checksums</a></td></tr>`; }).join('')}
-      </tbody></table></div><p class="status">Built ${esc(I.built)}. Reproduced means a second contributor’s result on the same accelerator, configuration and suite lies within ${f(100 * I.tolerance.tesg, 0)}% on TESG and TCSG and ${f(I.tolerance.success_rate_points, 0)} points on success rate.</p>`
+      </tbody></table></div><p class="status">Built ${esc(I.built)}. Within tolerance means another submission with the same accelerator, model revision, precision, engine, suite version, workflow, sensor and sampling, and different recordings, lies within ${f(100 * I.tolerance.tesg, 0)}% on TESG and TCSG and ${f(I.tolerance.success_rate_points, 0)} points on success rate.</p>`
       : `<div class="panel"><p>No outside results yet.</p><p>Measure your own machine and add yours: <a href="#run">Run it on your machine</a>, then <a href="#contribute">Contribute a result</a>. Every submission is recalculated from its raw readings before it appears here.</p></div>`);
 }

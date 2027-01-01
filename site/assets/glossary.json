@@ -77,7 +77,7 @@
     {
      "id": "population",
      "term": "Population",
-     "def": "The observations eligible for an analysis: the comparison campaign or the characterisation studies."
+     "def": "The observations eligible for an analysis: the comparison campaign or the characterization studies."
     },
     {
      "id": "platform",

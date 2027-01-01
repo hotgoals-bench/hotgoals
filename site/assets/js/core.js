@@ -53,8 +53,10 @@ export const tasksOf = gs => new Set(gs.map(g => g.task));
 
 // ---------- the thermal arithmetic (same rules as the paper; constants come from goals.json)
 // AF(T) = exp(Ea/k (1/T0 - 1/T)), T in kelvin, AF(T0) = 1; TEG = integral of AF(T) - AF(Tb) over the window,
-// trapezoid between neighbouring samples, intervals longer than max_gap_s left out.
-export function af(c, ea = S.consts.ea_ev) { const k = 8.617333e-5, T0 = S.consts.t0_c + 273.15; return Math.exp(ea / k * (1 / T0 - 1 / (c + 273.15))); }
+// trapezoid between neighboring samples, intervals longer than max_gap_s left out.
+// Boltzmann constant in eV/K, the value pinned in HeatSpan (params.KB_EV_PER_K)
+export const KB_EV_PER_K = 8.617333262e-5;
+export function af(c, ea = S.consts.ea_ev) { const k = KB_EV_PER_K, T0 = S.consts.t0_c + 273.15; return Math.exp(ea / k * (1 / T0 - 1 / (c + 273.15))); }
 export function teg(t, T, { ea = S.consts.ea_ev, tb = S.consts.baseline_c, gap = S.consts.max_gap_s, from = -Infinity, to = Infinity } = {}) {
   const base = af(tb, ea); let s = 0, miss = 0;
   for (let i = 1; i < t.length; i++) {
@@ -64,6 +66,22 @@ export function teg(t, T, { ea = S.consts.ea_ev, tb = S.consts.baseline_c, gap =
     s += dt * ((af(T[i], ea) - base) + (af(T[i - 1], ea) - base)) / 2;
   }
   return { teg: s, missing: miss };
+}
+
+// Reference goal exposure, the rule the published values use (partition.midpoint.v1): an interval belongs to the goal
+// when its midpoint lies in [from, to); intervals longer than the gap limit are excluded and counted as missing.
+export const TEG_RULE = 'partition.midpoint.v1';
+export function tegRef(t, T, { ea = S.consts.ea_ev, tb = S.consts.baseline_c, gap = S.consts.max_gap_s, from = -Infinity, to = Infinity } = {}) {
+  const base = af(tb, ea); let s = 0, miss = 0, used = 0, bad = 0;
+  for (let i = 1; i < t.length; i++) {
+    const dt = t[i] - t[i - 1], mid = (t[i] + t[i - 1]) / 2;
+    if (!Number.isFinite(dt) || dt <= 0) { bad++; continue; }
+    if (mid < from || mid >= to) continue;
+    if (dt > gap) { miss += dt; continue; }
+    if (!Number.isFinite(T[i]) || !Number.isFinite(T[i - 1])) { miss += dt; continue; }
+    s += dt * ((af(T[i - 1], ea) + af(T[i], ea)) / 2 - base); used += dt;
+  }
+  return { teg: s, missing: miss, covered: used, invalid: bad };
 }
 
 // ---------- scoring a set of goals: each task counts once (mean over its repeated goals)

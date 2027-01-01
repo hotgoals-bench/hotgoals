@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
 import math
 import pathlib
 import statistics
@@ -60,6 +61,17 @@ def validate(folder):
     except ValueError as e:
         R.append(f"submission.json is not valid JSON ({e})")
         return out
+    # 0. nothing identifying: a pull request is public, so contact details, home paths and host names are refused
+    #    before anything is pushed (the publication step cannot undo repository history)
+    if isinstance(S.get("contributor"), dict) and "contact" in S["contributor"]:
+        R.append("contributor.contact is not accepted: public submissions are visible in repository history; remove it")
+    homes = "|".join("/" + h + r"/[\w.-]+" for h in ("home", "Users"))          # home directory paths, assembled at run time
+    ident = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|" + homes + r"|[A-Za-z]:\\" + "Users" + r"\\", re.I)
+    for f in sorted(folder.rglob("*")):
+        if f.is_file() and f.suffix.lower() in (".json", ".csv", ".txt", ".md", ".yaml", ".yml") and f.stat().st_size < 20_000_000:
+            hit = ident.search(f.read_text(errors="ignore"))
+            if hit:
+                R.append(f"{f.relative_to(folder)} contains an identifying string ({hit.group(0)[:40]!r}); remove e-mail addresses, home paths and user names")
     # 1. complete
     if S.get("schema") != SCHEMA:
         R.append(f"schema must be {SCHEMA!r}")

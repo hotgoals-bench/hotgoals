@@ -14,7 +14,7 @@ The configuration lives outside the repository (it holds machine paths, which ne
   bench: /path/to/campaign_bench_table.csv
   scope: /path/to/cost_scope.csv
   interrupted: /path/to/guard_stopped_goals.csv
-  characterisation: /path/to/char_export        # the analysis export of the characterisation studies (final method)
+  characterisation: /path/to/char_export        # the analysis export of the characterization studies (final method)
   headless_python: /path/to/venv/bin/python   # a Python with playwright, for the 2 theme check of every route
 
 Stops at the first failure. Publishing is automatic: a push to main runs the submissions workflow, which rebuilds the
@@ -81,7 +81,7 @@ def main():
         build += ["--boundaries", str(pathlib.Path(cfg["characterisation"]) / "boundaries.json")]
     run("build the site data with every gate", build, log)
     if cfg.get("characterisation"):
-        run("characterisation studies from the final export (its parity refuses on any difference)", [py, "scripts/build_characterisation.py", "--export", cfg["characterisation"], "--site", "site"], log)
+        run("characterization studies from the final export (its parity refuses on any difference)", [py, "scripts/build_characterisation.py", "--export", cfg["characterisation"], "--site", "site"], log)
     run("anonymity and gate check", [py, "scripts/check_release.py"] + (["--no-git"] if a.no_git else []), log)
     run("tests", [py, "-m", "pytest", "-q", "tests/test_site_static.py", "tests/test_reproduce.py", "tests/test_run_local.py", "tests/test_export_calls.py", "tests/test_validate_submission.py", "tests/test_characterisation.py"], log)
     if not a.skip_headless and cfg.get("headless_python"):

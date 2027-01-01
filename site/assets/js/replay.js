@@ -160,6 +160,8 @@ export async function replayView(arg) {
   let level = parts[0] || 'goal';
   if (level === 'pair' || level === 'fig1' || level === 'fig2' || level === 'rounds') return sideBySide(level, parts.slice(1).join('/'));
   const sid = +parts[1] || C.sessions[0]?.session, gid = +parts[2] || null, bmode = parts[3] === 'session' ? 'session' : 'goal';
+  // an optional t=<seconds> segment opens the player at that session time (used by the cycle inspector)
+  let tSeek = (parts.find(x => /^t=\d/.test(x)) || '').slice(2); tSeek = tSeek === '' ? null : +tSeek;
   v.innerHTML = `<div class="eyebrow">Replay</div><h1>Play a recording back</h1><p class="lead">The hottest-sensor trace advances with the cursor; goals, attempts, model calls (prefill and decode), tools, rests and guard stops run above it; package power below. Counters accumulate as it plays and rainflow cycles appear the moment they close. Keyboard: space, arrows, 1 to 4 for speed.</p>
     <div class="controls">${sel('rl', 'Level', { session: 'Session', goal: 'Goal', attempt: 'Attempt', run: 'Model run', call: 'Model call' }, level)}${sel('rs', 'Session', Object.fromEntries(C.sessions.map(s => [s.session, `${s.session} · r${s.round} · ${s.model} ${s.precision} · ${s.suite}`])), sid)}<label>Window<select id="rw"></select></label></div>
     <div class="chips">${(C.figs.fig1_pair || []).every(g => C.byId.has(g)) ? '<a href="#replay/fig1"><button>Same energy, different heat</button></a> ' : ''}<a href="#replay/fig2"><button>Three pause schedules</button></a> <a href="#replay/rounds/${gid || ''}"><button>Same goal in three rounds</button></a></div>
@@ -186,7 +188,7 @@ export async function replayView(arg) {
     if (!rep) { $('rp').innerHTML = '<p class="status">No replay file for this session.</p>'; return; }
     const ws = windowsOf(rep, $('rl').value);
     $('rw').innerHTML = ws.map((w, i) => `<option value="${i}"${w[3] === pickGid ? ' selected' : ''}>${esc(w[2])}</option>`).join('');
-    const start = () => { player?.pause(); $('rp').innerHTML = ''; const box = document.createElement('div'); $('rp').appendChild(box); const w = ws[+$('rw').value || 0]; player = new Replay(box, rep, w); controls($('rp'), [player]);
+    const start = () => { player?.pause(); $('rp').innerHTML = ''; const box = document.createElement('div'); $('rp').appendChild(box); const w = ws[+$('rw').value || 0]; player = new Replay(box, rep, w); controls($('rp'), [player]); if (tSeek != null) { player.seek(tSeek); tSeek = null; }
       accPanel(+$('rs').value, $('rl').value, w);
       // shareable: the address always names the level, session and goal on screen
       history.replaceState(null, '', `#replay/${$('rl').value}/${$('rs').value}${w && w[3] != null ? '/' + w[3] : '/-'}${$('rpacc')?.dataset.mode === 'session' ? '/session' : ''}`); };

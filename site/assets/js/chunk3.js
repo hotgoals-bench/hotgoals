@@ -14,7 +14,7 @@ const cell = (x, d = 1) => x == null ? '—' : f(x, d);
 export async function sessionsPage(arg = '') {
   await loadCampaign();
   const tab = arg === 'characterisation' ? 'char' : 'campaign', v = $('view');
-  const tabs = `<div class="hg-tabs" role="tablist"><a href="#sessions" class="${tab === 'campaign' ? 'on' : ''}" role="tab">Campaign sessions</a><a href="#sessions/characterisation" class="${tab === 'char' ? 'on' : ''}" role="tab">Characterisation sessions</a></div>`;
+  const tabs = `<div class="hg-tabs" role="tablist"><a href="#sessions" class="${tab === 'campaign' ? 'on' : ''}" role="tab">Campaign sessions</a><a href="#sessions/characterisation" class="${tab === 'char' ? 'on' : ''}" role="tab">Characterization sessions</a></div>`;
   if (tab === 'campaign') {
     const R = C.sessions || [];
     v.innerHTML = tabs + head('Explore', 'Every session', 'One row per campaign session: what ran, how hot it got and both accounts of its heat. Goal windows hold only what happened inside goals; the session account follows the continuous trace.') +
@@ -24,10 +24,10 @@ export async function sessionsPage(arg = '') {
       <p class="status">${R.length} sessions. Exposure in eq. s above the idle baseline of the firmware state the session ran under.</p>`;
   } else {
     const X = await getJSON('data/characterisation/session_accounts.json'), R = X?.rows || [];
-    v.innerHTML = tabs + head('Explore', 'Every characterisation session', 'The sessions behind the cycling result: cycling of the continuous trace (C), of the goals counted alone (G), and the shortfall between them.') +
+    v.innerHTML = tabs + head('Explore', 'Every characterization session', 'The sessions behind the cycling result: cycling of the continuous trace (C), of the goals counted alone (G), and the shortfall between them.') +
       (R.length ? `<div class="scroll"><table class="sess"><thead><tr>${['Session', 'Goals', 'Minutes', 'Exposure (eq. s)', 'Cycling, session (C)', 'Cycling, goals alone (G)', 'Shortfall %', 'Baseline °C'].map(h => `<th data-sort>${h}</th>`).join('')}</tr></thead><tbody>
       ${R.map(r => `<tr><td data-v="${r.session}">s${r.session}</td><td>${r.goals}</td><td data-v="${r.duration_s}">${cell(r.duration_s / 60, 0)}</td><td>${cell(r.exposure, 0)}</td><td>${cell(r.session_cycling_C, 1)}</td><td>${cell(r.goals_alone_G, 1)}</td><td>${cell(r.shortfall_pct, 1)}</td><td>${cell(r.baseline_c, 1)}</td></tr>`).join('')}</tbody></table></div>
-      <p class="status">${R.length} sessions · <a href="#boundaries/characterisation">continuous accounting for this population →</a></p>` : '<p class="status">This build has no characterisation session accounts.</p>');
+      <p class="status">${R.length} sessions · <a href="#boundaries/characterisation">continuous accounting for this population →</a></p>` : '<p class="status">This build has no characterization session accounts.</p>');
   }
   sortTable(v);
 }
@@ -84,8 +84,13 @@ export async function setsPage(arg = '') {
 export async function firmwarePage() {
   const v = $('view'), G = (S.all || S.goals || []).filter(g => g.firmware);
   const fws = [...new Set(G.map(g => g.firmware))].sort();
-  const lead = 'The characterisation ran on two firmware states of the same machine. This page compares them only on matched work: the same model, precision, workflow and task under both states. The states also differ in idle baseline and date, so the comparison describes the data; it does not isolate the firmware as a cause.';
-  if (fws.length < 2) { v.innerHTML = head('Engineering', 'Firmware and GPU power', lead) + '<p class="status">This build holds goals from one firmware state only.</p>'; return; }
+  const lead = 'The characterization ran on two firmware states of the same machine. This page compares them only on matched work: the same model, precision, workflow and task under both states. The states also differ in idle baseline and date, so the comparison describes the data; it does not isolate the firmware as a cause.';
+  if (fws.length < 2) {
+    // say what the whole file holds, not only the retained population
+    const everyG = S.goals || [], cnt = new Map(); everyG.forEach(g => cnt.set(g.firmware || 'no firmware label', (cnt.get(g.firmware || 'no firmware label') || 0) + 1));
+    v.innerHTML = head('Engineering', 'Firmware and GPU power', lead) + `<div class="panel"><p>The retained main study (${G.length} goals) covers one firmware state${fws[0] ? ` (${esc(fws[0])})` : ''}. Other studies in the released file include later recordings: ${[...cnt].map(([k, n]) => `${n} ${esc(k)}`).join(', ')}. No eligible matched contrast is shown here, and no firmware effect is claimed.</p><p class="status">Measurement conditions for each state: <a href="#readings">sensors, baselines and machines</a>.</p></div>`;
+    return;
+  }
   const [A, B] = fws.slice(0, 2), key = g => `${g.model}|${g.precision}|${g.wf}|${g.task}`;
   const inA = new Set(G.filter(g => g.firmware === A).map(key)), inB = new Set(G.filter(g => g.firmware === B).map(key)), both = new Set([...inA].filter(k => inB.has(k)));
   const M = [...new Set(G.filter(g => both.has(key(g))).map(g => `${g.model}|${g.precision}|${g.wf}`))].sort();
@@ -108,18 +113,18 @@ export async function firmwarePage() {
 // ---------- cooling schedules from the final export (each schedule's 1 s trace gives its length)
 export async function schedulesFinal(view) {
   const B = await getJSON(D + 'boundaries.json'), Sch = (B?.schedules || []).filter(s => Array.isArray(s.temp_c));
-  view.innerHTML = head('Schedules', 'What a pause buys, and what it costs', 'The pause study ran the same goals with no pause or with a fixed pause between goals. Waiting time counts in the hour, and session exposure includes goals, pauses and cooling. Per goal values divide by completed goals, as in the paper.') + '<div id="out"></div>';
+  view.innerHTML = head('Schedules', 'What a pause buys, and what it costs', 'The pause study ran the same goals with no scheduled pause (the harness’s default short rests retained) or with a fixed scheduled pause between goals. Waiting time counts in the hour, and session exposure includes goals, pauses and cooling. Per goal values divide by completed goals, as in the paper.') + '<div id="out"></div>';
   if (!Sch.length) { $('out').innerHTML = '<p class="status">This build has no schedule traces (boundaries.json).</p>'; return; }
   const grp = new Map();
   for (const s of Sch) {
     const m = s.model || String(s.name || '').split(',')[0], k = `${m}|${s.workflow || ''}|${s.pause_s}`;
-    const g = grp.get(k) || { m, wf: s.workflow || '', p: +s.pause_s || 0, n: 0, h: 0, done: 0, ver: 0, sess: 0, goals: 0 };
-    g.n++; g.h += s.temp_c.length * (s.dt_s || 1) / 3600; g.done += s.completed || 0; g.ver += s.verified || 0; g.sess += s.teg_session || 0; g.goals += s.teg_goal_sum || 0; grp.set(k, g);
+    const g = grp.get(k) || { m, wf: s.workflow || '', p: +s.pause_s || 0, n: 0, h: 0, done: 0, ver: 0, sess: 0, goals: 0, cyc: 0 };
+    g.n++; g.h += s.temp_c.length * (s.dt_s || 1) / 3600; g.done += s.completed || 0; g.ver += s.verified || 0; g.sess += s.teg_session || 0; g.goals += s.teg_goal_sum || 0; g.cyc = s.tcg_session == null || g.cyc == null ? null : g.cyc + s.tcg_session; grp.set(k, g);
   }
   const R = [...grp.values()].sort((a, b) => a.m.localeCompare(b.m) || a.wf.localeCompare(b.wf) || a.p - b.p);
-  $('out').innerHTML = `<div class="scroll"><table><thead><tr>${['Model', 'Workflow', 'Pause (s)', 'Schedules', 'Hours', 'Completed / h', 'Successful / h', 'Session exposure / h', 'Session exposure / completed goal', 'Goal window exposure / completed goal'].map(h => `<th data-sort>${h}</th>`).join('')}</tr></thead><tbody>
-    ${R.map(r => `<tr><td class="left">${esc(r.m)}</td><td class="left">${esc(pub(r.wf))}</td><td>${r.p}</td><td>${r.n}</td><td>${f(r.h, 2)}</td><td>${f(r.done / r.h, 1)}</td><td>${f(r.ver / r.h, 1)}</td><td>${f(r.sess / r.h, 0)}</td><td>${r.done ? f(r.sess / r.done, 0) : '—'}</td><td>${r.done ? f(r.goals / r.done, 0) : '—'}</td></tr>`).join('')}</tbody></table></div>
-    <div class="note"><b>Reading the trade-off.</b> A pause lowers exposure per hour but also completes fewer goals per hour, so exposure per completed goal need not fall. Which schedule looks cheaper can depend on whether pauses are counted; <a href="#boundaries/schedules">the paired comparisons</a> show where the preference reverses.</div>`;
+  $('out').innerHTML = `<div class="scroll"><table><thead><tr>${['Model', 'Workflow', 'Scheduled pause (s)', 'Schedules', 'Hours', 'Completed / h', 'Session exposure / h', 'Session exposure / completed goal', 'Goal window exposure / completed goal', 'Session cycling / completed goal'].map(h => `<th data-sort>${h}</th>`).join('')}</tr></thead><tbody>
+    ${R.map(r => `<tr><td class="left">${esc(r.m)}</td><td class="left">${esc(pub(r.wf))}</td><td>${r.p}</td><td>${r.n}</td><td>${f(r.h, 2)}</td><td>${f(r.done / r.h, 1)}</td><td>${f(r.sess / r.h, 0)}</td><td>${r.done ? f(r.sess / r.done, 0) : '—'}</td><td>${r.done ? f(r.goals / r.done, 0) : '—'}</td><td>${r.done && r.cyc != null ? f(r.cyc / r.done, 2) : '—'}</td></tr>`).join('')}</tbody></table></div>
+    <div class="note"><b>Reading the trade-off.</b> In these measurements, scheduled pauses reduced hourly exposure and throughput. Exposure per completed goal depended on the schedule and accounting boundary. Rows pool schedules that may cover different blocks; successful goals are not compared here because not every goal in every schedule has a verdict; <a href="#boundaries/schedules">the paired comparisons</a> show where the preference reverses.</div>`;
   sortTable(view);
 }
 
@@ -130,7 +135,7 @@ const WALKS = [
   ['Reading thermal cycling as a chip designer', 'A semiconductor or package designer who cares about repeated temperature swings.', [['#signatures', 'Inspect thermal signatures', 'Rise, rate, swing and recovery per goal'], ['#boundaries', 'Open a session account', 'Cycles that cross goal boundaries'], ['#firmware', 'Compare firmware states on matched work', 'Start, peak and GPU power'], ['#science', 'Read how exposure and cycling are defined', 'Stress indicators, not lifetime estimates']]],
   ['Verifying the paper', 'A reviewer checking that the published numbers follow from the files.', [['#verify', 'Run the checks in the browser', 'Recomputes values from the released traces'], ['#reproduce', 'Reproduce a value from scratch', 'A small script and example readings'], ['#data', 'Download the files with checksums', 'Everything the site shows']]],
   ['Reusing the data', 'A researcher building on the traces and replays.', [['#data', 'Download traces and replays', 'One second readings with events'], ['#observe', 'Walk the six observation levels', 'From a session down to one model call'], ['#learn', 'Query the released data with SQL', 'In the browser, nothing to install']]],
-  ['Adding your own result', 'Anyone with a machine and a model who wants to contribute.', [['#run', 'Run the benchmark on your machine', 'The runner and the quick suite'], ['#contribute', 'Package and validate a submission', 'The strict validator, as used in review'], ['#community', 'See how results are labelled', 'Submitted, recalculated, reproduced']]],
+  ['Adding your own result', 'Anyone with a machine and a model who wants to contribute.', [['#run', 'Run the benchmark on your machine', 'The runner and the quick suite'], ['#contribute', 'Package and validate a submission', 'The strict validator, as used in review'], ['#community', 'See how results are labeled', 'Submitted, recalculated, reproduced']]],
 ];
 export function walkthroughs() {
   $('view').innerHTML = head('Guide', 'Walkthroughs', 'Six paths through the site, one per kind of reader. Each step opens the page that answers it.') +

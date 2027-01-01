@@ -65,7 +65,7 @@
     },
     {
      "route": "tasks",
-     "title": "Workload catalogue",
+     "title": "Workload catalog",
      "kind": "verifies",
      "purpose": "Exactly what each task asks and how it is verified."
     },
@@ -136,7 +136,7 @@
     },
     {
      "route": "physics",
-     "title": "Thermal behaviour",
+     "title": "Thermal behavior",
      "kind": "answers",
      "purpose": "How temperature follows power and how fast the device cools."
     },
@@ -202,7 +202,7 @@
      "route": "reproduce",
      "title": "Reproduce",
      "kind": "verifies",
-     "purpose": "Four levels: check the files, recalculate aggregates, recompute from traces, analyse your own temperature log with HeatSpan."
+     "purpose": "Four levels: check the files, recalculate aggregates, recompute from traces, analyze your own temperature log with HeatSpan."
     },
     {
      "route": "run",

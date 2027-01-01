@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bring the characterisation manifest (site/data/manifest.json) back in line with its files, only when no value changed.
+"""Bring the characterization manifest (site/data/manifest.json) back in line with its files, only when no value changed.
 
 A file may differ from the manifest only because a later commit rewrote its bytes without changing a value (for
 example NaN written as null so browsers can parse it). This script proves that before it rehashes anything:

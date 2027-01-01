@@ -37,6 +37,25 @@ const LIMITS = [
 ];
 const parseState = arg => Object.fromEntries(String(arg || '').split('&').filter(Boolean).map(kv => kv.split('=').map(decodeURIComponent)));
 
+// the generated decision sentence: how many met the limits, which of them are on the measured frontier (successful
+// goals per hour against TESG, within each suite), and whether the frontier's TESG ordering holds in every round
+const inScopeG = g => g.in_b == null || !!g.in_b;
+const roundTesg = r => [1, 2, 3].map(k => { const x = C.goals.filter(g => rowId(g) === rowId(r) && inScopeG(g) && g.round === k), n = x.filter(g => g.verified).length; return x.length && n ? x.reduce((a, g) => a + (g.teg ?? 0), 0) / n : null; });
+function decisionSentence(met, suiteNames) {
+  if (!met.length) return 'No configuration met every limit.';
+  const lead = `${met.length === 1 ? 'One configuration' : `${met.length} configurations`} met every limit on ${suiteNames}.`;
+  const front = met.filter(a => !met.some(b => b !== a && b.suite === a.suite && b.verified_per_h >= a.verified_per_h && b.tesg <= a.tesg && (b.verified_per_h > a.verified_per_h || b.tesg < a.tesg)));
+  if (met.length < 2 || !front.length) return lead;
+  const nm = r => `${r.model} ${r.precision}`, names = front.map(nm);
+  let tail = '';
+  if (front.length === 2) {
+    const [a, b] = front.map(roundTesg), both = a.map((x, i) => x != null && b[i] != null), n = both.filter(Boolean).length;
+    const aw = a.filter((x, i) => both[i] && x < b[i]).length;
+    tail = !n ? '' : aw === n || aw === 0 ? ` ${esc(aw === n ? names[0] : names[1])} has the lower TESG in all ${n} rounds.` : ' Their TESG ordering changes by round.';
+  }
+  return `${lead} ${front.length === 1 ? `${esc(names[0])} is on the measured frontier.` : `${names.map(esc).join(' and ')} are on the measured frontier.`}${tail} Observed success over the released goals; a point estimate, not a guarantee.`;
+}
+
 export async function decide(arg = '') {
   await loadCampaign();
   const rows = C.lb?.rows || [], ex = C.lb?.excluded || [], st = parseState(arg);
@@ -69,11 +88,12 @@ export async function decide(arg = '') {
     const order = { yes: 0, ins: 1, no: 2, ne: 3, nc: 4 };
     res.sort((a, b) => order[a.verdict] - order[b.verdict] || (a.r.tesg ?? 1e18) - (b.r.tesg ?? 1e18));
     const V = { yes: ['meets', 'M'], no: ['violates', 'R'], ins: ['insufficient evidence', 'U'], nc: ['not comparable', 'U'], ne: ['not evaluated', 'U'] };
-    $('dec-out').innerHTML = `<p class="dec-answer">${anyLimit ? `<b>${res.filter(x => x.verdict === 'yes').length} of ${res.length}</b> configurations meet every limit you set.` : 'No limits selected. Enter a limit above to evaluate these configurations.'}</p>
+    $('dec-out').innerHTML = `<p class="dec-answer">${anyLimit ? decisionSentence(res.filter(x => x.verdict === 'yes').map(x => x.r), [...sel].filter(Boolean).map(pub).join(', ')) : 'No limits selected. Enter a limit above to evaluate these configurations.'}</p>
+      <p class="status"><a href="#pareto/y=tesg&suites=${encodeURIComponent(s.suites)}">Open the same suites in the Pareto view →</a></p>
       <div class="scroll"><table class="dec"><thead><tr><th class="left">Configuration</th><th class="left">Verdict</th><th class="left">Constraints, measured value and margin</th><th>Success rate</th><th>Successful goals/h</th><th>TESG</th><th></th></tr></thead><tbody>
       ${res.map(({ r, verdict, why, missing = [] }) => `<tr><td class="left"><a href="#row/${encodeURIComponent(rowId(r))}">${esc(name(r))}</a></td><td class="left"><span class="ob-st ob-st-${V[verdict][1]}">${V[verdict][0]}</span></td>
         <td class="left">${verdict === 'nc' ? esc(why.join('; ')) : [...why.map(w => `<span class="${w.ok ? 'm-ok' : 'm-bad'}">${esc(w.lab.replace(/^(Minimum|Maximum) /, ''))}: ${f(w.val, w.unit === '%' || w.unit === '°C' ? 1 : w.unit === 'eq. cycles' ? 2 : 1)} ${esc(w.unit)} (${w.ok ? 'margin' : 'over by'} ${f(Math.abs(w.margin), 1)})</span>`), ...missing.map(m => `<span class="m-ins">${esc(m)}</span>`)].join('<br>') || '<span class="status">no limits set</span>'}</td>
-        <td>${r.success_rate == null ? '—' : f(100 * r.success_rate, 1) + '%'}</td><td>${f(r.verified_per_h, 1)}</td><td>${f(r.tesg, 1)}</td><td>${pinButton(rowId(r))}</td></tr>`).join('')}
+        <td>${r.success_rate == null ? '—' : f(100 * r.success_rate, 1) + '%'}</td><td>${f(r.verified_per_h, 2)}</td><td>${f(r.tesg, 1)}</td><td>${pinButton(rowId(r))}</td></tr>`).join('')}
       </tbody></table></div>
       ${ex.length ? `<h3>Not comparable</h3><p class="status">Configurations the thermal policy stopped before they completed the common suite: their goals stay in the heat measurements, but they cannot meet or violate a limit on cost per successful goal.</p><ul>${ex.map(x => `<li><b>${esc(x.model)} ${esc(x.precision)}</b>: ${esc(x.reason)}</li>`).join('')}</ul>` : ''}`;
     wirePins($('dec-out'));
@@ -88,6 +108,17 @@ const niceStep = span => { const e = Math.pow(10, Math.floor(Math.log10(span / 5
 const linTicks = (a, z) => { const st = niceStep(z - a || 1), out = []; for (let v = Math.ceil(a / st) * st; v <= z + 1e-9; v += st) out.push(+v.toPrecision(10)); return out; };
 const logTicks = (a, z) => { const out = []; for (let e = Math.floor(Math.log10(a)); e <= Math.ceil(Math.log10(z)); e++) for (const m of [1, 2, 5]) { const v = m * 10 ** e; if (v >= a && v <= z) out.push(v); } return out; };
 const tickTxt = v => v >= 100 ? f(v, 0) : v >= 10 ? f(v, v % 1 ? 1 : 0) : v >= 1 ? f(v, v % 1 ? 1 : 0) : String(+v.toPrecision(2));
+// frontier points that nearly coincide on the chart are listed side by side, with two decimals
+function nearPairs(F, yl, yu) {
+  const out = [];
+  for (let i = 0; i < F.length; i++) for (let j = i + 1; j < F.length; j++) {
+    const a = F[i], b = F[j];
+    if (a.r.suite === b.r.suite && Math.abs(a.x - b.x) <= 0.03 * Math.max(a.x, b.x) && Math.abs(a.y - b.y) <= 0.05 * Math.max(a.y, b.y)) out.push([a, b]);
+  }
+  return out.map(([a, b]) => `<div class="panel"><b>Two frontier points nearly coincide (${esc(pub(a.r.suite))})</b><table><thead><tr><th class="left">Configuration</th><th>Successful goals/h</th><th>${esc(yl)} (${esc(yu)})</th><th>Success</th></tr></thead><tbody>
+    ${[a, b].map(p => `<tr><td class="left"><a href="#row/${encodeURIComponent(rowId(p.r))}">${esc(name(p.r))}</a></td><td>${f(p.x, 2)}</td><td>${f(p.y, 2)}</td><td>${p.r.success_rate == null ? '—' : f(100 * p.r.success_rate, 1) + '%'}</td></tr>`).join('')}</tbody></table>
+    <p class="status">Differences this small are best read round by round; <a href="#compare/${encodeURIComponent(rowId(a.r) + ',' + rowId(b.r))}">compare them round by round →</a></p></div>`).join('');
+}
 function paretoSvg(P, front, yl, yu) {
   const W = 900, H = 380, l = 72, r = 24, t = 16, b = 52, xs = P.map(p => p.x), ys = P.map(p => p.y);
   const xa = Math.min(...xs), xz = Math.max(...xs), ya = Math.min(...ys), yz = Math.max(...ys), logY = yz / Math.max(1e-9, ya) > 8;
@@ -114,7 +145,7 @@ function paretoSvg(P, front, yl, yu) {
     ${xt.map(v => `<line x1="${X(v)}" y1="${H - b}" x2="${X(v)}" y2="${H - b + 5}" stroke="var(--line)"/><text x="${X(v)}" y="${H - b + 19}" text-anchor="middle" style="font-size:12px;fill:var(--sub)">${tickTxt(v)}</text>`).join('')}
     <line x1="${l}" y1="${H - b}" x2="${W - r}" y2="${H - b}" stroke="var(--line)"/><line x1="${l}" y1="${t}" x2="${l}" y2="${H - b}" stroke="var(--line)"/>
     ${frs.filter(fr => fr.length > 1).map(fr => `<path d="${fr.map((p, i) => (i ? 'L' : 'M') + X(p.x).toFixed(1) + ' ' + Y(p.y).toFixed(1)).join('')}" fill="none" stroke="var(--cool)" stroke-width="2" stroke-dasharray="6 4"/>`).join('')}
-    ${P.map(p => `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${front.has(p.r) ? 7.5 : 5.5}" fill="${col(p.r.suite)}" fill-opacity="${front.has(p.r) ? 1 : .5}" stroke="${front.has(p.r) ? 'var(--ink)' : 'none'}" stroke-width="1.5"><title>${esc(name(p.r))}: ${f(p.x, 2)} successful goals/h, ${esc(yl)} ${f(p.y, 2)} ${esc(yu)}</title></circle>`).join('')}
+    ${P.map(p => `<a href="#row/${encodeURIComponent(rowId(p.r))}" aria-label="${esc(name(p.r))}"><circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${front.has(p.r) ? 7.5 : 5.5}" fill="${col(p.r.suite)}" fill-opacity="${front.has(p.r) ? 1 : .5}" stroke="${front.has(p.r) ? 'var(--ink)' : 'none'}" stroke-width="1.5"><title>${esc(name(p.r))}: ${f(p.x, 2)} successful goals/h, ${esc(yl)} ${f(p.y, 2)} ${esc(yu)}</title></circle></a>`).join('')}
     ${labs.map(z => `<text x="${z.x}" y="${z.y}" text-anchor="${z.an}" style="font-size:12px;fill:var(--${z.on ? 'ink' : 'sub'});${z.on ? 'font-weight:600' : ''}">${esc(z.txt)}</text>`).join('')}
     <text x="${(l + W - r) / 2}" y="${H - 10}" text-anchor="middle" style="font-size:13px;fill:var(--sub)">successful goals per hour →</text>
     <text x="16" y="${(t + H - b) / 2}" transform="rotate(-90 16 ${(t + H - b) / 2})" text-anchor="middle" style="font-size:13px;fill:var(--sub)">${esc(yl)} (${esc(yu)})${logY ? ', log scale' : ''} · lower is better</text></svg>`;
@@ -138,6 +169,7 @@ export async function pareto(arg = '') {
     // only where they collide with no other label or point (the rest stay in the tooltip and the table below)
     const groups = [['agentic', 'Agentic workflow'], ['single', 'Single call workflow']].map(([k, t]) => [t, P.filter(p => (/agentic/.test(p.r.suite)) === (k === 'agentic'))]).filter(([, g]) => g.length);
     $('par-c').innerHTML = P.length ? groups.map(([t, G]) => `<div class="par-panel"><h3>${esc(t)}</h3>${paretoSvg(G, front, yl, yu)}</div>`).join('') +
+      nearPairs(P.filter(p => front.has(p.r)), yl, yu) +
       `<p class="status">outlined: on the frontier of its suite · dashed line joins the frontier · unlabelled points are named in their tooltip and in the table</p>` : '<p class="status">No configuration with a cost per successful goal in the chosen suites.</p>';
     $('par-t').innerHTML = `<div class="scroll"><table><thead><tr><th class="left">Configuration</th><th>Successful goals/h</th><th>${esc(yl)} (${esc(yu)})</th><th class="left">Frontier</th><th></th></tr></thead><tbody>${P.sort((a, c) => a.y - c.y).map(p => `<tr><td class="left"><a href="#row/${encodeURIComponent(rowId(p.r))}">${esc(name(p.r))}</a></td><td>${f(p.x, 2)}</td><td>${f(p.y, 2)}</td><td class="left">${front.has(p.r) ? '<b>on the frontier</b>' : 'dominated'}</td><td>${pinButton(rowId(p.r))}</td></tr>`).join('')}</tbody></table></div>`;
     wirePins($('par-t'));

@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 
 ROUTES = ["home", "leaderboard", "leaderboard/earlier", "goalthermal", "compare", "tasks", "goals", "egoals", "trace", "replay", "replay/fig2",
           "boundaries", "plan", "machines/gb10", "machines/x86", "machines/m4", "signatures", "signatures/1,2", "esignatures", "study", "heatmap", "readings", "science", "physics", "schedules", "retries", "trust", "verify", "analysis",
-          "learn", "data", "guide", "glossary", "leaderboard/characterisation", "goals/characterisation", "signatures/characterisation", "compare/characterisation", "reproduce", "run", "community", "decide", "decide/sr=95&tesg=300", "pareto", "observe", "observe/509/call/3", "observe/509/infer/4", "sessions", "sessions/characterisation", "sets", "firmware", "walkthroughs", "boundaries/497/0", "boundaries/509/2", "profiles", "objectives", "objectives/similar", "objectives/heating", "contribute", "explain", "goal/3098"]
+          "learn", "data", "guide", "glossary", "leaderboard/characterisation", "goals/characterisation", "signatures/characterisation", "compare/characterisation", "reproduce", "run", "community", "decide", "decide/sr=95&tesg=300", "pareto", "observe", "observe/509/call/3", "observe/509/infer/4", "sessions", "sessions/characterisation", "sets", "firmware", "walkthroughs", "boundaries/497/0", "boundaries/schedules/b=session&m=teg", "replay/session/497/-/session/t=1192", "boundaries/509/2", "profiles", "objectives", "objectives/similar", "objectives/heating", "contribute", "explain", "goal/3098"]
 # retired routes must land on the one page of their concept (S16)
 RETIRED = {"egoals": "#goals/characterisation", "esignatures": "#signatures/characterisation", "levers": "#compare/characterisation"}
 # words the public pages never show (the paper's vocabulary); allowed only inside these phrases
@@ -83,6 +83,19 @@ def main():
             if missing:
                 print(f"[{theme}] optional files not in this build (404): {sorted(missing)}")
             pg.close()
+        # phone widths: the document never scrolls sideways (wide tables and charts scroll inside their own box)
+        PHONE = ["home", "leaderboard", "decide", "pareto", "verify", "reproduce", "data", "boundaries", "boundaries/497/0", "schedules",
+                 "boundaries/schedules", "contribute", "run", "sessions", "sets", "walkthroughs", "science", "readings"]
+        for w in (320, 390, 768):
+            pg = b.new_page(viewport={"width": w, "height": 844}, has_touch=True)
+            for r in PHONE:
+                pg.goto(f"{base}#{r}"); pg.reload(); pg.wait_for_timeout(900)
+                sw, cw = pg.evaluate("[document.documentElement.scrollWidth, document.documentElement.clientWidth]")
+                if sw > cw + 1:
+                    wide = pg.evaluate("""() => [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.right > document.documentElement.clientWidth + 1 && !e.closest('.scroll,pre,table,svg,canvas,.h5-stage,.hg-tabs,.tg'); }).slice(0, 4).map(e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : ''))""")
+                    fails.append(f"[{w}px] {r}: page {sw} px wide for a {cw} px screen; widest: {wide}")
+            pg.close()
+        print(f"phone widths: {len(PHONE)} routes at 320, 390 and 768 px")
         # replay parity: end-of-window counters equal the released goal values
         pg = b.new_page(viewport={"width": 1280, "height": 900})
         pg.goto(base + "#replay")
