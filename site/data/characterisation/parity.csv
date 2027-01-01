@@ -44,7 +44,7 @@ nGoalsPause,1,412,412,1,recomputed,goals.csv,pause sweep
 nGoalsPilot,1,185,185,1,recomputed,goals.csv,back to back pilot
 nGoalsPreClean,1,106,106,1,recomputed,goals.csv,before the cooler was cleaned
 nGoalsRetry,1,54,54,1,recomputed,goals.csv,retry study
-nJudgedPaper,1,"1,686","1,686",1,recomputed,goals.csv,with a verdict
+nJudgedPaper,1,"1,060","1,060",1,recomputed,goals.csv,with a verdict
 nMatchedPairsRqThree,1,508,508,1,recomputed,goals.csv,"task and setup, both workflows"
 nMatchedPairsSimStart,1,304,304,1,recomputed,goals.csv,median starts within 2 C
 nPairsRankFlip,1,"2,314","2,314",1,recomputed,goals.csv,
@@ -57,7 +57,7 @@ nRunPilot,1,7,7,1,recomputed,goals.csv,back to back pilot: sessions
 nRunRetry,1,3,3,1,recomputed,goals.csv,retry study: sessions
 nSessPaper,1,69,69,1,recomputed,goals.csv,their sessions
 nSetupsPaper,1,8,8,1,recomputed,goals.csv,"model, precision and engine"
-nSuccPaper,1,980,980,1,recomputed,goals.csv,successful
+nSuccPaper,1,899,899,1,recomputed,goals.csv,successful
 nTasksAll,1,105,105,1,recomputed,goals.csv,tasks of the catalogue
 pctOpposedCorners,1,0.6,0.6,1,recomputed,goals.csv,
 pctPairsRankFlip,1,32.2,32.2,1,recomputed,goals.csv,
@@ -204,14 +204,14 @@ matchedAgPeakHigherSimStartPct,0,87,87,1,recomputed,goals.csv,
 matchedEnergyRatio,0,6.60,6.60,1,recomputed,goals.csv,
 nRecoveryEligibleExec,0,"1,753","1,753",1,recomputed,goals.csv,
 nRunEthreeaGoals,0,42,42,1,recomputed,goals.csv,"continuous work, goals: sessions"
-precBfSixteenSuccPct,0,71,71,1,recomputed,goals.csv,
-precBfSixteenTcsg,0,4.66,4.66,1,recomputed,goals.csv,
-precBfSixteenTesg,0,476,476,1,recomputed,goals.csv,exposure of every submitted goal in scope over successful goals
+precBfSixteenSuccPct,0,96,96,1,recomputed,goals.csv,
+precBfSixteenTcsg,0,3.07,3.07,1,recomputed,goals.csv,
+precBfSixteenTesg,0,311,311,1,recomputed,goals.csv,exposure of every submitted goal in scope over successful goals
 precFpEightOverTcg,0,0.91,0.91,1,recomputed,goals.csv,median over task and workflow pairs
 precFpEightOverTeg,0,0.68,0.68,1,recomputed,goals.csv,median over task and workflow pairs
-precFpEightSuccPct,0,71,71,1,recomputed,goals.csv,
-precFpEightTcsg,0,4.49,4.49,1,recomputed,goals.csv,
-precFpEightTesg,0,294,294,1,recomputed,goals.csv,exposure of every submitted goal in scope over successful goals
+precFpEightSuccPct,0,96,96,1,recomputed,goals.csv,
+precFpEightTcsg,0,2.87,2.87,1,recomputed,goals.csv,
+precFpEightTesg,0,183,183,1,recomputed,goals.csv,exposure of every submitted goal in scope over successful goals
 thrAgN,0,1044,1044,1,recomputed,goals.csv,coverage of at least 0.9
 thrLinN,0,1019,1019,1,recomputed,goals.csv,coverage of at least 0.9
 thrRevCycN,0,1,1,1,recomputed,boundaries.json,
@@ -254,7 +254,7 @@ coolTauTraceQwenLoS,1,63,,,not recomputed,,"interval from resampling, computed i
 coolTauTraceQwenS,1,195,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
 coverageFloorPct,1,90,,,not recomputed,,computed in the paper pipeline only
 cycAgLinRatioMax,1,4.8,,,not recomputed,,computed in the paper pipeline only
-cycAgLinRatioMin,1,3.7,,,not recomputed,,computed in the paper pipeline only
+cycAgLinRatioMin,1,3.3,,,not recomputed,,computed in the paper pipeline only
 cycEtwobPairs,1,118,,,not recomputed,,computed in the paper pipeline only
 cycEtwobRatioEnergy,1,1.01,,,not recomputed,,computed in the paper pipeline only
 cycEtwobRatioTcg,1,1.00,,,not recomputed,,computed in the paper pipeline only
@@ -301,42 +301,42 @@ eqwRelCycHrQwenPFiveHundredLo,1,0.26,,,not recomputed,,"interval from resampling
 eqwRelCycHrQwenPOneFifty,1,0.93,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
 eqwRelCycHrQwenPOneFiftyHi,1,1.58,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
 eqwRelCycHrQwenPOneFiftyLo,1,0.55,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelSuccHrMistralPFifteenHundred,1,0.27,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelSuccHrMistralPFifteenHundred,1,0.30,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
 eqwRelSuccHrMistralPFifteenHundredHi,1,0.50,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelSuccHrMistralPFifteenHundredLo,1,0.08,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelSuccHrMistralPFiveHundred,1,0.27,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelSuccHrMistralPFifteenHundredLo,1,0.10,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelSuccHrMistralPFiveHundred,1,0.30,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
 eqwRelSuccHrMistralPFiveHundredHi,1,0.50,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelSuccHrMistralPFiveHundredLo,1,0.09,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelSuccHrMistralPOneFifty,1,0.58,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelSuccHrMistralPOneFiftyHi,1,1.20,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelSuccHrMistralPOneFiftyLo,1,0.22,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelSuccHrQwenPFifteenHundred,1,0.29,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelSuccHrQwenPFifteenHundredHi,1,0.32,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelSuccHrQwenPFifteenHundredLo,1,0.26,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelSuccHrQwenPFiveHundred,1,0.43,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelSuccHrQwenPFiveHundredHi,1,0.55,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelSuccHrQwenPFiveHundredLo,1,0.32,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelSuccHrMistralPFiveHundredLo,1,0.10,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelSuccHrMistralPOneFifty,1,0.56,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelSuccHrMistralPOneFiftyHi,1,1.10,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelSuccHrMistralPOneFiftyLo,1,0.20,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelSuccHrQwenPFifteenHundred,1,0.30,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelSuccHrQwenPFifteenHundredHi,1,0.33,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelSuccHrQwenPFifteenHundredLo,1,0.27,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelSuccHrQwenPFiveHundred,1,0.45,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelSuccHrQwenPFiveHundredHi,1,0.58,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelSuccHrQwenPFiveHundredLo,1,0.33,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
 eqwRelSuccHrQwenPOneFifty,1,0.90,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
 eqwRelSuccHrQwenPOneFiftyHi,1,1.11,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelSuccHrQwenPOneFiftyLo,1,0.73,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelTcsgMistralPFifteenHundred,1,0.84,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTcsgMistralPFifteenHundredHi,1,3.24,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelTcsgMistralPFifteenHundredLo,1,0.25,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelTcsgMistralPFiveHundred,1,1.62,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTcsgMistralPFiveHundredHi,1,5.67,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelTcsgMistralPFiveHundredLo,1,0.67,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelTcsgMistralPOneFifty,1,1.39,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTcsgMistralPOneFiftyHi,1,2.92,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelTcsgMistralPOneFiftyLo,1,0.70,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelTcsgQwenPFifteenHundred,1,0.59,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTcsgQwenPFifteenHundredHi,1,1.03,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelTcsgQwenPFifteenHundredLo,1,0.32,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelTcsgQwenPFiveHundred,1,1.20,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTcsgQwenPFiveHundredHi,1,1.95,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelTcsgQwenPFiveHundredLo,1,0.60,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelTcsgQwenPOneFifty,1,1.03,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTcsgQwenPOneFiftyHi,1,1.65,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelTcsgQwenPOneFiftyLo,1,0.65,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelSuccHrQwenPOneFiftyLo,1,0.74,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelTcsgMistralPFifteenHundred,1,0.76,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTcsgMistralPFifteenHundredHi,1,2.94,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelTcsgMistralPFifteenHundredLo,1,0.23,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelTcsgMistralPFiveHundred,1,1.48,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTcsgMistralPFiveHundredHi,1,5.15,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelTcsgMistralPFiveHundredLo,1,0.60,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelTcsgMistralPOneFifty,1,1.45,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTcsgMistralPOneFiftyHi,1,3.87,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelTcsgMistralPOneFiftyLo,1,0.66,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelTcsgQwenPFifteenHundred,1,0.57,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTcsgQwenPFifteenHundredHi,1,1.02,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelTcsgQwenPFifteenHundredLo,1,0.30,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelTcsgQwenPFiveHundred,1,1.14,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTcsgQwenPFiveHundredHi,1,1.94,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelTcsgQwenPFiveHundredLo,1,0.56,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelTcsgQwenPOneFifty,1,1.04,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTcsgQwenPOneFiftyHi,1,1.70,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelTcsgQwenPOneFiftyLo,1,0.63,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
 eqwRelTegHrMistralPFifteenHundred,1,0.10,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
 eqwRelTegHrMistralPFifteenHundredHi,1,0.77,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
 eqwRelTegHrMistralPFifteenHundredLo,1,-0.09,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
@@ -355,48 +355,48 @@ eqwRelTegHrQwenPFiveHundredLo,1,0.29,,,not recomputed,,"interval from resampling
 eqwRelTegHrQwenPOneFifty,1,0.98,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
 eqwRelTegHrQwenPOneFiftyHi,1,1.60,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
 eqwRelTegHrQwenPOneFiftyLo,1,0.59,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelTesgMistralPFifteenHundred,1,0.35,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgMistralPFifteenHundred,1,0.32,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
 eqwRelTesgMistralPFifteenHundredHi,1,4.39,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelTesgMistralPFifteenHundredLast,1,0.33,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgMistralPFifteenHundredLo,1,-0.25,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelTesgMistralPFifteenHundredOwnIdle,1,0.20,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgMistralPFifteenHundredPos,1,0.48,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgMistralPFifteenHundredRaw,1,1.12,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgMistralPFiveHundred,1,1.01,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgMistralPFiveHundredHi,1,11.75,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelTesgMistralPFiveHundredLast,1,0.92,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgMistralPFiveHundredLo,1,0.15,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelTesgMistralPFiveHundredOwnIdle,1,0.74,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgMistralPFiveHundredPos,1,1.02,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgMistralPFiveHundredRaw,1,1.62,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgMistralPOneFifty,1,0.89,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgMistralPOneFiftyHi,1,7.46,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelTesgMistralPOneFiftyLast,1,0.82,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgMistralPFifteenHundredLast,1,0.30,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgMistralPFifteenHundredLo,1,-0.23,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelTesgMistralPFifteenHundredOwnIdle,1,0.18,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgMistralPFifteenHundredPos,1,0.43,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgMistralPFifteenHundredRaw,1,1.02,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgMistralPFiveHundred,1,0.92,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgMistralPFiveHundredHi,1,11.47,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelTesgMistralPFiveHundredLast,1,0.83,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgMistralPFiveHundredLo,1,0.14,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelTesgMistralPFiveHundredOwnIdle,1,0.67,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgMistralPFiveHundredPos,1,0.93,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgMistralPFiveHundredRaw,1,1.47,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgMistralPOneFifty,1,0.93,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgMistralPOneFiftyHi,1,9.67,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelTesgMistralPOneFiftyLast,1,0.86,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
 eqwRelTesgMistralPOneFiftyLo,1,0.20,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelTesgMistralPOneFiftyOwnIdle,1,0.64,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgMistralPOneFiftyPos,1,0.90,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgMistralPOneFiftyRaw,1,1.08,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgQwenPFifteenHundred,1,0.91,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgQwenPFifteenHundredHi,1,2.65,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelTesgQwenPFifteenHundredLast,1,0.91,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgQwenPFifteenHundredLo,1,-0.40,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelTesgQwenPFifteenHundredOwnIdle,1,0.54,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgQwenPFifteenHundredPos,1,1.14,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgQwenPFifteenHundredRaw,1,2.26,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgQwenPFiveHundred,1,1.37,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgQwenPFiveHundredHi,1,2.51,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelTesgQwenPFiveHundredLast,1,1.47,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgQwenPFiveHundredLo,1,0.72,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelTesgQwenPFiveHundredOwnIdle,1,1.18,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgQwenPFiveHundredPos,1,1.35,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgQwenPFiveHundredRaw,1,1.87,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgMistralPOneFiftyOwnIdle,1,0.67,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgMistralPOneFiftyPos,1,0.93,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgMistralPOneFiftyRaw,1,1.13,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgQwenPFifteenHundred,1,0.87,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgQwenPFifteenHundredHi,1,2.55,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelTesgQwenPFifteenHundredLast,1,0.87,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgQwenPFifteenHundredLo,1,-0.39,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelTesgQwenPFifteenHundredOwnIdle,1,0.52,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgQwenPFifteenHundredPos,1,1.09,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgQwenPFifteenHundredRaw,1,2.15,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgQwenPFiveHundred,1,1.30,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgQwenPFiveHundredHi,1,2.48,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelTesgQwenPFiveHundredLast,1,1.40,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgQwenPFiveHundredLo,1,0.68,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelTesgQwenPFiveHundredOwnIdle,1,1.12,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgQwenPFiveHundredPos,1,1.28,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgQwenPFiveHundredRaw,1,1.78,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
 eqwRelTesgQwenPOneFifty,1,1.09,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgQwenPOneFiftyHi,1,1.95,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelTesgQwenPOneFiftyLast,1,1.27,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgQwenPOneFiftyLo,1,0.58,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-eqwRelTesgQwenPOneFiftyOwnIdle,1,0.97,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgQwenPOneFiftyPos,1,1.07,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
-eqwRelTesgQwenPOneFiftyRaw,1,1.09,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgQwenPOneFiftyHi,1,1.92,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelTesgQwenPOneFiftyLast,1,1.28,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgQwenPOneFiftyLo,1,0.59,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+eqwRelTesgQwenPOneFiftyOwnIdle,1,0.98,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgQwenPOneFiftyPos,1,1.08,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+eqwRelTesgQwenPOneFiftyRaw,1,1.10,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
 ethreeaCommonWinQwenGoalsReachEightyFiveN,1,0,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
 ethreeaCommonWinQwenSteadyPairsN,1,9,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
 ethreeaCommonWinQwenSteadyReachEightyFiveN,1,5,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
@@ -499,7 +499,7 @@ leadinBfclAgenticToLlmMedS,1,33.0,,,not recomputed,,needs model call times or re
 leadinOtherAgenticToLlmMedS,1,2.3,,,not recomputed,,needs model call times or readings before the goal
 leadinPairsAgMoreFromLlmPct,1,93,,,not recomputed,,needs model call times or readings before the goal
 leadinPairsAgMoreWindowPct,1,93,,,not recomputed,,needs model call times or readings before the goal
-losoMistralFlipsN,1,9,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
+losoMistralFlipsN,1,11,,,not recomputed,,"session rates with equal windows, computed in the paper pipeline"
 maeEnergyC,1,2.7,,,not recomputed,,"regression, computed in the paper pipeline"
 maeStartEnergyC,1,2.5,,,not recomputed,,"regression, computed in the paper pipeline"
 maeStartEnergyRawC,1,4.7,,,not recomputed,,"regression, computed in the paper pipeline"
@@ -694,9 +694,9 @@ sglangDeltaStartMatchedC,1,+15.1,,,not recomputed,,computed in the paper pipelin
 sglangPairs,1,104,,,not recomputed,,computed in the paper pipeline only
 sglangTegRatioCommon,1,0.94,,,not recomputed,,computed in the paper pipeline only
 sglangTegRatioCommonHi,1,1.00,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
-sglangTegRatioCommonLo,1,0.84,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+sglangTegRatioCommonLo,1,0.85,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
 sglangTegRatioOwnIdle,1,0.46,,,not recomputed,,computed in the paper pipeline only
-sglangTegRatioOwnIdleHi,1,0.52,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
+sglangTegRatioOwnIdleHi,1,0.53,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
 sglangTegRatioOwnIdleLo,1,0.40,,,not recomputed,,"interval from resampling, computed in the paper pipeline"
 storeGB,1,171.6,,,not recomputed,,needs raw sensor readings or calibration runs
 tauFastHighS,1,60,,,not recomputed,,needs raw sensor readings or calibration runs

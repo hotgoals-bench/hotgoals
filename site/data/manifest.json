@@ -1,6 +1,6 @@
 {
  "release": "characterization, final export",
- "built_utc": "2027-01-01 02:04 UTC",
+ "built_utc": "2027-01-01 02:10 UTC",
  "gates": [
   {
    "id": "C1",
@@ -13,7 +13,7 @@
  "files": [
   {
    "path": "data/characterisation/parity.csv",
-   "sha256": "86cedd353b33e07ebc8cf9d02f56300a567f1e44c4f617c5d22ab749d32d921e"
+   "sha256": "52bd0cd914cecbb9a7df3f0d2a42aa863869e01112f4707fd588085adab091ec"
   },
   {
    "path": "data/characterisation/session_accounts.json",
@@ -21,7 +21,7 @@
   },
   {
    "path": "data/goals.json",
-   "sha256": "55e275ffdb8ac2a452b34295f6318e6fe471046b83152e08721af40f69df593d"
+   "sha256": "daa3b172829ccb29514a8764da07e81d93f9999f6480c2d0a8e9f04f3e4e179d"
   },
   {
    "path": "data/lessons.json",
