@@ -15,20 +15,25 @@ const LBCOLS = [
   ['counts', 'Goals in scope · with a verdict · verified', 0, ''],
   ['success_rate', 'Success', 1, 'high'],
   ['epsg_j', 'EpSG (kJ)', 2, 'low', 'epsg_j', 'epcg_j'],
+  ['epg_j', 'Energy per submitted goal (kJ)', 2, ''],
   ['tesg', 'TESG (eq. s)', 1, 'low', 'tesg', 'tecg'],
   ['tcsg', 'TCSG (eq. 10 °C cycles)', 2, 'low', 'tcsg', 'tccg'],
   ['peak_p50', 'Peak P50 (°C)', 1, 'low'], ['peak_p95', 'Peak P95 (°C)', 1, 'low'],
   ['above85_s', 'Time above 85 °C (s)', 0, 'low'], ['verified_per_h', 'Successful goals per hour', 1, 'high'], ['rounds_agree', 'Rounds agreeing', 0, 'high'], ['kendall_tau', 'Kendall τ', 2, 'high']];
 // rows without a successful goal: the counts behind them, from the goal records (the cause is stated once it is established)
 function zeroNote(rows, HO = {}) {
-  const Z = rows.filter(r => r.verified_n === 0 || HO[r.suite]); if (!Z.length) return '';
-  const bySuite = [...new Set(Z.map(r => r.suite))].map(su => {
-    const R = Z.filter(r => r.suite === su), n = R.reduce((a, r) => a + (r.in_scope_n || 0), 0), wv = R.reduce((a, r) => a + (r.with_verdict_n || 0), 0);
-    const gs = C.goals.filter(g => g.suite === su && (g.in_b == null || g.in_b) && (g.population ?? 'campaign') === 'campaign'), tasks = new Set(gs.map(g => g.task)).size;
-    const never = [...new Set(gs.map(g => g.task))].filter(t => !gs.some(g => g.task === t && g.completed)).length;
-    return `<b>${esc(su.replace('linear', 'single call'))}</b>: 0 of ${n} goals in scope succeeded (${wv} have a failing verdict, ${n - wv} have no verdict); ${never} of ${tasks} tasks never completed in any execution. ${HO[su] ? esc(HO[su]) + ' These rows show no success rate, no cost per success and no ranking.' : 'Whether the models or the harness failed is being checked; until then these rows have no cost per success.'}`;
-  });
-  return `<div class="note">${bySuite.join('<br>')}</div>`;
+  const out = [];
+  // suites reported for heat only: the reason, and the heat of each configuration over the paper's task cohort
+  for (const su of [...new Set(rows.filter(r => r.heat_only || HO[r.suite]).map(r => r.suite))]) {
+    const R = rows.filter(r => r.suite === su);
+    out.push(`<b>${esc(su.replace('linear', 'single call'))}: heat only.</b> ${esc(HO[su] || '')} ${R.map(r => `${esc(r.model)} ${esc(r.precision)}: ${r.heat_goals_n ?? '—'} goals, energy per submitted goal ${r.epg_j == null ? '—' : f(r.epg_j, 0) + ' J'} (median of rounds), median peak ${f(r.peak_p50, 1)} °C`).join('; ')}. These rows are in no ranking, Pareto view or decision.`);
+  }
+  // other rows without a successful goal: the counts behind them
+  for (const su of [...new Set(rows.filter(r => r.verified_n === 0 && !(r.heat_only || HO[r.suite])).map(r => r.suite))]) {
+    const R = rows.filter(r => r.suite === su && r.verified_n === 0), n = R.reduce((a, r) => a + (r.in_scope_n || 0), 0), wv = R.reduce((a, r) => a + (r.with_verdict_n || 0), 0);
+    out.push(`<b>${esc(su.replace('linear', 'single call'))}</b>: 0 of ${n} goals in scope succeeded (${wv} have a failing verdict, ${n - wv} have no verdict).`);
+  }
+  return out.length ? `<div class="note">${out.join('<br>')}</div>` : '';
 }
 const LB_MAIN = new Set(['success_rate', 'tesg', 'tcsg', 'epsg_j', 'peak_p95', 'verified_per_h']);
 export async function cLeaderboard(arg, earlier) {
@@ -49,16 +54,16 @@ export async function cLeaderboard(arg, earlier) {
     const per = $('lper').value, bnd = $('lbnd').value;
     const rows = L.rows.filter(r => ($('lsuite').value === 'all' || r.suite === $('lsuite').value) && ($('lwf').value === 'all' || r.wf === $('lwf').value) && ($('lprec').value === 'all' || r.precision === $('lprec').value) && ($('lsize').value === 'all' || ($('lsize').value === 'small' ? r.size_b <= 8 : r.size_b > 8)));
     const PERSUCC = new Set(['epsg_j', 'tesg', 'tcsg', 'tesg_runs', 'tcsg_runs']);
-    const HO = L.heat_only || {}, heatOnly = r => !!HO[r.suite];   // suites reported for heat only (reason in the note below the table)
+    const HO = L.heat_only || {}, heatOnly = r => !!(r.heat_only || HO[r.suite]);   // suites reported for heat only (reason in the note below the table)
     const undef = (r, c) => PERSUCC.has(c[0]) && per !== 'completion' && r.verified_n === 0;
     const incomplete = (r, c) => PERSUCC.has(c[0]) && (r.missing_readings_n || 0) > 0 && !undef(r, c);
-    const counts = r => `${r.in_scope_n ?? r.goals_run} · ${r.with_verdict_n ?? '—'} · ${r.verified_n}`;
-    const val = (r, c) => { if (c[0] === 'counts') return r.verified_n; let k = c[0]; if (per === 'completion' && c[5]) k = c[5]; if (bnd === 'runs' && (k === 'tesg' || k === 'tcsg')) k = k + '_runs'; const x = r[k]; return k === 'epsg_j' || k === 'epcg_j' ? (x == null ? null : x / 1000) : typeof x === 'boolean' ? (x ? 1 : 0) : x; };
+    const counts = r => heatOnly(r) ? `${r.heat_goals_n ?? r.goals_run} goals, heat only` : `${r.in_scope_n ?? r.goals_run} · ${r.with_verdict_n ?? '—'} · ${r.verified_n ?? '—'}`;
+    const val = (r, c) => { if (c[0] === 'counts') return r.verified_n; let k = c[0]; if (per === 'completion' && c[5]) k = c[5]; if (bnd === 'runs' && (k === 'tesg' || k === 'tcsg')) k = k + '_runs'; const x = r[k]; return k === 'epsg_j' || k === 'epcg_j' || k === 'epg_j' ? (x == null ? null : x / 1000) : typeof x === 'boolean' ? (x ? 1 : 0) : x; };
     const bestIn = (c, su) => { if (!c[3]) return null; const xs = rows.filter(r => r.suite === su).map(r => val(r, c)).filter(x => x != null); return xs.length ? (c[3] === 'low' ? Math.min(...xs) : Math.max(...xs)) : null; };   // single call and agentic are different work: never one best across them
     const ci = (r, c) => r.ci?.[c[0]];
     const card = (r, c, x) => { const iv = ci(r, c); return `<b>${esc(r.model)} ${esc(r.precision)} · ${esc(r.suite)}</b><br><span class="k">${esc(c[1])}</span> ${undef(r, c) ? `not defined: 0 successful goals of ${r.in_scope_n ?? r.goals_run} in scope` : incomplete(r, c) ? `incomplete (${r.missing_readings_n} goals without readings)` : c[0] === 'counts' ? counts(r) : x == null ? '—' : f(x, c[2])}${iv ? `<br><span class="k">95% interval</span> ${f(c[0] === 'epsg_j' ? iv[0] / 1000 : c[0] === 'success_rate' ? 100 * iv[0] : iv[0], c[2])} to ${f(c[0] === 'epsg_j' ? iv[1] / 1000 : c[0] === 'success_rate' ? 100 * iv[1] : iv[1], c[2])} (bootstrap over whole goals, B 2000, seed 42)` : ''}<br><span class="k">goals</span> ${r.goals_run} ran · ${r.in_scope_n ?? r.goals_run} in scope · ${r.with_verdict_n ?? 'n/a'} with a verdict · ${r.verified_n} verified · ${r.never_started_n ?? 'n/a'} never started<br><span class="k">kept and counted</span> ${r.below_floor_n ?? 0} below the coverage floor · ${r.interrupted_n ?? 'n/a'} thermally interrupted<br><span class="k">boundary</span> ${bnd === 'runs' ? 'model runs' : 'goal windows'} · <span class="k">baseline</span> ${f(r.baseline_c, 2)} °C<br><span class="k">median start</span> ${f(r.start_p50, 1)} °C · <span class="k">loaded idle</span> ${f(r.loaded_idle_c, 1)} °C`; };
     const th = COLS.map(c => `<th scope="col" data-sort>${esc(c[1])}${c[3] ? `<span class="hg-dir">${c[3] === 'low' ? 'lower is better' : 'higher is better'}</span>` : ''}</th>`).join('');
-    const body = rows.map((r, ri) => `<tr><td class="left"><b>${esc(r.model)}</b> ${esc(r.precision)}<br><small>${esc(r.suite)} · <a href="#goals/${encodeURIComponent(rowId(r))}">goals</a> · <a href="#compare/${encodeURIComponent(rowId(r))}">compare</a></small></td>` + COLS.map((c, i) => {
+    const body = rows.map((r, ri) => `<tr><td class="left"><b>${esc(r.model)}</b> ${esc(r.precision)}<br><small>${esc(r.suite)} · <a href="#goals/${encodeURIComponent(rowId(r))}">goals</a>${heatOnly(r) ? '' : ` · <a href="#compare/${encodeURIComponent(rowId(r))}">compare</a>`}</small></td>` + COLS.map((c, i) => {
       let x = val(r, c); if (c[0] === 'success_rate' && x != null) x = 100 * x;
       const shown = c[0] === 'counts' ? counts(r) : heatOnly(r) && (PERSUCC.has(c[0]) || c[0] === 'success_rate' || c[0] === 'verified_per_h' || c[0] === 'rounds_agree') ? '<span class="undef">heat only</span>' : undef(r, c) ? '<span class="undef">no success</span>' : incomplete(r, c) ? 'incomplete' : c[0] === 'rounds_agree' ? (r.rounds_agree ? 'yes' : 'no') : c[0] === 'success_rate' ? f(x, 1) + '%' : f(x, c[2]);
       const bi = heatOnly(r) ? null : bestIn(c, r.suite), isBest = bi != null && val(r, c) === bi;
@@ -69,7 +74,7 @@ export async function cLeaderboard(arg, earlier) {
     $('lout').innerHTML = `<div class="scroll"><table><thead><tr><th scope="col" data-sort>Model and suite</th>${th}</tr></thead><tbody>${body}</tbody></table></div>
       ${zeroNote(rows, L.heat_only || {})}
       ${ex ? `<div class="hg-band"><b>Excluded or incomplete</b><div class="scroll"><table><tbody>${ex}</tbody></table></div></div>` : ''}
-      <div class="note"><b>How to read it.</b> EpSG, TESG and TCSG divide the energy, the thermal exposure and the cycling of every goal in scope (wrong answers, goals without a verdict, goals below the coverage floor and goals interrupted by a guard stop included) by the goals whose answer passed its verifier; with no successful goal the value is undefined, never zero. Which tasks are in scope is set per task and workflow, the same for every model. Peak and time above 85 °C come from every goal that ran. Exposure is in equivalent seconds above the machine baseline; cycling in equivalent 10 °C cycles (rainflow, half cycle 0.5, weight (range/10)², ranges under 5 °C ignored). The two are reported side by side and never merged. Bold is the best value in each column among the rows shown. Hover any cell for its n, interval, boundary and baseline.</div>`;
+      <div class="note"><b>How to read it.</b> EpSG, TESG and TCSG divide the energy, the thermal exposure and the cycling of every goal in scope (wrong answers, goals without a verdict, goals below the coverage floor and goals interrupted by a guard stop included) by the goals whose answer passed its verifier; with no successful goal the value is undefined, never zero. Which tasks are in scope is set per task and workflow, the same for every model. Peak and time above 85 °C come from every goal that ran. Exposure is in equivalent seconds above the machine baseline; cycling in equivalent 10 °C cycles (rainflow, half cycle 0.5, weight (range/10)², ranges under 5 °C ignored). The two are reported side by side and never merged. Bold is the best value in each column within one suite and workflow; rows reported for heat only are never marked. Hover any cell for its n, interval, boundary and baseline.</div>`;
     sortTable($('lout'));
     $('lout').insertAdjacentHTML('beforeend', '<p class="status">Costs are the median of three rounds; counts cover all three rounds.</p>');
     $('lout').querySelectorAll('td[data-ev]').forEach(td => { const go = () => { const [i, k] = td.dataset.ev.split('|'); openEvidence(rows[+i], k, { bnd }); }; td.onclick = go; td.onkeydown = e => { if (e.key === 'Enter') go(); }; });
@@ -130,7 +135,7 @@ export async function goalThermal() {
 // ---------- Compare: two rows side by side, matched goals, cross product and break-even
 export async function cCompare(arg) {
   await loadCampaign();
-  const v = $('view'), L = C.lb?.rows || [], ids = L.map(rowId);
+  const v = $('view'), L = (C.lb?.rows || []).filter(r => !r.heat_only && !(C.lb?.heat_only || {})[r.suite]), ids = L.map(rowId);   // heat only rows have no success to compare
   // default: two configurations of the same suite and workflow (the FP8 pair on common agentic when present), never one model against itself on another workflow
   const same = L.filter(r => r.suite === 'common agentic'), fp8 = same.filter(r => r.precision === 'FP8');
   const dflt = (fp8.length >= 2 ? fp8 : same.length >= 2 ? same : L).slice(0, 2).map(rowId);
@@ -164,6 +169,7 @@ export async function cCompare(arg) {
     const fw = gs => [...new Set(gs.map(g => g.baseline_c).filter(v => v != null))].map(b => `${b} °C`).join(', ') || '—';
     const pooledA = sA ? cA / sA : null, pooledB = sB ? cB / sB : null;
     $('cout').innerHTML = `<div class="cmp-answer"><p>${X.s}</p><p>${Y.s}</p></div>
+      ${A.wf !== B.wf ? '<div class="note"><b>Two workflows.</b> The agent is also asked for a complete and thorough answer; the single call is not. The difference shown is between the two workflows as run.</div>' : ''}
       <div class="note matched"><b>Scope.</b> ${mA.length} and ${mB.length} executions of ${tasks.size} tasks shared by both configurations (the full leaderboard entries hold ${gA.length} and ${gB.length}); costs on the leaderboard's rule: per round, every in-scope goal’s cost over that round’s successful goals, reported as the median of the three rounds. Idle baseline (firmware state): ${esc(fw(mA))} and ${esc(fw(mB))}. Median start temperature ${f(median(mA.map(g => g.start)), 1)} and ${f(median(mB.map(g => g.start)), 1)} °C.${only.length ? ` Not compared: ${only.slice(0, 8).map(t => `${esc(t)} (${why(t)})`).join(', ')}${only.length > 8 ? ' and more' : ''}.` : ''}</div>
       <div class="scroll"><table><thead><tr><th class="left">Round</th><th>TESG ${esc(nA)}</th><th>TESG ${esc(nB)}</th><th>TCSG ${esc(nA)}</th><th>TCSG ${esc(nB)}</th></tr></thead><tbody>
       ${[0, 1, 2].map(i => `<tr><td class="left">${i + 1}</td><td>${f(X.ra[i], 1)}</td><td>${f(X.rb[i], 1)}</td><td>${f(Y.ra[i], 2)}</td><td>${f(Y.rb[i], 2)}</td></tr>`).join('')}
