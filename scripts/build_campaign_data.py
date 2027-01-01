@@ -31,7 +31,8 @@ Kendall tau is the mean over round pairs of the model order within the suite.
 The site is written only when --bench and --values are given and every cell and key matches within the tolerance; --draft writes
 a local, unpublishable copy anyway (its manifest says draft: true and the release check refuses it).
 """
-import argparse, datetime, glob, gzip, hashlib, json, math, pathlib, re, sys
+import argparse
+import hashlib, datetime, glob, gzip, hashlib, json, math, pathlib, re, sys
 import numpy as np
 import pandas as pd
 import yaml
@@ -475,10 +476,23 @@ def public_values(values):
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
     import check_release
     pats = check_release.terms()[0]
-    bad = sorted(k for k, v in values.items() if any(p.search(k) or p.search(str(v)) for p in pats))
+    bad = sorted(k for k, v in values.items() if any(p.search(k) or p.search(str(v)) for p in pats) or check_release.hashed_hit(f"{k} {v}"))
     if bad:
         log(f"  keys left out of the site (forbidden terms in name or value): {', '.join(bad)}")
-    return {k: v for k, v in values.items() if k not in bad}
+    # only keys a page reads are published (their names appear in the site's code); internal notes never leave
+    site = pathlib.Path(__file__).resolve().parents[1] / "site"
+    code = " ".join(p.read_text(errors="ignore") for p in [*site.glob("assets/js/*.js"), site / "index.html"] if p.exists() and p.name != "terrain.js")
+    used = {k for k in values if k not in bad and re.search(r"\b" + re.escape(k) + r"\b", code)}
+    log(f"  keys published: {len(used)} of {len(values)} (only the keys the pages read)")
+    return {k: clean_tex(values[k]) for k in sorted(used)}
+
+
+def clean_tex(v):
+    """Paper values as readers see them: thin spaces, escaped percent signs and math dollars removed (1\\,000 -> 1,000)."""
+    v = str(v)
+    v = re.sub(r"(?<=\d)\\,(?=\d)", ",", v)
+    v = v.replace("\\,", " ").replace("\\%", "%").replace("~", " ").replace("$", "").replace("\\times", "×").replace("--", " to ")
+    return v.strip()
 
 
 def ramp_shape(path):
@@ -635,8 +649,18 @@ def main():
             temps += [v for v in r["temp_c"][::max(1, len(r["temp_c"]) // 60)] if v is not None]
         sess.append(s)
     files["sessions.json"] = sess
-    files["leaderboard.json"] = {"rows": rows, "excluded": excluded, "left_out": left_out, "draft": prov}
+    files["leaderboard.json"] = {"rows": rows, "excluded": excluded, "left_out": left_out, "draft": prov,
+                                 "heat_only": {str(k): " ".join(str(v).split()) for k, v in (cfg.get("heat_only") or {}).items()}}
     files["keys.json"] = public_values(values)
+    # the published suites: for each suite and workflow, the task list a submission must cover, and its fingerprint
+    # (the strict validator refuses unknown tasks, missing tasks and an unknown suite)
+    camp = g[g.population.fillna("campaign") == "campaign"] if "population" in g else g
+    suites = {}
+    for su, x in camp.groupby("suite"):
+        tasks = sorted(set(map(str, x.task)))
+        suites[str(su)] = {"workflow": str(x.wf.iloc[0]), "tasks": tasks,
+                           "fingerprint": hashlib.sha256("\n".join(tasks).encode()).hexdigest()[:16]}
+    files["suites.json"] = suites
     files["parity.json"] = par
     figs = dict(cfg.get("figures") or {})
     files["figures.json"] = figs

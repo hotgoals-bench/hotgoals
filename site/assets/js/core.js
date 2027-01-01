@@ -77,7 +77,7 @@ export function tegRef(t, T, { ea = S.consts.ea_ev, tb = S.consts.baseline_c, ga
     const dt = t[i] - t[i - 1], mid = (t[i] + t[i - 1]) / 2;
     if (!Number.isFinite(dt) || dt <= 0) { bad++; continue; }
     if (mid < from || mid >= to) continue;
-    if (dt > gap) { miss += dt; continue; }
+    if (dt > gap + 1e-6) { miss += dt; continue; }   // gaps up to the limit count; 1e-6 s absorbs float error on an exact 2 s gap
     if (!Number.isFinite(T[i]) || !Number.isFinite(T[i - 1])) { miss += dt; continue; }
     s += dt * ((af(T[i - 1], ea) + af(T[i], ea)) / 2 - base); used += dt;
   }

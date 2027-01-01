@@ -86,7 +86,7 @@ def main():
         # phone widths: the document never scrolls sideways (wide tables and charts scroll inside their own box)
         PHONE = ["home", "leaderboard", "decide", "pareto", "verify", "reproduce", "data", "boundaries", "boundaries/497/0", "schedules",
                  "boundaries/schedules", "contribute", "run", "sessions", "sets", "walkthroughs", "science", "readings"]
-        for w in (320, 390, 768):
+        for w in (320, 390, 768, 1366):
             pg = b.new_page(viewport={"width": w, "height": 844}, has_touch=True)
             for r in PHONE:
                 pg.goto(f"{base}#{r}"); pg.reload(); pg.wait_for_timeout(900)
@@ -95,7 +95,7 @@ def main():
                     wide = pg.evaluate("""() => [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.right > document.documentElement.clientWidth + 1 && !e.closest('.scroll,pre,table,svg,canvas,.h5-stage,.hg-tabs,.tg'); }).slice(0, 4).map(e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : ''))""")
                     fails.append(f"[{w}px] {r}: page {sw} px wide for a {cw} px screen; widest: {wide}")
             pg.close()
-        print(f"phone widths: {len(PHONE)} routes at 320, 390 and 768 px")
+        print(f"phone widths: {len(PHONE)} routes at 320, 390, 768 and 1366 px")
         # replay parity: end-of-window counters equal the released goal values
         pg = b.new_page(viewport={"width": 1280, "height": 900})
         pg.goto(base + "#replay")

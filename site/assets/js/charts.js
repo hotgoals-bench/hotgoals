@@ -22,6 +22,13 @@ export function heatScale(v, lo, hi, log = false) {
   return heat(t);
 }
 
+// text color for a heat cell: dark ink on light cells, white on dark ones (relative luminance of the cell color)
+export function heatInk(v, lo, hi, log = false) {
+  const c = heatScale(v, lo, hi, log); const m = /rgb\((\d+),(\d+),(\d+)\)/.exec(c); if (!m) return 'inherit';
+  const L = [m[1], m[2], m[3]].map(x => { x = x / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * L[0] + 0.7152 * L[1] + 0.0722 * L[2] > 0.22 ? '#1a0710' : '#ffffff';
+}
+
 function frame(x0, x1, y0, y1, { xlog, ylog, width, height, P, xlabel, ylabel }) {
   const X = scaleFn(x0, x1, P.l, width - P.r, xlog), Y = scaleFn(y0, y1, height - P.b, P.t, ylog);
   let s = '';

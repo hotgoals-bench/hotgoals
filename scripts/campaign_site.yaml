@@ -183,3 +183,11 @@ analysis:
     - {title: HotGoals benchmark table, source: campaign extract}
 
 film: null   # set by scripts/film/render_film.py: {mp4, webm, mp4_2k, mp4_4k, poster, vtt}
+
+# suites reported for heat only: their success is not a result about the models (established by the analysis of the
+# frozen store); the leaderboard shows no success rate, no cost per success and no ranking for them, with this sentence
+heat_only:
+  extended agentic: >-
+    No goal of the extended agentic suite has a verified success. The test harness did not describe the tools correctly
+    to the agent, so this is not a result about the models. Energy and temperature of these runs are valid measurements
+    of the work that ran.

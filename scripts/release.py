@@ -71,6 +71,7 @@ def main():
     a = ap.parse_args()
     cfg = yaml.safe_load(pathlib.Path(a.config).read_text())
     py, log = sys.executable, []
+    run("public names in the published pages (machine and store codes)", [py, "scripts/sanitize_public.py", "--site", "site", "--extra", "suite", "conformance", "docs"], log)
     if cfg.get("store_db"):
         run("export the observation levels (read only)", [py, "scripts/export_calls.py", "--db", cfg["store_db"], "--site", "site", "--out", cfg["levels_dir"]], log)
     build = [py, "scripts/build_campaign_data.py", "--goals", cfg["goals"], "--replays", cfg["replays"], "--values", cfg["values"], "--bench", cfg["bench"],

@@ -92,9 +92,11 @@ def main():
         has = bool(tr) and s0 is not None and s1 is not None
         if has:
             seg = [(t - s0, c) for t, c in tr if s0 - PRE_S <= t <= s1 + POST_S]
-            att = [[rnd(num(x["start_s"]) - s0), rnd(num(x["end_s"]) - s0), x["outcome"]] for x in A.get(str(gid), []) if num(x["start_s"]) is not None]
-            (tdir / f"g{gid}.json").write_text(json.dumps({"goal": gid, "exec": [0.0, rnd(s1 - s0)], "recovery_s": RECOVERY_S,
-                "t": [rnd(t, 2) for t, _ in seg], "z1": [c for _, c in seg], "z6": [None] * len(seg), "p": [None] * len(seg), "attempts": att,
+            att = [[rnd(num(x["start_s"]) - s0, 6), rnd(num(x["end_s"]) - s0, 6), x["outcome"]] for x in A.get(str(gid), []) if num(x["start_s"]) is not None]
+            # times to the microsecond: a midpoint can lie within 5 ms of a window edge, and the exposure rule decides by
+            # the midpoint, so two decimals would move intervals across the edge (the released values use full precision)
+            (tdir / f"g{gid}.json").write_text(json.dumps({"goal": gid, "exec": [0.0, rnd(s1 - s0, 6)], "recovery_s": RECOVERY_S,
+                "t": [rnd(t, 6) for t, _ in seg], "z1": [c for _, c in seg], "z6": [None] * len(seg), "p": [None] * len(seg), "attempts": att,
                 "baseline_c": num(r["baseline_c"])}, separators=(",", ":")))
             ntr += 1
         rows.append([gid, r["machine"].lower(), num(r["session"]), r["study"], r["task"], r["type"], r["ranking_type"], r["model"], r["precision"], r["engine"],

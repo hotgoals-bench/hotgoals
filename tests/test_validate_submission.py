@@ -1,5 +1,5 @@
 """The strict validator: a bundle assembled by hotgoals_bundle.py is recalculated; any tampering or gap is refused."""
-import csv, json, shutil, subprocess, sys
+import csv, json, os, shutil, subprocess, sys
 from pathlib import Path
 import pytest
 
@@ -11,6 +11,10 @@ if getattr(hs, "__version__", None) != "1.2.1":
 import hotgoals_validate as V  # noqa: E402
 
 EX = ROOT / "site/data/reproduce"
+# the example readings use their own small suite; the real list is site/data/campaign/suites.json
+GOAL_IDS = [r["id"] for r in csv.DictReader(open(EX / "example_windows.csv")) if r["kind"] == "goal"]
+TASKS = sorted("t-" + i for i in GOAL_IDS)
+SUITES = {"quick agentic": {"workflow": "agentic", "tasks": TASKS, "fingerprint": "example"}}
 
 
 @pytest.fixture(scope="module")
@@ -20,14 +24,15 @@ def good(tmp_path_factory):
         w = csv.writer(f); w.writerow(["goal_id", "task_id", "verdict", "verifier", "evidence"])
         for r in csv.DictReader(open(EX / "example_windows.csv")):
             if r["kind"] == "goal":
-                w.writerow([r["id"], "t-" + r["id"], "pass" if r["success"] == "1" else "fail", "tests", "log"])
+                w.writerow([r["id"], "t-" + r["id"], "pass" if r["success"] == "1" else "fail", "tests", "unit tests passed, exit code 0 in tests.log"])
     (d / "info.json").write_text(json.dumps({"machine": {"name": "m", "accelerator": "GB10", "cpu": "arm", "memory_gb": 128, "cooling": "air", "os": "linux"},
         "software": {"engine": "vLLM", "engine_version": "x", "model": "Qwen3 4B", "precision": "FP8", "runner": "manual"},
         "suite": {"name": "quick", "version": "1", "workflow": "agentic"}, "measurement": {"sensor": "hottest valid sensor", "sampling_s": 1.0}}))
     out = d / "bundle"
+    reg = d / "suites.json"; reg.write_text(json.dumps(SUITES))      # the bundle tool validates too: give it the example suite
     p = subprocess.run([sys.executable, str(ROOT / "scripts/hotgoals_bundle.py"), "--out", str(out), "--info", str(d / "info.json"),
                         "--session", "s1", str(EX / "example_temps.csv"), str(EX / "example_windows.csv"), "--verdicts", str(d / "verdicts.csv")],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, env={**os.environ, "HOTGOALS_SUITES": str(reg)})
     assert p.returncode == 0, p.stdout + p.stderr
     return out
 
@@ -37,14 +42,14 @@ def copy(good, tmp_path):
 
 
 def test_good_is_recalculated(good):
-    r = V.validate(good)
+    r = V.validate(good, SUITES)
     assert r["label"] == "recalculated", r["reasons"]
     assert r["recomputed"]["goals"] == 6 and r["recomputed"]["successes"] == 5
 
 
 def test_empty_is_refused(tmp_path):
     (tmp_path / "submission.json").write_text("{}")
-    r = V.validate(tmp_path)
+    r = V.validate(tmp_path, SUITES)
     assert r["label"] == "refused" and len(r["reasons"]) >= 5
 
 
@@ -76,7 +81,7 @@ def test_tampering_is_refused(good, tmp_path, case):
         with open(d / "s1_windows.csv", "w", newline="") as f:
             csv.writer(f).writerows(L)
     (d / "submission.json").write_text(json.dumps(S))
-    r = V.validate(d)
+    r = V.validate(d, SUITES)
     assert r["label"] == "refused", f"{case} was not refused"
 
 
@@ -86,11 +91,40 @@ def test_contact_and_identifying_strings_are_refused(good, tmp_path):
     S["contributor"] = {"name": "a handle", "contact": "someone@example.org"}
     (d / "submission.json").write_text(json.dumps(S))
     (d / "notes.txt").write_text("recorded under " + "/" + "home" + "/someone/runs\n")
-    r = V.validate(d)
+    r = V.validate(d, SUITES)
     assert r["label"] == "refused"
     assert any("contributor.contact" in x for x in r["reasons"])
     assert any("notes.txt" in x and "identifying" in x for x in r["reasons"])
 
 
 def test_good_bundle_has_no_identifying_strings(good):
-    assert not any("identifying" in x for x in V.validate(good)["reasons"])
+    assert not any("identifying" in x for x in V.validate(good, SUITES)["reasons"])
+
+
+def _verdicts(d, rows):
+    with open(d / "verdicts.csv", "w", newline="") as f:
+        w = csv.writer(f); w.writerow(["goal_id", "task_id", "verdict", "verifier", "evidence"]); w.writerows(rows)
+
+
+def test_invented_suite_and_tasks_are_refused(good, tmp_path):
+    # one goal, a task that does not exist, evidence "yes": refused for an unknown suite and for a published one
+    d = copy(good, tmp_path); S = json.loads((d / "submission.json").read_text())
+    S["suite"]["name"] = "common"; (d / "submission.json").write_text(json.dumps(S))
+    _verdicts(d, [[GOAL_IDS[0], "no_such_task", "pass", "me", "yes"]])
+    r = V.validate(d, SUITES)
+    assert r["label"] == "refused" and any("not a published suite" in x for x in r["reasons"])
+    r = V.validate(d, {**SUITES, "common agentic": {"workflow": "agentic", "tasks": ["a", "b"], "fingerprint": "f"}})
+    assert any("not in suite" in x for x in r["reasons"]) and any("missing" in x for x in r["reasons"])
+    assert any("evidence must say" in x for x in r["reasons"])
+
+
+def test_same_recording_under_two_names_is_refused_once(good, tmp_path, monkeypatch):
+    # the identical recording sent twice: the first is published, the second refused, and neither is labelled as agreeing
+    reg = tmp_path / "suites.json"; reg.write_text(json.dumps(SUITES)); monkeypatch.setenv("HOTGOALS_SUITES", str(reg))
+    src = tmp_path / "submissions"; shutil.copytree(good, src / "a"); shutil.copytree(good, src / "b")
+    out = tmp_path / "out"
+    p = subprocess.run([sys.executable, str(ROOT / "scripts/build_community.py"), "--submissions", str(src), "--out", str(out)], capture_output=True, text=True)
+    assert p.returncode == 0, p.stdout + p.stderr
+    idx = json.loads((out / "index.json").read_text())
+    assert [x["id"] for x in idx["submissions"]] == ["a"] and idx["not_published"] == 1
+    assert idx["submissions"][0]["label"] == "recalculated"

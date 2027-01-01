@@ -71,6 +71,7 @@ export async function decide(arg = '') {
     const s = read(), sel = new Set(s.suites.split(','));
     history.replaceState(null, '', '#decide/' + Object.entries(s).filter(([, x]) => x !== '' && x != null).map(([k, x]) => `${k}=${encodeURIComponent(x)}`).join('&'));
     const res = rows.filter(r => sel.has(r.suite)).map(r => {
+      if ((C.lb?.heat_only || {})[r.suite]) return { r, verdict: 'nc', why: ['reported for heat only (the reason is stated under the leaderboard)'] };
       if (s.intr === 'exclude' && r.interrupted_n > 0) return { r, verdict: 'nc', why: [`${r.interrupted_n} goal(s) thermally interrupted`] };
       const why = [], missing = [];
       for (const [k, lab, unit, get, kind] of LIMITS) {

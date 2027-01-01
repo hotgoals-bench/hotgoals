@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import re
 import math
 import pathlib
@@ -48,7 +49,17 @@ def rows(p):
         return list(csv.DictReader(fh))
 
 
-def validate(folder):
+SUITES_FILE = pathlib.Path(__file__).resolve().parents[1] / "site" / "data" / "campaign" / "suites.json"
+MIN_EVIDENCE = 20        # characters: evidence says what was checked (a log line, a test name, a file), not "yes"
+
+
+def load_suites(path=None):
+    p = pathlib.Path(path or os.environ.get("HOTGOALS_SUITES") or SUITES_FILE)
+    return json.loads(p.read_text()) if p.exists() else {}
+
+
+def validate(folder, suites=None):
+    suites = load_suites() if suites is None else suites
     folder = pathlib.Path(folder)
     R, W = [], []                         # refusal reasons, warnings
     out = {"submission": folder.name, "label": "refused", "reasons": R, "warnings": W, "recomputed": {}}
@@ -121,7 +132,7 @@ def validate(folder):
     if M["params_hash"] != params.hash:
         R.append("measurement.params_hash is not the hash of the published parameters with the declared baseline")
     # verdicts
-    V = {}
+    V, TASK = {}, {}
     for i, r in enumerate(rows(vfile), start=2):
         g = (r.get("goal_id") or "").strip()
         if not g:
@@ -134,7 +145,24 @@ def validate(folder):
             R.append(f"{vfile.name}: goal {g}: verdict must be pass, fail or none (found {v!r})")
         if v in ("pass", "fail") and not ((r.get("verifier") or "").strip() and (r.get("evidence") or "").strip()):
             R.append(f"{vfile.name}: goal {g}: a {v} needs its verifier and evidence")
+        elif v in ("pass", "fail") and len((r.get("evidence") or "").strip()) < MIN_EVIDENCE:
+            R.append(f"{vfile.name}: goal {g}: evidence must say what was checked (at least {MIN_EVIDENCE} characters)")
         V[g] = v
+        TASK[g] = (r.get("task_id") or "").strip()
+    # the suite: it must be a published one, and the tasks must be exactly its task list (each at least once)
+    wf = str(S["suite"].get("workflow", "")).replace("single call", "linear").replace("single_call", "linear")
+    key = f"{S['suite'].get('name')} {wf}"
+    reg = suites.get(key)
+    if reg is None:
+        R.append(f"suite {key!r} is not a published suite ({', '.join(sorted(suites)) or 'no suite list found'})")
+    else:
+        if S["suite"].get("fingerprint") not in (None, "", reg["fingerprint"]):
+            R.append(f"suite.fingerprint {S['suite'].get('fingerprint')!r} is not the published {reg['fingerprint']!r}")
+        got, want = set(TASK.values()), set(reg["tasks"])
+        if got - want:
+            R.append(f"tasks not in suite {key!r}: {', '.join(sorted(got - want)[:8])}")
+        if want - got:
+            R.append(f"suite {key!r} has {len(want)} tasks; {len(want - got)} are missing, for example {', '.join(sorted(want - got)[:5])}")
     # per session: readings, windows, baseline idle, recalculation
     goals, idle_all, duration_h, peaks = [], [], 0.0, []
     for s in sessions:

@@ -35,6 +35,51 @@ def similar(a, b):
     return abs(100 * (ra["success_rate"] - rb["success_rate"])) <= TOL["success_rate_points"]
 
 
+ALLOWED_EXT = {".json", ".csv"}
+MAX_BYTES = 50_000_000
+
+
+def sha256(p):
+    return hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
+
+
+def named_files(S):
+    """The only files a submission may carry: submission.json, the verdicts file and each session's three files."""
+    n = ["submission.json", str(S.get("verdicts") or "verdicts.csv")]
+    for x in S.get("sessions") or []:
+        n += [str(x.get(k)) for k in ("temps", "windows", "report") if x.get(k)]
+    return list(dict.fromkeys(n))
+
+
+def safety(d):
+    """Refuse links, paths leaving the folder, other file types, oversized files and files the submission does not name."""
+    R = []
+    for p in d.rglob("*"):
+        rel = p.relative_to(d)
+        if p.is_symlink():
+            R.append(f"{rel}: symbolic links are not accepted")
+        elif p.is_dir():
+            R.append(f"{rel}: subfolders are not accepted")
+        elif p.suffix.lower() not in ALLOWED_EXT:
+            R.append(f"{rel}: only .json and .csv files are accepted")
+        elif p.stat().st_size > MAX_BYTES:
+            R.append(f"{rel}: larger than {MAX_BYTES // 1_000_000} MB")
+    if R:
+        return R
+    try:
+        S = json.loads((d / "submission.json").read_text())
+    except (OSError, ValueError):
+        return []                                           # the validator reports it
+    for n in named_files(S):
+        q = (d / n)
+        if ".." in pathlib.Path(n).parts or pathlib.Path(n).is_absolute() or q.resolve().parent != d.resolve():
+            R.append(f"{n}: a named file must sit directly in the submission folder")
+    extra = sorted({p.name for p in d.iterdir()} - set(named_files(S)))
+    if extra:
+        R.append(f"files the submission does not name: {', '.join(extra[:5])}")
+    return R
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--submissions", default="submissions")
@@ -45,16 +90,29 @@ def main():
         shutil.rmtree(out)
     out.mkdir(parents=True)
     pub, refused = [], []
-    for d in sorted(p for p in src.glob("*") if p.is_dir()) if src.exists() else []:
+    seen_rec = {}                                           # temperature file hash -> first submission that used it
+    for d in sorted(p for p in src.glob("*") if p.is_dir() and not p.is_symlink()) if src.exists() else []:
+        bad = safety(d)
+        if bad:
+            refused.append({"id": d.name, "reasons": bad[:5]})
+            continue
         r = V.validate(d)
         if r["label"] != "recalculated":
             refused.append({"id": d.name, "reasons": r["reasons"][:5]})
             continue
         S = json.loads((d / "submission.json").read_text())
-        S.get("contributor", {}).pop("contact", None)
+        names = named_files(S)
+        hashes = [sha256(d / x["temps"]) for x in S["sessions"]]
+        dup = [seen_rec[h] for h in hashes if h in seen_rec]
+        if dup:
+            refused.append({"id": d.name, "reasons": [f"a temperature file identical to one in {dup[0]} was already submitted"]})
+            continue
+        for x in S["sessions"]:
+            seen_rec.setdefault(sha256(d / x["temps"]), d.name)
         dst = out / d.name
-        shutil.copytree(d, dst)
-        (dst / "submission.json").write_text(json.dumps(S, indent=1))
+        dst.mkdir(parents=True)
+        for n in names:                                    # only the files the submission names, never anything else
+            shutil.copyfile(d / n, dst / n)
         sha = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(dst.iterdir()) if p.is_file()}
         (dst / "SHA256SUMS.json").write_text(json.dumps(sha, indent=1))
         pub.append({"id": d.name, "label": "recalculated", "contributor": (S.get("contributor") or {}).get("name") or "anonymous",

@@ -9,11 +9,30 @@ Forbidden terms come from two places:
      $HOTGOALS_FORBIDDEN: author names, user names, host names, institution, personal accounts. Never commit that file.
 Usage: python3 scripts/check_release.py [--root .] [--no-git]
 """
-import argparse, gzip, json, os, pathlib, re, shutil, subprocess, sys
+import argparse, gzip, hashlib, json, os, pathlib, re, shutil, subprocess, sys
 
 # product names (NVIDIA GB10, the vendor's box) and ThermalGuard (the public name of the watchdog, as in the paper) are allowed; host names, users and authors go in the private list
-GENERIC = [r"/home/", r"/mnt/", r"/Users/", r"alems", r"a-lems", r"heat ?guard",
-           r"sandboxes/", r"experiments\.db", r"localhost:\d+"]
+GENERIC = [r"/home/", r"/mnt/", r"/Users/", r"sandboxes/", r"experiments\.db", r"localhost:\d+"]
+# names that must never appear are kept only as hashes (SHA-256, first 20 hex digits), so this public file does not spell
+# them; a text matches when one of its words, a hyphen prefix of a word, or two adjacent words hashes to an entry
+HASHED = {"c98fdb27ee6497199246", "511725c21c7e4e9358cc", "f13e4474ab71186a88cd", "feba1f71af6bf5fd4583",
+          "a8dc14d7e273eeac3128", "96b19ea3513e06019bcc"}
+
+
+def hashed_hit(body):
+    words = re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)*", body.lower())
+    def cands():
+        for i, w in enumerate(words):
+            parts = w.split("-")
+            for k in range(1, len(parts) + 1):
+                yield "-".join(parts[:k])
+            yield from parts
+            if i + 1 < len(words):
+                yield w + " " + words[i + 1]
+    for c in cands():
+        if hashlib.sha256(c.encode()).hexdigest()[:20] in HASHED:
+            return c
+    return None
 # checked in the git history only (commit credits); a model provider list in a harness file may name them legitimately
 GIT_ONLY = [r"\bclaude\b", r"anthropic", r"co-authored-by"]
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv"}
@@ -94,6 +113,9 @@ def main():
                 lo = max(0, m.start() - 40)
                 hits.append(f"{rel}: '{m.group(0)}' … {body[lo:m.end() + 40]!r}")
                 break
+        hh = hashed_hit(body)
+        if hh:
+            hits.append(f"{rel}: a protected name (hash list) … '{hh}'")
         for pat in pats:  # the file name itself
             if pat.search(rel):
                 hits.append(f"file name: {rel}")
