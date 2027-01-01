@@ -1,6 +1,6 @@
 {
  "release": "characterization, final export",
- "built_utc": "2027-01-01 01:56 UTC",
+ "built_utc": "2027-01-01 02:04 UTC",
  "gates": [
   {
    "id": "C1",
@@ -21,7 +21,7 @@
   },
   {
    "path": "data/goals.json",
-   "sha256": "ab80b04aadbd1ab8233f0eba0a114a290080b3e133dcb9ee7094eb2d3fbd239b"
+   "sha256": "55e275ffdb8ac2a452b34295f6318e6fe471046b83152e08721af40f69df593d"
   },
   {
    "path": "data/lessons.json",

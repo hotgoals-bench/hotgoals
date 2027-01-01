@@ -34,10 +34,30 @@ def _sub(m):
     return m.group(0)
 
 
-def public(text):
-    return TOKEN.sub(_sub, text)
+# thermal page headers and tables name the source store and the machine's host label with its hardware code; readers
+# see "release store" and the public machine name of campaign_site.yaml (machines: key -> name), by the page's folder
+STORE_HEAD = re.compile(r"\bstore\s+[A-Za-z0-9_.-]+(?=\s*·\s*schema)")
+HOST_CODE = re.compile(r"\b[A-Z][A-Z0-9-]{2,}\s*\((?=[A-Za-z0-9,]*\d)[A-Za-z0-9,]{6,}\)")
+
+
+def machine_names():
+    cfg = pathlib.Path(__file__).resolve().parent / "campaign_site.yaml"
+    try:
+        import yaml
+        return {m["key"]: m["name"] for m in (yaml.safe_load(cfg.read_text()).get("machines") or [])}
+    except Exception:                                    # noqa: BLE001 (no config: only the hashed names are replaced)
+        return {}
+
+
+def public(text, machine=None):
+    text = TOKEN.sub(_sub, text)
+    text = STORE_HEAD.sub("release store", text)
+    if machine:
+        text = HOST_CODE.sub(machine, text)
+    return text
 
 TEXT = {".html", ".json", ".csv", ".txt", ".md", ".svg", ".js"}
+NAMES = {}
 SKIP = ("data/campaign/", "data/community/")
 
 
@@ -48,6 +68,8 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     site = pathlib.Path(a.site)
+    global NAMES
+    NAMES = machine_names()
     files = changed = 0
     paths = [(site, p) for p in sorted(site.rglob("*"))] + [(pathlib.Path(x), p) for x in a.extra if pathlib.Path(x).is_dir() for p in sorted(pathlib.Path(x).rglob("*"))]
     for base, p in paths:
@@ -56,7 +78,8 @@ def main():
             continue
         files += 1
         t = p.read_text(errors="surrogateescape")
-        new = public(t)
+        parts = rel.split("/")
+        new = public(t, NAMES.get(parts[1]) if len(parts) > 2 and parts[0] == "thermal" else None)
         if new != t:
             changed += 1
             if not a.dry_run:

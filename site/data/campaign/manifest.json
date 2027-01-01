@@ -3,11 +3,11 @@
  "store_label": "release store",
  "release": "v1.0-review",
  "draft": false,
- "export_date": "2027-01-01 01:56 UTC",
+ "export_date": "2027-01-01 02:04 UTC",
  "freeze_commit": "61c87c5",
  "platform_release": "v2026.12.30",
  "freeze_inputs": {
-  "cost_scope.csv": "8d0a4fbc69a18c8b479667bb10af109dadb8d33e187f89ebb784a98ac595de71",
+  "cost_scope.csv": "28549295c2b4f75b51c16cc506a391ea41ec527d95f5462ff109e5af43b5e86a",
   "guard_stopped_goals.csv": "6cecab7959e776d9c7cd9bf93e7831593d331429342755de69a6130cec89e30c"
  },
  "baselines_observed_c": [
