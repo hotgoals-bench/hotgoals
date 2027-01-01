@@ -128,3 +128,20 @@ def test_same_recording_under_two_names_is_refused_once(good, tmp_path, monkeypa
     idx = json.loads((out / "index.json").read_text())
     assert [x["id"] for x in idx["submissions"]] == ["a"] and idx["not_published"] == 1
     assert idx["submissions"][0]["label"] == "recalculated"
+
+
+def test_versioned_package_suite(good, tmp_path):
+    """The workload package names tasks with their version (bug_fixing@1) and the workflow agent: accepted as published."""
+    d = copy(good, tmp_path)
+    rows = list(csv.DictReader(open(d / "verdicts.csv")))
+    for r in rows:
+        r["task_id"] = r["task_id"] + "@1"
+    with open(d / "verdicts.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+    s = json.loads((d / "submission.json").read_text())
+    s["suite"].update(name="quick", workflow="agent", fingerprint="pkg")
+    (d / "submission.json").write_text(json.dumps(s))
+    reg = {"quick agent": {"workflow": "agent", "tasks": [t + "@1" for t in TASKS], "fingerprint": "pkg"}}
+    assert not any("suite" in x or "tasks" in x for x in V.validate(d, reg)["reasons"])
+    bare = {"quick agent": {"workflow": "agent", "tasks": TASKS, "fingerprint": "pkg"}}          # a version is part of the task
+    assert any("tasks not in suite" in x for x in V.validate(d, bare)["reasons"])

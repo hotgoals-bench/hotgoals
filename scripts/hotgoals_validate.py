@@ -53,9 +53,21 @@ SUITES_FILE = pathlib.Path(__file__).resolve().parents[1] / "site" / "data" / "c
 MIN_EVIDENCE = 20        # characters: evidence says what was checked (a log line, a test name, a file), not "yes"
 
 
+CATALOG_SUITES = SUITES_FILE.parents[1] / "catalog" / "suites.json"     # the workload package's suites (ids carry the version)
+
+
 def load_suites(path=None):
-    p = pathlib.Path(path or os.environ.get("HOTGOALS_SUITES") or SUITES_FILE)
-    return json.loads(p.read_text()) if p.exists() else {}
+    """Published suites: the campaign's list and the workload package's (the package wins on the same name, since it is
+    the suite people run now, for example "common agent" with bug_fixing@1). HOTGOALS_SUITES or path replaces both."""
+    explicit = path or os.environ.get("HOTGOALS_SUITES")
+    if explicit:
+        p = pathlib.Path(explicit)
+        return json.loads(p.read_text()) if p.exists() else {}
+    out = {}
+    for p in (SUITES_FILE, CATALOG_SUITES):
+        if p.exists():
+            out.update(json.loads(p.read_text()))
+    return out
 
 
 def validate(folder, suites=None):
