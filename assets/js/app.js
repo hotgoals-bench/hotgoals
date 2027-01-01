@@ -1,7 +1,7 @@
 // HotGoals single page application. Views are selected by the URL hash.
 import { S, loadCore, loadSessions, loadPhysics, loadTrace, rawOf, json, sum, mean, median, quantile, group, intersect, esc, fmt, signed,
-  cfgName, rowKey, wfLabel, tasksOf, score, lever, leaderboardRows, fit, af, teg, SIG, setEa, setMachine } from './core.js';
-import { scatter, goalTrace, radar, spark, hbars, heat, heatScale, heatCurve } from './charts.js';
+  cfgName, rowKey, wfLabel, tasksOf, score, lever, leaderboardRows, fit, af, teg, SIG, setEa, setMachine, tegRef } from './core.js';
+import { scatter, goalTrace, radar, spark, hbars, heat, heatScale, heatInk, heatCurve } from './charts.js';
 import { runVerification } from './verify.js';
 import { learnView } from './learn.js';
 import { initTips, reveal } from './kit.js';
@@ -48,7 +48,7 @@ function csv(rows, name) {
 const outcome = g => g.correct === 1 ? '<span class="tag good">successful</span>' : g.correct === 0 ? '<span class="tag bad">failed check</span>' : g.completed ? '<span class="tag">no recorded verdict</span>' : '<span class="tag bad">not completed</span>';
 const rowLink = name => `<a href="#row/${encodeURIComponent(name)}">${esc(name.replace(/ · (agentic|linear)$/, ''))}</a>`;
 const pctCell = v => ({ h: `<span class="${v < 0 ? 'neg' : v > 0 ? 'pos' : ''}">${signed(v, 0)}%</span>`, v });
-const tempCell = (v, lo = 50, hi = 95) => ({ h: `<span class="heatcell" style="background:${heatScale(v, lo, hi)}">${fmt(v, 1)}</span>`, v });
+const tempCell = (v, lo = 50, hi = 95) => ({ h: `<span class="heatcell" style="background:${heatScale(v, lo, hi)};color:${heatInk(v, lo, hi)}">${fmt(v, 1)}</span>`, v });
 const wfSpan = w => `<span class="${w === 'agentic' ? 'agent' : 'linear'}">${wfLabel(w)}</span>`;
 function sigNorm(g, ref) { return SIG.map(([k]) => { const r = ref[k]; return r && g[k] != null ? (g[k] - r.lo) / ((r.hi - r.lo) || 1) : 0; }); }
 function sigRef(gs) { return Object.fromEntries(SIG.map(([k]) => [k, { lo: quantile(gs.map(g => g[k]), 0.02) ?? 0, hi: quantile(gs.map(g => g[k]), 0.98) ?? 1 }])); }
@@ -133,7 +133,7 @@ function compare(preset) {
 
 // ---------- Goals
 function goalTable(gs) {
-  return table(['Goal', 'Setup', 'Workflow', 'Task', 'Runs', 'Outcome', 'Start °C', 'Peak °C', 'TEG', 'Energy kJ', 's', 'Curve'], gs.slice(0, 400).map(g => [{ h: `<a href="#goal/${g.id}">${g.id}</a>`, v: g.id }, { h: esc(cfgName(g)), v: cfgName(g), left: true }, { h: wfSpan(g.wf), v: g.wf }, { h: `<a href="#task/${encodeURIComponent(g.task)}">${esc(g.task)}</a>`, v: g.task, left: true }, esc(g.plan), outcome(g), tempCell(g.start), tempCell(g.peak), { h: fmt(g.teg), v: g.teg }, { h: fmt(g.energy_j / 1000, 1), v: g.energy_j }, { h: fmt(g.seconds, 0), v: g.seconds }, g.trace ? `<a href="#goal/${g.id}">open</a>` : '—'])) + (gs.length > 400 ? `<p class="status">Showing 400 of ${fmt(gs.length)}. Narrow the search to see the rest.</p>` : '');
+  return table(['Goal', 'Setup', 'Workflow', 'Task', 'Runs', 'Outcome', 'Start °C', 'Peak °C', 'TEG', 'Energy kJ', 's', 'Curve'], gs.map(g => [{ h: `<a href="#goal/${g.id}">${g.id}</a>`, v: g.id }, { h: esc(cfgName(g)), v: cfgName(g), left: true }, { h: wfSpan(g.wf), v: g.wf }, { h: `<a href="#task/${encodeURIComponent(g.task)}">${esc(g.task)}</a>`, v: g.task, left: true }, esc(g.plan), outcome(g), tempCell(g.start), tempCell(g.peak), { h: fmt(g.teg), v: g.teg }, { h: fmt(g.energy_j / 1000, 1), v: g.energy_j }, { h: fmt(g.seconds, 0), v: g.seconds }, g.trace ? `<a href="#goal/${g.id}">open</a>` : '—'])) + (gs.length > 400 ? `<p class="status">Showing 400 of ${fmt(gs.length)}. Narrow the search to see the rest.</p>` : '');
 }
 function goals() {
   view().innerHTML = head('Goals', 'Every goal and its curve', `All ${fmt(S.goals.length)} goals in the release, including excluded ones with their reason. Open a goal for its temperature curve, its signature and its attempts.`) +
@@ -141,9 +141,13 @@ function goals() {
   const render = () => {
     const q = $('q').value.toLowerCase(), wf = $('wf').value, oc = $('oc').value, hot = $('hot').value;
     const gs = S.goals.filter(g => (wf === 'all' || g.wf === wf) && (oc === 'all' || (oc === 'ok' && g.correct === 1) || (oc === 'bad' && g.correct === 0) || (oc === 'nj' && g.correct == null) || (oc === 'ex' && g.reason)) && (hot === 'all' || (hot === 'h85' ? g.t85 > 0 : (g.t92 ?? g.t90) > 0)) && [g.id, g.task, g.model, g.engine, g.type, g.plan, g.reason].join(' ').toLowerCase().includes(q));
-    $('n').textContent = fmt(gs.length) + ' goals'; $('out').innerHTML = goalTable(gs); sortable($('out'));
+    const PS = 300, pages = Math.max(1, Math.ceil(gs.length / PS)); pg = Math.min(pg, pages - 1);
+    const pager = pages > 1 ? `<div class="controls pager"><button type="button" data-pg="-1"${pg ? '' : ' disabled'}>Previous</button><span class="status">goals ${fmt(pg * PS + 1)} to ${fmt(Math.min(gs.length, (pg + 1) * PS))} of ${fmt(gs.length)}</span><button type="button" data-pg="1"${pg < pages - 1 ? '' : ' disabled'}>Next</button></div>` : '';
+    $('n').textContent = fmt(gs.length) + ' goals'; $('out').innerHTML = pager + goalTable(gs.slice(pg * PS, (pg + 1) * PS)) + pager; sortable($('out'));
+    $('out').querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { pg += +b.dataset.pg; render(); $('out').scrollIntoView(); });
   };
-  view().querySelectorAll('select,input').forEach(n => n.oninput = render); render();
+  let pg = 0;
+  view().querySelectorAll('select,input').forEach(n => n.oninput = () => { pg = 0; render(); }); render();
 }
 async function goal(id) {
   const g = S.byId.get(+id);
@@ -158,7 +162,7 @@ async function goal(id) {
   sortable();
   const tr = await loadTrace(g.id);
   if (!tr) { $('tr').innerHTML = '<b>Temperature curve</b><p class="status">No trace for this goal in this release (excluded goals and goals without a recorded run have none).</p>'; return; }
-  const rw = rawOf(tr), tb = g.baseline_c ?? tr.baseline_c ?? C.baseline_c, local = rw ? teg(rw.ts, rw.T, { from: tr.exec[0], to: tr.exec[1], tb }) : teg(tr.t, tr.z1, { from: tr.exec[0], to: tr.exec[1], tb });
+  const rw = rawOf(tr), tb = g.baseline_c ?? tr.baseline_c ?? C.baseline_c, local = rw ? tegRef(rw.ts, rw.T, { from: tr.exec[0], to: tr.exec[1], tb }) : tegRef(tr.t, tr.z1, { from: tr.exec[0], to: tr.exec[1], tb });   // the published rule (midpoint partition)
   $('tr').innerHTML = `<b>Temperature curve</b> <small class="status">hottest sensor colored by temperature, GPU zone in violet, GPU power in cyan below; green: execution window, amber: ${C.recovery_window_s} s recovery; dashed lines mark attempt starts</small>${goalTrace(tr, { thresholds: C.thresholds_c, baseline: C.baseline_c })}
     <div class="legend"><span><i style="background:${heat(.8)}"></i>hottest sensor</span><span><i style="background:var(--gpu)"></i>GPU zone</span><span><i style="background:var(--cool)"></i>GPU power</span><span>TEG recomputed here from the trace: <b>${fmt(local.teg)}</b> eq. s (stored ${fmt(g.teg)})</span></div>`;
 }
@@ -238,7 +242,7 @@ function heatmap() {
     const cfgs = [...new Set(pool.map(cfgName))].sort(), ts = [...new Set(pool.map(g => g.task))].sort();
     const cell = (t, c) => mean(pool.filter(g => g.task === t && cfgName(g) === c).map(g => g[m]));
     const all = ts.flatMap(t => cfgs.map(c => cell(t, c))).filter(v => v != null), lo = quantile(all, .02), hi = quantile(all, .98), log = m === 'teg';
-    $('out').innerHTML = `<div class="scroll"><table><thead><tr><th>Task</th>${cfgs.map(c => `<th title="${esc(c)}">${esc(c.replace(' · vLLM', '').replace(' · SGLang', ' (SGLang)'))}</th>`).join('')}</tr></thead><tbody>${ts.map(t => `<tr><td><a href="#goals" onclick="setTimeout(()=>{const q=document.getElementById('q');if(q){q.value='${esc(t)}';q.dispatchEvent(new Event('input'))}},60)">${esc(t)}</a></td>${cfgs.map(c => { const v = cell(t, c); return `<td style="background:${v == null ? 'transparent' : heatScale(v, Math.max(lo, log ? 1 : lo), hi, log)};color:#1a0710;text-align:center" title="${esc(t)} · ${esc(c)}: ${v == null ? 'not run' : fmt(v, 1)}">${v == null ? '' : fmt(v, m === 'rate' ? 2 : 0)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div><p class="status">Continuous runs only, so that the heat left by a pause schedule does not color the comparison.</p>`;
+    $('out').innerHTML = `<div class="scroll"><table><thead><tr><th>Task</th>${cfgs.map(c => `<th title="${esc(c)}">${esc(c.replace(' · vLLM', '').replace(' · SGLang', ' (SGLang)'))}</th>`).join('')}</tr></thead><tbody>${ts.map(t => `<tr><td><a href="#goals" onclick="setTimeout(()=>{const q=document.getElementById('q');if(q){q.value='${esc(t)}';q.dispatchEvent(new Event('input'))}},60)">${esc(t)}</a></td>${cfgs.map(c => { const v = cell(t, c); return `<td style="background:${v == null ? 'transparent' : heatScale(v, Math.max(lo, log ? 1 : lo), hi, log)};color:${v == null ? 'inherit' : heatInk(v, Math.max(lo, log ? 1 : lo), hi, log)};text-align:center" title="${esc(t)} · ${esc(c)}: ${v == null ? 'not run' : fmt(v, 1)}">${v == null ? '' : fmt(v, m === 'rate' ? 2 : 0)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div><p class="status">Continuous runs only, so that the heat left by a pause schedule does not color the comparison.</p>`;
   };
   view().querySelectorAll('select').forEach(n => n.onchange = render); render();
 }

@@ -19,6 +19,17 @@ const LBCOLS = [
   ['tcsg', 'TCSG (eq. 10 °C cycles)', 2, 'low', 'tcsg', 'tccg'],
   ['peak_p50', 'Peak P50 (°C)', 1, 'low'], ['peak_p95', 'Peak P95 (°C)', 1, 'low'],
   ['above85_s', 'Time above 85 °C (s)', 0, 'low'], ['verified_per_h', 'Successful goals per hour', 1, 'high'], ['rounds_agree', 'Rounds agreeing', 0, 'high'], ['kendall_tau', 'Kendall τ', 2, 'high']];
+// rows without a successful goal: the counts behind them, from the goal records (the cause is stated once it is established)
+function zeroNote(rows, HO = {}) {
+  const Z = rows.filter(r => r.verified_n === 0 || HO[r.suite]); if (!Z.length) return '';
+  const bySuite = [...new Set(Z.map(r => r.suite))].map(su => {
+    const R = Z.filter(r => r.suite === su), n = R.reduce((a, r) => a + (r.in_scope_n || 0), 0), wv = R.reduce((a, r) => a + (r.with_verdict_n || 0), 0);
+    const gs = C.goals.filter(g => g.suite === su && (g.in_b == null || g.in_b) && (g.population ?? 'campaign') === 'campaign'), tasks = new Set(gs.map(g => g.task)).size;
+    const never = [...new Set(gs.map(g => g.task))].filter(t => !gs.some(g => g.task === t && g.completed)).length;
+    return `<b>${esc(su.replace('linear', 'single call'))}</b>: 0 of ${n} goals in scope succeeded (${wv} have a failing verdict, ${n - wv} have no verdict); ${never} of ${tasks} tasks never completed in any execution. ${HO[su] ? esc(HO[su]) + ' These rows show no success rate, no cost per success and no ranking.' : 'Whether the models or the harness failed is being checked; until then these rows have no cost per success.'}`;
+  });
+  return `<div class="note">${bySuite.join('<br>')}</div>`;
+}
 const LB_MAIN = new Set(['success_rate', 'tesg', 'tcsg', 'epsg_j', 'peak_p95', 'verified_per_h']);
 export async function cLeaderboard(arg, earlier) {
   await loadCampaign();
@@ -31,30 +42,32 @@ export async function cLeaderboard(arg, earlier) {
   v.innerHTML = tabs + head('Leaderboard', 'Thermal cost per successful goal', 'Three rounds · common 55 °C start gate · actual starts vary · failed work included. Columns are measured over goal windows.') +
     `<details class="hg-how"><summary>How costs are calculated</summary><p>One row per model and suite in the verified campaign: the same goals, the same seeded order per round, the same start gate and guard policy. Each cost per success is the median of the three rounds; in each round it is the cost of every goal in scope, wrong answers and goals without a verdict included, divided by the successful goals of that round. Peak columns are the median and 95th percentile over every goal that ran; actual start temperatures are reported with every peak. Read differences against the repeat spread and the 95% interval in each hover card, never on a single goal. The cost of time between goals is on <a href="#boundaries">the session accounts</a>.</p></details>` +
     provisional() +
-    `<div class="controls">${sel('lsuite', 'Suite', { all: 'All suites', ...Object.fromEntries(suites.map(s => [s, s])) }, 'all')}${sel('lwf', 'Workflow', { all: 'Both', linear: 'Single call', agentic: 'Agentic' }, 'all')}${sel('lprec', 'Precision', { all: 'All', ...Object.fromEntries(precs.map(p => [p, p])) }, 'all')}${sel('lsize', 'Model size', { all: 'All sizes', small: 'Up to 8B', large: 'Above 8B' }, 'all')}${sel('lper', 'Divide by', { success: 'Successful goals', completion: 'Completed goals' }, 'success')}${sel('lbnd', 'Boundary', { goal: 'Goal windows', runs: 'Model runs' }, 'goal')}<label class="chk"><input type="checkbox" id="lmore"> All eleven columns</label><button id="ldl">Download CSV</button></div><div id="lout"></div>`;
+    `<div class="controls">${sel('lsuite', 'Suite', { all: 'All suites (best marked within each suite)', ...Object.fromEntries(suites.map(s => [s, s.replace('linear', 'single call')])) }, suites.includes('common agentic') ? 'common agentic' : 'all')}${sel('lwf', 'Workflow', { all: 'Both', linear: 'Single call', agentic: 'Agentic' }, 'all')}${sel('lprec', 'Precision', { all: 'All', ...Object.fromEntries(precs.map(p => [p, p])) }, 'all')}${sel('lsize', 'Model size', { all: 'All sizes', small: 'Up to 8B', large: 'Above 8B' }, 'all')}${sel('lper', 'Divide by', { success: 'Successful goals', completion: 'Completed goals' }, 'success')}${sel('lbnd', 'Boundary', { goal: 'Goal windows', runs: 'Model runs' }, 'goal')}<label class="chk"><input type="checkbox" id="lmore"> All eleven columns</label><button id="ldl">Download CSV</button></div><div id="lout"></div>`;
   const render = () => {
     // six main columns by default; the rest behind one switch (the CSV always holds every column)
     const more = $('lmore')?.checked, COLS = more ? LBCOLS : LBCOLS.filter(c => LB_MAIN.has(c[0]));
     const per = $('lper').value, bnd = $('lbnd').value;
     const rows = L.rows.filter(r => ($('lsuite').value === 'all' || r.suite === $('lsuite').value) && ($('lwf').value === 'all' || r.wf === $('lwf').value) && ($('lprec').value === 'all' || r.precision === $('lprec').value) && ($('lsize').value === 'all' || ($('lsize').value === 'small' ? r.size_b <= 8 : r.size_b > 8)));
     const PERSUCC = new Set(['epsg_j', 'tesg', 'tcsg', 'tesg_runs', 'tcsg_runs']);
+    const HO = L.heat_only || {}, heatOnly = r => !!HO[r.suite];   // suites reported for heat only (reason in the note below the table)
     const undef = (r, c) => PERSUCC.has(c[0]) && per !== 'completion' && r.verified_n === 0;
     const incomplete = (r, c) => PERSUCC.has(c[0]) && (r.missing_readings_n || 0) > 0 && !undef(r, c);
     const counts = r => `${r.in_scope_n ?? r.goals_run} · ${r.with_verdict_n ?? '—'} · ${r.verified_n}`;
     const val = (r, c) => { if (c[0] === 'counts') return r.verified_n; let k = c[0]; if (per === 'completion' && c[5]) k = c[5]; if (bnd === 'runs' && (k === 'tesg' || k === 'tcsg')) k = k + '_runs'; const x = r[k]; return k === 'epsg_j' || k === 'epcg_j' ? (x == null ? null : x / 1000) : typeof x === 'boolean' ? (x ? 1 : 0) : x; };
-    const best = COLS.map(c => { if (!c[3]) return null; const xs = rows.map(r => val(r, c)).filter(x => x != null); return xs.length ? (c[3] === 'low' ? Math.min(...xs) : Math.max(...xs)) : null; });
+    const bestIn = (c, su) => { if (!c[3]) return null; const xs = rows.filter(r => r.suite === su).map(r => val(r, c)).filter(x => x != null); return xs.length ? (c[3] === 'low' ? Math.min(...xs) : Math.max(...xs)) : null; };   // single call and agentic are different work: never one best across them
     const ci = (r, c) => r.ci?.[c[0]];
-    const card = (r, c, x) => { const iv = ci(r, c); return `<b>${esc(r.model)} ${esc(r.precision)} · ${esc(r.suite)}</b><br><span class="k">${esc(c[1])}</span> ${undef(r, c) ? 'undefined (no successful goal)' : incomplete(r, c) ? `incomplete (${r.missing_readings_n} goals without readings)` : c[0] === 'counts' ? counts(r) : x == null ? '—' : f(x, c[2])}${iv ? `<br><span class="k">95% interval</span> ${f(c[0] === 'epsg_j' ? iv[0] / 1000 : c[0] === 'success_rate' ? 100 * iv[0] : iv[0], c[2])} to ${f(c[0] === 'epsg_j' ? iv[1] / 1000 : c[0] === 'success_rate' ? 100 * iv[1] : iv[1], c[2])} (bootstrap over whole goals, B 2000, seed 42)` : ''}<br><span class="k">goals</span> ${r.goals_run} ran · ${r.in_scope_n ?? r.goals_run} in scope · ${r.with_verdict_n ?? 'n/a'} with a verdict · ${r.verified_n} verified · ${r.never_started_n ?? 'n/a'} never started<br><span class="k">kept and counted</span> ${r.below_floor_n ?? 0} below the coverage floor · ${r.interrupted_n ?? 'n/a'} thermally interrupted<br><span class="k">boundary</span> ${bnd === 'runs' ? 'model runs' : 'goal windows'} · <span class="k">baseline</span> ${f(r.baseline_c, 2)} °C<br><span class="k">median start</span> ${f(r.start_p50, 1)} °C · <span class="k">loaded idle</span> ${f(r.loaded_idle_c, 1)} °C`; };
+    const card = (r, c, x) => { const iv = ci(r, c); return `<b>${esc(r.model)} ${esc(r.precision)} · ${esc(r.suite)}</b><br><span class="k">${esc(c[1])}</span> ${undef(r, c) ? `not defined: 0 successful goals of ${r.in_scope_n ?? r.goals_run} in scope` : incomplete(r, c) ? `incomplete (${r.missing_readings_n} goals without readings)` : c[0] === 'counts' ? counts(r) : x == null ? '—' : f(x, c[2])}${iv ? `<br><span class="k">95% interval</span> ${f(c[0] === 'epsg_j' ? iv[0] / 1000 : c[0] === 'success_rate' ? 100 * iv[0] : iv[0], c[2])} to ${f(c[0] === 'epsg_j' ? iv[1] / 1000 : c[0] === 'success_rate' ? 100 * iv[1] : iv[1], c[2])} (bootstrap over whole goals, B 2000, seed 42)` : ''}<br><span class="k">goals</span> ${r.goals_run} ran · ${r.in_scope_n ?? r.goals_run} in scope · ${r.with_verdict_n ?? 'n/a'} with a verdict · ${r.verified_n} verified · ${r.never_started_n ?? 'n/a'} never started<br><span class="k">kept and counted</span> ${r.below_floor_n ?? 0} below the coverage floor · ${r.interrupted_n ?? 'n/a'} thermally interrupted<br><span class="k">boundary</span> ${bnd === 'runs' ? 'model runs' : 'goal windows'} · <span class="k">baseline</span> ${f(r.baseline_c, 2)} °C<br><span class="k">median start</span> ${f(r.start_p50, 1)} °C · <span class="k">loaded idle</span> ${f(r.loaded_idle_c, 1)} °C`; };
     const th = COLS.map(c => `<th scope="col" data-sort>${esc(c[1])}${c[3] ? `<span class="hg-dir">${c[3] === 'low' ? 'lower is better' : 'higher is better'}</span>` : ''}</th>`).join('');
     const body = rows.map((r, ri) => `<tr><td class="left"><b>${esc(r.model)}</b> ${esc(r.precision)}<br><small>${esc(r.suite)} · <a href="#goals/${encodeURIComponent(rowId(r))}">goals</a> · <a href="#compare/${encodeURIComponent(rowId(r))}">compare</a></small></td>` + COLS.map((c, i) => {
       let x = val(r, c); if (c[0] === 'success_rate' && x != null) x = 100 * x;
-      const shown = c[0] === 'counts' ? counts(r) : undef(r, c) ? 'undefined' : incomplete(r, c) ? 'incomplete' : c[0] === 'rounds_agree' ? (r.rounds_agree ? 'yes' : 'no') : c[0] === 'success_rate' ? f(x, 1) + '%' : f(x, c[2]);
-      const isBest = best[i] != null && val(r, c) === best[i];
+      const shown = c[0] === 'counts' ? counts(r) : heatOnly(r) && (PERSUCC.has(c[0]) || c[0] === 'success_rate' || c[0] === 'verified_per_h' || c[0] === 'rounds_agree') ? '<span class="undef">heat only</span>' : undef(r, c) ? '<span class="undef">no success</span>' : incomplete(r, c) ? 'incomplete' : c[0] === 'rounds_agree' ? (r.rounds_agree ? 'yes' : 'no') : c[0] === 'success_rate' ? f(x, 1) + '%' : f(x, c[2]);
+      const bi = heatOnly(r) ? null : bestIn(c, r.suite), isBest = bi != null && val(r, c) === bi;
       const ev = EVIDENCE_KEYS.has(per === 'completion' ? '' : (bnd === 'runs' && (c[0] === 'tesg' || c[0] === 'tcsg') ? c[0] + '_runs' : c[0]));
       return `<td data-v="${x ?? ''}" class="${isBest ? 'best' : ''}${ev ? ' ev' : ''}"${ev ? ` data-ev="${ri}|${bnd === 'runs' && (c[0] === 'tesg' || c[0] === 'tcsg') ? c[0] + '_runs' : c[0]}" role="button" title="How this number is made"` : ''}${tipAttr(card(r, c, x))}>${shown}</td>`;
     }).join('') + '</tr>').join('');
     const ex = (L.excluded || []).map(e => `<tr><td class="left"><b>${esc(e.model)}</b> ${esc(e.precision || '')}<br><small>${esc(e.suite)}</small></td><td>${e.goals_run} of ${e.of ?? '—'}</td><td class="left" colspan="${COLS.length - 1}">${esc(e.reason)}</td></tr>`).join('');
     $('lout').innerHTML = `<div class="scroll"><table><thead><tr><th scope="col" data-sort>Model and suite</th>${th}</tr></thead><tbody>${body}</tbody></table></div>
+      ${zeroNote(rows, L.heat_only || {})}
       ${ex ? `<div class="hg-band"><b>Excluded or incomplete</b><div class="scroll"><table><tbody>${ex}</tbody></table></div></div>` : ''}
       <div class="note"><b>How to read it.</b> EpSG, TESG and TCSG divide the energy, the thermal exposure and the cycling of every goal in scope (wrong answers, goals without a verdict, goals below the coverage floor and goals interrupted by a guard stop included) by the goals whose answer passed its verifier; with no successful goal the value is undefined, never zero. Which tasks are in scope is set per task and workflow, the same for every model. Peak and time above 85 °C come from every goal that ran. Exposure is in equivalent seconds above the machine baseline; cycling in equivalent 10 °C cycles (rainflow, half cycle 0.5, weight (range/10)², ranges under 5 °C ignored). The two are reported side by side and never merged. Bold is the best value in each column among the rows shown. Hover any cell for its n, interval, boundary and baseline.</div>`;
     sortTable($('lout'));
@@ -71,14 +84,19 @@ export async function cGoals(arg, earlierLink = '#goals/characterisation') {
   const v = $('view'), pre = arg ? decodeURIComponent(arg).split('|') : null;
   v.innerHTML = head('Goals', 'Every campaign goal', `All ${C.goals.length} campaign goals. Each links to its thermal page and its replay. <a href="${earlierLink}">Executions of the characterization dataset →</a>`) + provisional() +
     `<div class="controls"><label>Search<input id="gq" placeholder="goal id, task, model…" size="30"></label>${sel('gr', 'Round', { all: 'All', 1: '1', 2: '2', 3: '3' }, 'all')}${sel('go', 'Outcome', { all: 'All', verified: 'Verified', completed: 'Completed only', failed: 'Not completed' }, 'all')}${sel('gh', 'Heat', { all: 'All', h85: 'Above 85 °C', h92: 'Above 92 °C' }, 'all')}</div><p class="status" id="gn"></p><div id="gout"></div>`;
+  let gpage = 0;
   const render = () => {
     const s = $('gq').value.toLowerCase();
     const gs = C.goals.filter(g => (!pre || (g.model === pre[0] && g.precision === pre[1] && g.suite === pre[2])) && ($('gr').value === 'all' || g.round == $('gr').value) && ($('go').value === 'all' || outcomeOf(g) === $('go').value) && ($('gh').value === 'all' || ($('gh').value === 'h85' ? g.t85 > 0 : g.t92 > 0)) && [g.id, g.task, g.model, g.precision, g.suite].join(' ').toLowerCase().includes(s));
     $('gn').textContent = `${gs.length} goals${pre ? ' in ' + pre.join(' · ') : ''}`;
-    $('gout').innerHTML = goalTable(gs.slice(0, 500)) + (gs.length > 500 ? '<p class="status">Showing 500; narrow the search.</p>' : '');
+    // pages of 200: every goal is reachable without searching (sorting a column sorts the page shown)
+    const PS = 200, pages = Math.max(1, Math.ceil(gs.length / PS)); gpage = Math.min(gpage, pages - 1);
+    const pager = pages > 1 ? `<div class="controls pager"><button type="button" data-pg="-1"${gpage ? '' : ' disabled'}>Previous</button><span class="status">goals ${gpage * PS + 1} to ${Math.min(gs.length, (gpage + 1) * PS)} of ${gs.length}</span><button type="button" data-pg="1"${gpage < pages - 1 ? '' : ' disabled'}>Next</button></div>` : '';
+    $('gout').innerHTML = pager + goalTable(gs.slice(gpage * PS, (gpage + 1) * PS)) + pager;
+    $('gout').querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { gpage += +b.dataset.pg; render(); $('gout').scrollIntoView(); });
     sortTable($('gout'));
   };
-  v.querySelectorAll('input,select').forEach(n => n.oninput = render); render();
+  v.querySelectorAll('input,select').forEach(n => n.oninput = () => { gpage = 0; render(); }); render();
 }
 export function goalTable(gs) {
   const cov = g => g.coverage != null && g.coverage < 0.9;
@@ -113,7 +131,10 @@ export async function goalThermal() {
 export async function cCompare(arg) {
   await loadCampaign();
   const v = $('view'), L = C.lb?.rows || [], ids = L.map(rowId);
-  const [a0, b0] = arg ? decodeURIComponent(arg).split(',') : [ids[0], ids[1]];
+  // default: two configurations of the same suite and workflow (the FP8 pair on common agentic when present), never one model against itself on another workflow
+  const same = L.filter(r => r.suite === 'common agentic'), fp8 = same.filter(r => r.precision === 'FP8');
+  const dflt = (fp8.length >= 2 ? fp8 : same.length >= 2 ? same : L).slice(0, 2).map(rowId);
+  const [a0, b0] = arg ? decodeURIComponent(arg).split(',') : dflt;
   const opt = Object.fromEntries(ids.map(i => [i, i.split('|').join(' · ')]));
   v.innerHTML = head('Compare', 'Two setups, the same goals', 'Pick two leaderboard rows. They are compared on the tasks both ran, round by round. Exposure per goal and success rate trade off: a setup can heat less per goal and still cost more per success.') + provisional() +
     `<div class="controls">${sel('ca', 'A', opt, a0 || ids[0])}${sel('cb', 'B', opt, b0 || ids[1])}</div><div id="cout"></div>`;
@@ -133,7 +154,7 @@ export async function cCompare(arg) {
     // the leaderboard's estimator: per round, the cost of every goal over that round's successes; reported, the median of rounds
     const perRound = (gs, k) => [1, 2, 3].map(r => { const x = gs.filter(g => g.round === r), n = x.filter(g => g.verified).length; return x.length && n ? sum(x.map(g => g[k] ?? 0)) / n : null; });
     const med3 = xs => { const y = xs.filter(Number.isFinite).sort((a, b) => a - b); return y.length ? (y.length % 2 ? y[(y.length - 1) / 2] : (y[y.length / 2 - 1] + y[y.length / 2]) / 2) : null; };
-    const nA = A.model + ' ' + A.precision, nB = B.model + ' ' + B.precision;
+    const wfN = r => String(r.suite).replace('linear', 'single call'), nA = `${A.model} ${A.precision} (${wfN(A)})`, nB = `${B.model} ${B.precision} (${wfN(B)})`;
     const verdict = (k, lab) => { const ra = perRound(mA, k), rb = perRound(mB, k), both = ra.map((x, i) => x != null && rb[i] != null);
       const aw = ra.filter((x, i) => both[i] && x < rb[i]).length, bw = ra.filter((x, i) => both[i] && rb[i] < x).length, n = both.filter(Boolean).length;
       const ma = med3(ra), mb = med3(rb);
@@ -297,7 +318,7 @@ async function machineCards(ms) {
 export async function plan() {
   await loadCampaign();
   const v = $('view'), setups = [...new Set(C.goals.map(g => `${setupOf(g)} · ${g.wf}`))];
-  v.innerHTML = head('Plan', 'Will this goal cross the level?', `Predicted peak = current temperature + the task's typical rise on this setup. On the GB10 this caught ${key('planCatchPct') ?? '—'}% of goals that reached 85 °C with ${key('planFalsePct') ?? '—'}% false alarms, against ${key('planCatchAvgPct') ?? '—'}% and ${key('planFalseAvgPct') ?? '—'}% with one average rise for every task.`) + provisional() +
+  v.innerHTML = head('Plan', 'Will this goal cross the level?', `Predicted peak = current temperature + the task's typical rise on this setup. On the GB10 this caught ${key('planCaughtTaskPct') ?? '—'}% of the goals that reached 85 °C and raised a false alarm for ${key('planFalseAlarmTaskPct') ?? '—'}% of the goals that stayed below it, against ${key('planCaughtBasePct') ?? '—'}% and ${key('planFalseAlarmBasePct') ?? '—'}% with one average rise for every task (${key('nPlanTestGoals') ?? '—'} goals in ${key('nPlanTestGroups') ?? '—'} groups of at least three; the goal being predicted is left out of its median).`) + provisional() +
     `<div class="controls">${sel('ps', 'Setup', Object.fromEntries(setups.map(s => [s, s])), setups[0])}<label>Task<select id="pt"></select></label><label>Current temperature (°C)<input id="pc" type="number" value="58" step="0.5" min="30" max="99"></label>${sel('pl', 'Level', { 85: '85 °C', 92: '92 °C' }, 85)}</div><div id="pout"></div><h2>Thermal card of every task on this setup</h2><div id="pcard"></div>
     <div class="note"><b>Planning advice.</b> Start a goal when its predicted peak stays under the level; otherwise run a cooler task first or wait until the chip is below the level minus the task's rise. Interleave hot and cool tasks rather than running hot ones back to back. The rise is a median over the campaign goals of that task and setup; the 90th percentile is shown for a cautious plan.</div>`;
   const pool = () => C.goals.filter(g => `${setupOf(g)} · ${g.wf}` === $('ps').value && g.rise != null);

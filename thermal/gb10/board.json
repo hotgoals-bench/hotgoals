@@ -1,7 +1,7 @@
 {
- "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+ "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
  "machines": [
-  "GB10 (GN100)"
+  "Desktop NVIDIA GB10"
  ],
  "sessions": 58,
  "goals": 813,
@@ -21,7 +21,7 @@
    },
    "cells": [
     "<a href='thermal_session_497.html'>497</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Qwen3 30B A3B Instruct 2507 FP8 (vLLM GPU)",
     "96",
     "38",
@@ -38,9 +38,9 @@
     "<span style='color:#ef4b55'>190</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 38,
@@ -61,7 +61,7 @@
    },
    "cells": [
     "<a href='thermal_session_498.html'>498</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -78,9 +78,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -101,7 +101,7 @@
    },
    "cells": [
     "<a href='thermal_session_500.html'>500</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Qwen3 30B A3B Instruct 2507 FP8 (vLLM GPU)",
     "68",
     "20",
@@ -118,9 +118,9 @@
     "<span style='color:#ef4b55'>80</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 20,
@@ -141,7 +141,7 @@
    },
    "cells": [
     "<a href='thermal_session_501.html'>501</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -158,9 +158,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -181,7 +181,7 @@
    },
    "cells": [
     "<a href='thermal_session_503.html'>503</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Qwen3 30B A3B Instruct 2507 FP8 (vLLM GPU)",
     "68",
     "22",
@@ -198,9 +198,9 @@
     "<span style='color:#ef4b55'>88</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 22,
@@ -221,7 +221,7 @@
    },
    "cells": [
     "<a href='thermal_session_504.html'>504</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -238,9 +238,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -261,7 +261,7 @@
    },
    "cells": [
     "<a href='thermal_session_506.html'>506</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Qwen3 30B A3B Instruct 2507 FP8 (vLLM GPU)",
     "47",
     "8",
@@ -278,9 +278,9 @@
     "<span style='color:#ef4b55'>32</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 8,
@@ -301,7 +301,7 @@
    },
    "cells": [
     "<a href='thermal_session_507.html'>507</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -318,9 +318,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -341,7 +341,7 @@
    },
    "cells": [
     "<a href='thermal_session_509.html'>509</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Mistral 7B Instruct (vLLM GPU)",
     "128",
     "38",
@@ -358,9 +358,9 @@
     "<span style='color:#ef4b55'>197</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 38,
@@ -381,7 +381,7 @@
    },
    "cells": [
     "<a href='thermal_session_510.html'>510</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -398,9 +398,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -421,7 +421,7 @@
    },
    "cells": [
     "<a href='thermal_session_512.html'>512</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Mistral 7B Instruct (vLLM GPU)",
     "89",
     "22",
@@ -438,9 +438,9 @@
     "<span style='color:#ef4b55'>93</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 22,
@@ -461,7 +461,7 @@
    },
    "cells": [
     "<a href='thermal_session_513.html'>513</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -478,9 +478,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -501,7 +501,7 @@
    },
    "cells": [
     "<a href='thermal_session_515.html'>515</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Qwen3 4B Instruct 2507 FP8 (vLLM GPU, quantization pair)",
     "96",
     "38",
@@ -518,9 +518,9 @@
     "<span style='color:#ef4b55'>190</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 38,
@@ -541,7 +541,7 @@
    },
    "cells": [
     "<a href='thermal_session_516.html'>516</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -558,9 +558,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -581,7 +581,7 @@
    },
    "cells": [
     "<a href='thermal_session_518.html'>518</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Qwen3 4B Instruct 2507 FP8 (vLLM GPU, quantization pair)",
     "67",
     "20",
@@ -598,9 +598,9 @@
     "<span style='color:#ef4b55'>80</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 20,
@@ -621,7 +621,7 @@
    },
    "cells": [
     "<a href='thermal_session_519.html'>519</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -638,9 +638,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -661,7 +661,7 @@
    },
    "cells": [
     "<a href='thermal_session_521.html'>521</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Qwen3 4B Instruct 2507 FP8 (vLLM GPU, quantization pair)",
     "69",
     "22",
@@ -678,9 +678,9 @@
     "<span style='color:#ef4b55'>88</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 22,
@@ -701,7 +701,7 @@
    },
    "cells": [
     "<a href='thermal_session_522.html'>522</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -718,9 +718,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -741,7 +741,7 @@
    },
    "cells": [
     "<a href='thermal_session_524.html'>524</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Qwen3 4B Instruct 2507 FP8 (vLLM GPU, quantization pair)",
     "47",
     "8",
@@ -758,9 +758,9 @@
     "<span style='color:#ef4b55'>32</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 8,
@@ -781,7 +781,7 @@
    },
    "cells": [
     "<a href='thermal_session_525.html'>525</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -798,9 +798,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -821,7 +821,7 @@
    },
    "cells": [
     "<a href='thermal_session_527.html'>527</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Qwen3 4B Instruct 2507 bf16 (vLLM GPU, RAF pilot candidate)",
     "116",
     "38",
@@ -838,9 +838,9 @@
     "<span style='color:#ef4b55'>193</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 38,
@@ -861,7 +861,7 @@
    },
    "cells": [
     "<a href='thermal_session_528.html'>528</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -878,9 +878,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -901,7 +901,7 @@
    },
    "cells": [
     "<a href='thermal_session_530.html'>530</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Qwen3 4B Instruct 2507 bf16 (vLLM GPU, RAF pilot candidate)",
     "76",
     "20",
@@ -918,9 +918,9 @@
     "<span style='color:#ef4b55'>80</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 20,
@@ -941,7 +941,7 @@
    },
    "cells": [
     "<a href='thermal_session_531.html'>531</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -958,9 +958,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -981,7 +981,7 @@
    },
    "cells": [
     "<a href='thermal_session_533.html'>533</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Qwen3 4B Instruct 2507 bf16 (vLLM GPU, RAF pilot candidate)",
     "79",
     "22",
@@ -998,9 +998,9 @@
     "<span style='color:#ef4b55'>90</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 22,
@@ -1021,7 +1021,7 @@
    },
    "cells": [
     "<a href='thermal_session_534.html'>534</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -1038,9 +1038,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -1061,7 +1061,7 @@
    },
    "cells": [
     "<a href='thermal_session_536.html'>536</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Qwen3 4B Instruct 2507 bf16 (vLLM GPU, RAF pilot candidate)",
     "50",
     "8",
@@ -1078,9 +1078,9 @@
     "<span style='color:#ef4b55'>32</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 8,
@@ -1101,7 +1101,7 @@
    },
    "cells": [
     "<a href='thermal_session_537.html'>537</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -1118,9 +1118,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -1141,7 +1141,7 @@
    },
    "cells": [
     "<a href='thermal_session_539.html'>539</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Mistral Small 3.2 24B Instruct 2506 (vLLM GPU)",
     "32",
     "4",
@@ -1158,9 +1158,9 @@
     "<span style='color:#3fb950'>0</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 4,
@@ -1181,7 +1181,7 @@
    },
    "cells": [
     "<a href='thermal_session_541.html'>541</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Qwen3 4B Instruct 2507 bf16 (vLLM GPU, RAF pilot candidate)",
     "111",
     "38",
@@ -1198,9 +1198,9 @@
     "<span style='color:#ef4b55'>190</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 38,
@@ -1221,7 +1221,7 @@
    },
    "cells": [
     "<a href='thermal_session_542.html'>542</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -1238,9 +1238,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -1261,7 +1261,7 @@
    },
    "cells": [
     "<a href='thermal_session_544.html'>544</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Qwen3 4B Instruct 2507 bf16 (vLLM GPU, RAF pilot candidate)",
     "75",
     "20",
@@ -1278,9 +1278,9 @@
     "<span style='color:#ef4b55'>80</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 20,
@@ -1301,7 +1301,7 @@
    },
    "cells": [
     "<a href='thermal_session_545.html'>545</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -1318,9 +1318,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -1341,7 +1341,7 @@
    },
    "cells": [
     "<a href='thermal_session_547.html'>547</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Qwen3 30B A3B Instruct 2507 FP8 (vLLM GPU)",
     "95",
     "38",
@@ -1358,9 +1358,9 @@
     "<span style='color:#ef4b55'>190</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 38,
@@ -1381,7 +1381,7 @@
    },
    "cells": [
     "<a href='thermal_session_548.html'>548</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -1398,9 +1398,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -1421,7 +1421,7 @@
    },
    "cells": [
     "<a href='thermal_session_550.html'>550</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Qwen3 30B A3B Instruct 2507 FP8 (vLLM GPU)",
     "68",
     "20",
@@ -1438,9 +1438,9 @@
     "<span style='color:#ef4b55'>80</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 20,
@@ -1461,7 +1461,7 @@
    },
    "cells": [
     "<a href='thermal_session_551.html'>551</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -1478,9 +1478,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -1501,7 +1501,7 @@
    },
    "cells": [
     "<a href='thermal_session_553.html'>553</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Mistral 7B Instruct (vLLM GPU)",
     "128",
     "38",
@@ -1518,9 +1518,9 @@
     "<span style='color:#ef4b55'>190</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 38,
@@ -1541,7 +1541,7 @@
    },
    "cells": [
     "<a href='thermal_session_554.html'>554</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -1558,9 +1558,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -1581,7 +1581,7 @@
    },
    "cells": [
     "<a href='thermal_session_556.html'>556</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Qwen3 4B Instruct 2507 FP8 (vLLM GPU, quantization pair)",
     "95",
     "38",
@@ -1598,9 +1598,9 @@
     "<span style='color:#ef4b55'>190</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 38,
@@ -1621,7 +1621,7 @@
    },
    "cells": [
     "<a href='thermal_session_557.html'>557</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -1638,9 +1638,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -1661,7 +1661,7 @@
    },
    "cells": [
     "<a href='thermal_session_559.html'>559</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Qwen3 4B Instruct 2507 FP8 (vLLM GPU, quantization pair)",
     "67",
     "20",
@@ -1678,9 +1678,9 @@
     "<span style='color:#ef4b55'>80</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 20,
@@ -1701,7 +1701,7 @@
    },
    "cells": [
     "<a href='thermal_session_560.html'>560</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -1718,9 +1718,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -1741,7 +1741,7 @@
    },
    "cells": [
     "<a href='thermal_session_562.html'>562</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Qwen3 4B Instruct 2507 FP8 (vLLM GPU, quantization pair)",
     "96",
     "38",
@@ -1758,9 +1758,9 @@
     "<span style='color:#ef4b55'>190</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 38,
@@ -1781,7 +1781,7 @@
    },
    "cells": [
     "<a href='thermal_session_563.html'>563</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -1798,9 +1798,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -1821,7 +1821,7 @@
    },
    "cells": [
     "<a href='thermal_session_565.html'>565</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Qwen3 4B Instruct 2507 FP8 (vLLM GPU, quantization pair)",
     "67",
     "20",
@@ -1838,9 +1838,9 @@
     "<span style='color:#ef4b55'>80</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 20,
@@ -1861,7 +1861,7 @@
    },
    "cells": [
     "<a href='thermal_session_566.html'>566</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -1878,9 +1878,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -1901,7 +1901,7 @@
    },
    "cells": [
     "<a href='thermal_session_568.html'>568</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Mistral 7B Instruct (vLLM GPU)",
     "129",
     "38",
@@ -1918,9 +1918,9 @@
     "<span style='color:#ef4b55'>190</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 38,
@@ -1941,7 +1941,7 @@
    },
    "cells": [
     "<a href='thermal_session_569.html'>569</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -1958,9 +1958,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -1981,7 +1981,7 @@
    },
    "cells": [
     "<a href='thermal_session_571.html'>571</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Qwen3 4B Instruct 2507 bf16 (vLLM GPU, RAF pilot candidate)",
     "111",
     "38",
@@ -1998,9 +1998,9 @@
     "<span style='color:#ef4b55'>190</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 38,
@@ -2021,7 +2021,7 @@
    },
    "cells": [
     "<a href='thermal_session_572.html'>572</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -2038,9 +2038,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -2061,7 +2061,7 @@
    },
    "cells": [
     "<a href='thermal_session_574.html'>574</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Qwen3 4B Instruct 2507 bf16 (vLLM GPU, RAF pilot candidate)",
     "75",
     "20",
@@ -2078,9 +2078,9 @@
     "<span style='color:#ef4b55'>80</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 20,
@@ -2101,7 +2101,7 @@
    },
    "cells": [
     "<a href='thermal_session_575.html'>575</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -2118,9 +2118,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -2141,7 +2141,7 @@
    },
    "cells": [
     "<a href='thermal_session_577.html'>577</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Qwen3 30B A3B Instruct 2507 FP8 (vLLM GPU)",
     "95",
     "38",
@@ -2158,9 +2158,9 @@
     "<span style='color:#ef4b55'>190</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 38,
@@ -2181,7 +2181,7 @@
    },
    "cells": [
     "<a href='thermal_session_578.html'>578</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "n/a",
     "4",
     "0",
@@ -2198,9 +2198,9 @@
     "<span style='color:#ef4b55'>3</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 0,
@@ -2221,7 +2221,7 @@
    },
    "cells": [
     "<a href='thermal_session_580.html'>580</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Qwen3 30B A3B Instruct 2507 FP8 (vLLM GPU)",
     "68",
     "20",
@@ -2238,9 +2238,9 @@
     "<span style='color:#ef4b55'>80</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 20,
@@ -2261,7 +2261,7 @@
    },
    "cells": [
     "<a href='thermal_session_1.html'>1</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Mistral 7B Instruct (vLLM GPU)",
     "92",
     "50",
@@ -2278,9 +2278,9 @@
     "<span style='color:#ef4b55'>15</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 50,
@@ -2301,7 +2301,7 @@
    },
    "cells": [
     "<a href='thermal_session_76.html'>76</a>",
-    "GB10 (GN100)",
+    "Desktop NVIDIA GB10",
     "Mistral 7B Instruct (vLLM GPU)",
     "58",
     "11",
@@ -2318,9 +2318,9 @@
     "<span style='color:#3fb950'>0</span>"
    ],
    "totals": {
-    "header": "store gb10-papers-1130c \u00b7 schema 152 \u00b7 machine GB10 (GN100) \u00b7 thermal_laws_v1.10",
+    "header": "release store \u00b7 schema 152 \u00b7 machine Desktop NVIDIA GB10 \u00b7 thermal_laws_v1.10",
     "machines": [
-     "GB10 (GN100)"
+     "Desktop NVIDIA GB10"
     ],
     "sessions": 1,
     "goals": 11,

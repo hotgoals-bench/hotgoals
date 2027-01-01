@@ -157,9 +157,10 @@ export function controls(host, players, { title = '' } = {}) {
 export async function replayView(arg) {
   await loadCampaign();
   const v = $('view'), parts = (arg || '').split('/');
-  let level = parts[0] || 'goal';
+  // with no address the replay opens on the hottest session, whole session, so the first view is a full recording
+  let level = parts[0] || 'session';
   if (level === 'pair' || level === 'fig1' || level === 'fig2' || level === 'rounds') return sideBySide(level, parts.slice(1).join('/'));
-  const sid = +parts[1] || C.sessions[0]?.session, gid = +parts[2] || null, bmode = parts[3] === 'session' ? 'session' : 'goal';
+  const hottest = [...C.sessions].sort((a, b) => (b.peak ?? -1) - (a.peak ?? -1))[0]?.session, sid = +parts[1] || hottest || C.sessions[0]?.session, gid = +parts[2] || null, bmode = parts[3] === 'session' ? 'session' : 'goal';
   // an optional t=<seconds> segment opens the player at that session time (used by the cycle inspector)
   let tSeek = (parts.find(x => /^t=\d/.test(x)) || '').slice(2); tSeek = tSeek === '' ? null : +tSeek;
   v.innerHTML = `<div class="eyebrow">Replay</div><h1>Play a recording back</h1><p class="lead">The hottest-sensor trace advances with the cursor; goals, attempts, model calls (prefill and decode), tools, rests and guard stops run above it; package power below. Counters accumulate as it plays and rainflow cycles appear the moment they close. Keyboard: space, arrows, 1 to 4 for speed.</p>

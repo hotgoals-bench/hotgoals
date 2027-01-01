@@ -229,7 +229,7 @@
      },
      {
       "id": "Qwen3-32B-AWQ",
-      "name": "Qwen3 32B AWQ (GN100 vLLM remote)"
+      "name": "Qwen3 32B AWQ (Desktop NVIDIA GB10 vLLM remote)"
      }
     ]
    },
@@ -249,7 +249,7 @@
     "models": [
      {
       "id": "Mistral-7B-Instruct-v0.3",
-      "name": "Mistral 7B (GN100 SGLang)"
+      "name": "Mistral 7B (Desktop NVIDIA GB10 SGLang)"
      }
     ]
    },
@@ -269,7 +269,7 @@
     "models": [
      {
       "id": "tinyllama",
-      "name": "TinyLlama (GN100 llama-cpp-python)"
+      "name": "TinyLlama (Desktop NVIDIA GB10 llama-cpp-python)"
      },
      {
       "id": "qwen3-4b-instruct-2507-q8_0",
