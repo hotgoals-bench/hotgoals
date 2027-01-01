@@ -13,7 +13,7 @@ A HotGoals number is comparable only between results produced with the same suit
    rule; intervals longer than 2 s are left out and reported as missing coverage.
 5. **Success.** The task's rule (`rules.json`, `expectation` in `tasks.json`); where no rule applies, an LLM judge with
    the category rubric (`rubrics.json`); a judge never grades its own model family. A tool task run in a workflow with
-   no tools is excluded; an agent goal that never called a tool fails; a goal with no captured answer is excluded.
+   no tools is excluded; an agent goal whose check needs a tool call and that never called a tool has no verdict, so it counts for heat but not for cost per success; a goal with no captured answer is excluded.
 6. **Signature.** Start, peak, rise, heating rate (largest 5 s rise / 5 s), time above 80 °C and 90 °C, TEG, attempts,
    recovery fall, recovery exposure.
 7. **Report.** For each setup and workflow: goals, completed, judged, successful, TEG per goal, TEG per successful goal

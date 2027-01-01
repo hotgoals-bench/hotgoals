@@ -3,7 +3,29 @@
   "linear": "single call: the task prompt is sent to the model once; its answer is scored",
   "agentic": "agent: the model plans, may call the task's tools, and writes a final answer (planning, execution, synthesis)"
  },
- "generation": {},
+ "generation": {
+  "single call": {
+   "temperature": 0.7,
+   "max_output_tokens": 1024
+  },
+  "agent planning": {
+   "temperature": 0.0,
+   "max_output_tokens": 1024
+  },
+  "agent execution": {
+   "temperature": 0.7,
+   "max_output_tokens": 1024
+  },
+  "agent synthesis": {
+   "temperature": 0.7,
+   "max_output_tokens": 1024
+  },
+  "agent tool argument calls": {
+   "temperature": 0.0,
+   "max_output_tokens": 1024
+  },
+  "request": "one user message with model, max_tokens and temperature; no system prompt and no seed sent"
+ },
  "model_settings_file": {
   "_defaults": {
    "temperature": 0.7,
@@ -704,10 +726,27 @@
    }
   }
  },
- "to_confirm": [
-  "agent step limit",
-  "attempt limit and retry rule",
-  "per-attempt timeout",
-  "engine versions and launch flags"
- ]
+ "confirmed": {
+  "agent step limit": "none: the agent runs every step of its plan (max_tool_calls in the task file is not read by the code); most model calls seen in one common goal: 12",
+  "attempt limit and retry rule": "one attempt per goal; retry policy no_retry, 0 retries (attempt number is 1 for all 826 campaign goals)",
+  "per-attempt timeout": "none per attempt; each HTTP request stops after 120 s without data (longest attempt 498.6 s; common suite 477.3 s)",
+  "engine versions and launch flags": {
+   "engine": "vLLM 0.23.0 for every setup and round (start records; the launch command was identical in all three rounds)",
+   "flags_all_setups": "--dtype auto --tensor-parallel-size 1 --gpu-memory-utilization 0.50 --max-model-len 32768 --max-num-seqs 4 --max-num-batched-tokens 4096 --enable-prefix-caching --enable-chunked-prefill --enable-prompt-tokens-details --no-enable-log-requests --enable-request-id-headers --otlp-traces-endpoint (a trace collector on the same machine) --collect-detailed-traces model --enable-auto-tool-choice",
+   "added_flags": {
+    "Qwen3 30B A3B FP8 (Qwen/Qwen3-30B-A3B-Instruct-2507-FP8)": "--tool-call-parser hermes",
+    "Qwen3 4B FP8 (Qwen/Qwen3-4B-Instruct-2507-FP8)": "--tool-call-parser hermes",
+    "Qwen3 4B bf16 (Qwen/Qwen3-4B-Instruct-2507)": "--tool-call-parser hermes",
+    "Mistral 7B bf16 (mistralai/Mistral-7B-Instruct-v0.3)": "--tokenizer-mode mistral --tool-call-parser mistral"
+   },
+   "server_mode": "development mode on (detailed traces collected)"
+  }
+ },
+ "unknown": [
+  "exact model revision (the runs table holds no revision)",
+  "top_p, top_k and repetition penalty applied by the server (not sent)",
+  "text added by each model's chat template",
+  "server seed of the four setups"
+ ],
+ "workflow_note": "The agent is also asked for a complete and thorough answer; the single call is not. The difference shown between workflows is between the two workflows as run."
 }
