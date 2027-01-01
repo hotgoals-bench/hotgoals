@@ -158,7 +158,7 @@ def apply_scope(g, scope, interrupted):
     """Adds in_b (bool), scope_case, unscoped (no row in the scope file) and interrupted (bool or None) to the goals."""
     g = g.copy()
     if scope is None:
-        g["in_b"], g["scope_case"], g["unscoped"] = True, None, False
+        g["in_b"], g["scope_case"], g["unscoped"], g["scope_reason"] = True, None, False, None
     else:
         rows, pm = scope["rows"], scope["per_model"]
         keys = [(_norm(t), _norm(w)) + ((_norm(m),) if pm else ()) for t, w, m in zip(g.task, g.wf, g.model_token if "model_token" in g else g.model)]
@@ -168,6 +168,7 @@ def apply_scope(g, scope, interrupted):
             log(f"  scope join: no goal matched; goal keys like {keys[:2]}, scope keys like {list(rows)[:2]}")
         g["in_b"] = [bool(h is not None and truthy(h.get("in_b"))) for h in hit]
         g["scope_case"] = [None if h is None else h.get("case") for h in hit]
+        g["scope_reason"] = [None if h is None else str(h.get("reason") or h.get("case_reason") or "") for h in hit]
     g["interrupted"] = None if interrupted is None else g.id.astype(int).isin(interrupted)
     return g
 
@@ -247,6 +248,18 @@ def kendall(a, b):
     return float(s) / (n * (n - 1) / 2)
 
 
+def heat_cohort(x, cfg):
+    """Goals of a heat only suite that the paper row reports: those whose scope reason contains heat_only_scope_reason
+    (campaign_site.yaml). Without that setting, or without a match, every goal of the suite (logged)."""
+    key = (cfg.get("heat_only_scope_reason") or "").lower()
+    if key and "scope_reason" in x:
+        y = x[x.scope_reason.fillna("").str.lower().str.contains(key, regex=False)]
+        if len(y):
+            return y
+        log(f"  WARNING: no goal has a scope reason containing {key!r}; the heat only row uses every goal of its suite")
+    return x
+
+
 def leaderboard(g, cfg, hours=None, scope=None):
     """Rows by the rule of Dec 29 (see the module docstring); returns (rows, excluded models, counts left out)."""
     B, seed, floor = cfg["bootstrap"]["B"], cfg["bootstrap"]["seed"], cfg.get("coverage_floor", 0.9)
@@ -304,6 +317,17 @@ def leaderboard(g, cfg, hours=None, scope=None):
                "ci": {"tesg": boot(gb, lambda x: per_success(x, "teg"), B, seed), "tcsg": boot(gb, lambda x: per_success(x, "tcg"), B, seed),
                       "epsg_j": boot(gb, lambda x: per_success(x, "energy_j"), B, seed),
                       "success_rate": boot(gb, lambda x: float(x.verified.mean()), B, seed)}}
+        row["epg_j"] = per_submitted(gb, "energy_j") if len(gb) else None       # energy per submitted goal, median of rounds
+        if suite in (cfg.get("heat_only") or {}):
+            # reported for heat only: no success, no cost per success, no ranking; heat over the paper's task cohort
+            h = heat_cohort(ga, cfg); hp = h.peak.dropna()
+            row.update({"heat_only": True, "heat_goals_n": int(len(h)), "epg_j": per_submitted(h, "energy_j"),
+                        "peak_p50": float(hp.median()) if len(hp) else None, "peak_p95": float(np.percentile(hp, 95)) if len(hp) else None,
+                        "above85_s": float(h.t85.sum()), "start_p50": float(h.start.median()) if h.start.notna().any() else None})
+            for k2 in ("verified_n", "completed_n", "with_verdict_n", "scope_verified_n", "success_rate", "completion_rate", "epsg_j", "tesg", "tcsg",
+                       "epcg_j", "tecg", "tccg", "tesg_runs", "tcsg_runs", "verified_per_h", "rounds_agree", "kendall_tau"):
+                row[k2] = None
+            row["ci"] = {}
         rows.append({k2: (clean(v) if not isinstance(v, dict) else v) for k2, v in row.items()})
     excluded = []
     for name, e in excl_models.items():
@@ -374,9 +398,37 @@ def parity_paper(g, bench_path, cfg):
                 "goals_ge85_pct": 100 * (x.peak >= 85).mean() if n else None, "completed": c,
                 "epg_j": per_submitted(x, "energy_j"), "teg_sub_eqs": per_submitted(x, "teg"), "tcg_sub_eqcyc": per_submitted(x, "tcg"),
                 "epcg_j": per_completed(x, "energy_j"), "teg_comp_eqs": per_completed(x, "teg"), "tcg_comp_eqcyc": per_completed(x, "tcg")}
+    # rows the paper reports for heat only (verdict blank): compared on the goals of their task cohort, in scope or not
+    xa = g[g.population.fillna("campaign") == "campaign"] if "population" in g else g
+    xa = xa[xa.reliable & (~xa.model.isin(excl))].copy()
+    xa["label"] = [labels.get(f"{m}|{p}") for m, p in zip(xa.model, xa.precision)]
+    xa["family"] = [fams.get(str(s).split()[0]) for s in xa.suite]
+    VERDICT = ("with_verdict", "verified", "rate_pct", "completed", "epsg_j", "tesg_eqs", "tcsg_eqcyc", "epcg_j", "teg_comp_eqs", "tcg_comp_eqcyc")
     seen = set()
     for _, row in b.iterrows():
         key = (row["model_label"], row["suite_label"])
+        heat_only = str(row.get("with_verdict", "")).strip() == ""
+        if heat_only:
+            xh = heat_cohort(xa[(xa.label == key[0]) & (xa.family == key[1])], cfg)
+            if not len(xh):
+                res["fails"].append(f"paper row {key} (heat only) has no goals on the site"); continue
+            seen.add(key); res["rows_checked"] += 1
+            xh = xh.copy(); xh["_wv"] = False
+            mine = cells(xh)
+            mine.update({k: None for k in VERDICT})
+            for col, txt in row.items():
+                if col in ("model_label", "suite_label") or col not in mine:
+                    continue
+                res["cells_checked"] += 1
+                v = mine[col]
+                if txt.strip() == "":
+                    if v is not None and not (isinstance(v, float) and math.isnan(v)):
+                        res["fails"].append(f"{key[0]} {key[1]} {col}: paper blank, site {v}")
+                    continue
+                d = len(txt.split(".")[1]) if "." in txt else 0
+                if v is None or (isinstance(v, float) and math.isnan(v)) or (f"{float(v):.{d}f}" != txt.strip() and round(float(v), d) != round(float(txt), d)):
+                    res["fails"].append(f"{key[0]} {key[1]} {col} (heat only): paper {txt}, site {v}")
+            continue
         x = x0[(x0.label == key[0]) & (x0.family == key[1])]
         if not len(x):
             res["fails"].append(f"paper row {key} has no goals on the site"); continue

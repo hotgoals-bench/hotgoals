@@ -62,7 +62,7 @@ export function teg(t, T, { ea = S.consts.ea_ev, tb = S.consts.baseline_c, gap =
   for (let i = 1; i < t.length; i++) {
     if (t[i] <= from || t[i - 1] >= to) continue;
     const dt = t[i] - t[i - 1];
-    if (dt > gap) { miss += dt; continue; }
+    if (dt > gap + GAP_EPS) { miss += dt; continue; }
     s += dt * ((af(T[i], ea) - base) + (af(T[i - 1], ea) - base)) / 2;
   }
   return { teg: s, missing: miss };
@@ -71,13 +71,15 @@ export function teg(t, T, { ea = S.consts.ea_ev, tb = S.consts.baseline_c, gap =
 // Reference goal exposure, the rule the published values use (partition.midpoint.v1): an interval belongs to the goal
 // when its midpoint lies in [from, to); intervals longer than the gap limit are excluded and counted as missing.
 export const TEG_RULE = 'partition.midpoint.v1';
+// gaps up to the limit count; GAP_EPS absorbs float error, so an interval of exactly 2 s is never read as 2.0000000000000036
+export const GAP_EPS = 1e-6;
 export function tegRef(t, T, { ea = S.consts.ea_ev, tb = S.consts.baseline_c, gap = S.consts.max_gap_s, from = -Infinity, to = Infinity } = {}) {
   const base = af(tb, ea); let s = 0, miss = 0, used = 0, bad = 0;
   for (let i = 1; i < t.length; i++) {
     const dt = t[i] - t[i - 1], mid = (t[i] + t[i - 1]) / 2;
     if (!Number.isFinite(dt) || dt <= 0) { bad++; continue; }
     if (mid < from || mid >= to) continue;
-    if (dt > gap + 1e-6) { miss += dt; continue; }   // gaps up to the limit count; 1e-6 s absorbs float error on an exact 2 s gap
+    if (dt > gap + GAP_EPS) { miss += dt; continue; }
     if (!Number.isFinite(T[i]) || !Number.isFinite(T[i - 1])) { miss += dt; continue; }
     s += dt * ((af(T[i - 1], ea) + af(T[i], ea)) / 2 - base); used += dt;
   }

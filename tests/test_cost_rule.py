@@ -107,3 +107,16 @@ def test_missing_readings_never_count_as_zero(tmp_path):
     r = rows[0]
     assert r["tesg"] is None and r["missing_readings_n"] == 1 and r["verified_n"] == 3   # incomplete, shown as such
     assert r["tcsg"] is not None                                # cycling of that goal is present here
+
+
+def test_heat_only_suite(tmp_path):
+    # a suite reported for heat only: no success, no cost per success, no ranking; heat over the goals whose scope reason
+    # names the fault (the paper row's tasks), energy per submitted goal as the median of rounds
+    sc = bcd.read_scope(scope_file(tmp_path, per_model=True))
+    cfg = {**CFG, "heat_only": {"common linear": "reason"}, "heat_only_scope_reason": "harness fault"}
+    rows, _, _ = bcd.leaderboard(bcd.apply_scope(goals(), sc, None), cfg, scope=sc)
+    (r,) = rows
+    assert r["heat_only"] is True and r["heat_goals_n"] == 1
+    for k in ("success_rate", "tesg", "tcsg", "epsg_j", "verified_n", "with_verdict_n", "rounds_agree", "verified_per_h"):
+        assert r[k] is None, k
+    assert r["peak_p50"] == pytest.approx(67.0) and r["epg_j"] == pytest.approx(100.0)

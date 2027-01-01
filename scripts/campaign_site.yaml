@@ -185,9 +185,11 @@ analysis:
 film: null   # set by scripts/film/render_film.py: {mp4, webm, mp4_2k, mp4_4k, poster, vtt}
 
 # suites reported for heat only: their success is not a result about the models (established by the analysis of the
-# frozen store); the leaderboard shows no success rate, no cost per success and no ranking for them, with this sentence
+# frozen store, approved 2026-12-31); the leaderboard shows no success rate, no cost per success and no ranking for them
 heat_only:
   extended agentic: >-
-    No goal of the extended agentic suite has a verified success. The test harness did not describe the tools correctly
-    to the agent, so this is not a result about the models. Energy and temperature of these runs are valid measurements
-    of the work that ran.
+    Faults in the test harness kept the agent from using its tools correctly, so there is no success rate for this
+    suite. Energy and temperature are valid measurements of the work that ran.
+# the heat only row reports the goals whose scope reason contains this text (the tasks of the paper row; tasks left out
+# for other reasons stay in the goal pages and the totals)
+heat_only_scope_reason: "could not use its tools"
