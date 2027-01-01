@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset='utf-8'><title>Thermal view of goal 76</title><style>:root{--bg:#0a0c0f;--panel:#12151a;--panel2:#171b21;--line:#262b33;--text:#ecedef;--dim:#8b919b;--red:#ef4b55;--red2:#7d2a2f;--redbg:#3b1417;--ok:#3fb950;--okbg:#0f2a17;--amber:#e3a008;--amberbg:#2e2408;--gpu:#c9cdd3;--soc:#5d636d;--idle:#2a2f37;--bar:#1c2027}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 Inter,system-ui,sans-serif;padding:30px 34px}
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>Thermal view of goal 76</title><style>*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 Inter,system-ui,sans-serif;padding:30px 34px}
 .mono,small,td.v,th,.k .v,.num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 h1{font-size:30px;letter-spacing:-.01em;margin:0 0 6px;text-align:center}h1 em{font-style:normal;background:var(--redbg);padding:0 10px;border-radius:6px}
 .sub{color:var(--dim);font:12px ui-monospace,monospace;text-align:center;margin-bottom:24px}
@@ -58,4 +58,63 @@ tr.view td{color:var(--dim)}.mean{display:block;color:var(--dim);font-size:10.5p
 .th-k.warn{border-color:#e3a008}.th-k.warn .v{color:#e3a008}.th-t th{opacity:.7;font-weight:400;font-size:10.5px}
 svg text{font-family:ui-monospace,monospace}
 body{--th-line:rgba(127,127,127,.35)}
-</style></head><body><h1>Thermal view of goal 76</h1><p style='opacity:.7;font-size:12px'>release store · schema 148 · machine Apple M4 · thermal_laws_v1.10</p><div class='th-model'><b>goal 76</b><span class='th-chip' style='color:#8b949e;border-color:#8b949e'>t3_planning_notools</span><span class='th-chip' style='color:#f778ba;border-color:#f778ba'>planning</span><span class='th-chip' style='color:#8b949e;border-color:#8b949e'>session 8</span><span>TinyLlama 1B GGUF · llama_cpp</span><span class='th-chip' style='color:#8b949e;border-color:#8b949e'>completed</span><span class='th-chip' style='color:#3fb950;border-color:#3fb950'>correct</span></div><div class='th-box'><h3>Thermal values</h3><p class='th-why'></p><p><b>unreliable (coverage 88%)</b>: below the 90 % coverage floor. Start, peak and time above the levels are single valid readings and are shown. Exposure and cycling are shown muted and are left out of every total and ranking. Rise, heating rate and recovery are not shown.</p><table><tr><td style='padding:4px 14px 4px 0'>start C</td><td style='padding:4px 0;font-weight:600'>59.8</td></tr><tr><td style='padding:4px 14px 4px 0'>peak C</td><td style='padding:4px 0;font-weight:600'>95.6</td></tr><tr><td style='padding:4px 14px 4px 0'>above 85 / 92 C s</td><td style='padding:4px 0;font-weight:600'>19.8 / 4.1</td></tr><tr><td style='padding:4px 14px 4px 0'>TEG eq s (not in any total)</td><td style='padding:4px 0;opacity:.45'>678.10</td></tr><tr><td style='padding:4px 14px 4px 0'>TCG eq cycles (not in any total)</td><td style='padding:4px 0;opacity:.45'>6.999</td></tr></table></div></body></html>
+
+body{background:#07111d;color:#f1f5fa;--th-line:#30445a;font:15px/1.55 system-ui,-apple-system,'Segoe UI',sans-serif;padding:24px 32px;margin:0;max-width:none}   /* full width: pages are also shown inside frames */
+h1{font:600 30px/1.2 Georgia,'Source Serif 4',serif;color:#f1f5fa;margin:0 0 6px}
+h3{color:#f1f5fa}a{color:#69dcd3}a:hover{color:#9cefe8}
+.th-box{background:#0e1c2c;border-color:#30445a}.th-k{background:#0e1c2c;border-color:#30445a}
+.th-k .l,.th-why,.th-t th{color:#bdccdc;opacity:1}.th-k .v{color:#f1f5fa}
+.th-k.bad{border-color:#ffad91}.th-k.bad .v{color:#ffad91}.th-k.ok .v{color:#7ee2a8}.th-k.warn{border-color:#ffca78}.th-k.warn .v{color:#ffca78}
+.th-law{background:#0b1724;border-color:#30445a;border-left-color:#6f8fb3}.th-law.ok{border-left-color:#7ee2a8}.th-law.bad{border-left-color:#ffca78}
+.th-t td{color:#f1f5fa}.th-t tr:hover td{background:#13263a}.th-model{background:#0e1c2c;border-color:#30445a}
+.th-scale{display:flex;align-items:center;gap:8px;font:12px ui-monospace,monospace;color:#bdccdc;margin:6px 0 0}
+.th-scale i{display:block;width:160px;height:8px;border-radius:4px}
+.th-note{color:#bdccdc;font-size:13px}
+.th-crumbs{font:13px ui-monospace,monospace;color:#bdccdc;margin:0 0 12px}.th-crumbs span{opacity:.6;margin:0 4px}.th-crumbs b{color:#f1f5fa}
+.th-k .l[title],th[title]{cursor:help;text-decoration:underline dotted rgba(189,204,220,.5)}
+line[data-sw].hl{stroke:#69dcd3!important;stroke-width:5!important;opacity:1!important}tr.hl td{background:#173049!important}
+@media print{body{background:#fff!important;color:#111!important;padding:12px}.th-box,.th-k,.th-model,.th-law{background:#fff!important;border-color:#bbb!important}
+.th-k .v,.th-t td,h1,h3{color:#111!important}.th-land canvas,.th-land .sw{display:none!important}.th-land svg{display:block!important}
+svg[style*='background']{background:#fff!important}a{color:#111}}
+
+:root.light body{background:#f7f9fc;color:#122235}
+:root.light h1,:root.light h3,:root.light .th-k .v,:root.light .th-t td,:root.light .th-crumbs b{color:#122235}
+:root.light a{color:#006a67}:root.light a:hover{color:#004f4d}
+:root.light .th-box,:root.light .th-k,:root.light .th-model{background:#fff;border-color:#ccd6e1}
+:root.light .th-law{background:#f8fafc;border-color:#ccd6e1}
+:root.light .th-k .l,:root.light .th-why,:root.light .th-t th,:root.light .th-note,:root.light .th-crumbs,:root.light .th-scale{color:#35485f}
+:root.light .th-t tr:hover td{background:#eef3f8}:root.light tr.hl td{background:#dcebf5!important}
+:root.light line[data-sw].hl{stroke:#006a67!important}
+:root.light [style*='color:#7ee2a8']{color:#0b6b3a!important}:root.light [fill='#7ee2a8']{fill:#0b6b3a}:root.light [stroke='#7ee2a8']{stroke:#0b6b3a}
+:root.light [style*='color:#ffad91']{color:#a53619!important}:root.light [fill='#ffad91']{fill:#a53619}:root.light [stroke='#ffad91']{stroke:#a53619}
+:root.light [style*='color:#ffca78']{color:#914900!important}:root.light [fill='#ffca78']{fill:#914900}:root.light [stroke='#ffca78']{stroke:#914900}
+:root.light [style*='color:#7cc9ff']{color:#1d5fa8!important}:root.light [fill='#7cc9ff']{fill:#1d5fa8}:root.light [stroke='#7cc9ff']{stroke:#1d5fa8}
+:root.light [style*='color:#6f8fb3']{color:#4a6178!important}:root.light [fill='#6f8fb3']{fill:#4a6178}:root.light [stroke='#6f8fb3']{stroke:#4a6178}
+:root.light [style*='color:#c9a8ff']{color:#5925dc!important}:root.light [fill='#c9a8ff']{fill:#5925dc}:root.light [stroke='#c9a8ff']{stroke:#5925dc}
+:root.light [style*='color:#ff7a45']{color:#b3401a!important}:root.light [fill='#ff7a45']{fill:#b3401a}:root.light [stroke='#ff7a45']{stroke:#b3401a}
+:root.light [style*='color:#69dcd3']{color:#006a67!important}:root.light [fill='#69dcd3']{fill:#006a67}:root.light [stroke='#69dcd3']{stroke:#006a67}
+:root.light [style*='color:#f1f5fa']{color:#122235!important}:root.light [fill='#f1f5fa']{fill:#122235}:root.light [stroke='#f1f5fa']{stroke:#122235}
+:root.light [style*='color:#bdccdc']{color:#35485f!important}:root.light [fill='#bdccdc']{fill:#35485f}:root.light [stroke='#bdccdc']{stroke:#35485f}
+:root.light [style*='color:#30445a']{color:#ccd6e1!important}:root.light [fill='#30445a']{fill:#ccd6e1}:root.light [stroke='#30445a']{stroke:#ccd6e1}
+.th-theme{position:fixed;top:12px;right:14px;z-index:9;font:600 12.5px system-ui,sans-serif;color:#f1f5fa;background:#122336;border:1px solid #4a6178;border-radius:999px;padding:6px 12px;cursor:pointer}
+:root.light .th-theme{color:#122235;background:#f8fafc;border-color:#9aabbe}
+@media print{.th-theme{display:none}}
+</style><script>(function(){var r=document.documentElement,d='dark';try{var s=localStorage.theme;if(s==='light'||s==='dark')d=s}catch(e){}if(d==='light')r.classList.add('light');document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('button');b.type='button';b.className='th-theme';b.setAttribute('aria-label','Switch between night and dawn theme');var n=function(){b.textContent=r.classList.contains('light')?'\u2600 Dawn':'\u263e Night'};b.onclick=function(){var l=r.classList.toggle('light');try{localStorage.theme=l?'light':'dark'}catch(e){}n()};n();document.body.appendChild(b)})})();</script><style></style></head><body><h1>Thermal view of goal 76</h1><p style='opacity:.7;font-size:12px'>store release store · schema 141 · machine Apple M4 · thermal_laws_v1.12</p><div class='th-model'><b>goal 76</b><span class='th-chip' style='color:#8b949e;border-color:#8b949e'>t3_planning_notools</span><span class='th-chip' style='color:#f778ba;border-color:#f778ba'>planning</span><span class='th-chip' style='color:#8b949e;border-color:#8b949e'>session 8</span><span>TinyLlama 1B GGUF · llama_cpp</span><span class='th-chip' style='color:#8b949e;border-color:#8b949e'>completed</span><span class='th-chip' style='color:#7ee2a8;border-color:#7ee2a8'>successful</span></div><div class='th-box'><h3>Thermal values</h3><p class='th-why'></p><p><b>unreliable (coverage 84%)</b>: below the 90 % coverage floor. Start, peak and time above the levels are single valid readings and are shown. Exposure and cycling are shown muted and are left out of every total and ranking. Rise, heating rate and recovery are not shown.</p><table><tr><td style='padding:4px 14px 4px 0'>start C</td><td style='padding:4px 0;font-weight:600'>61.7</td></tr><tr><td style='padding:4px 14px 4px 0'>peak C</td><td style='padding:4px 0;font-weight:600'>95.6</td></tr><tr><td style='padding:4px 14px 4px 0'>above 85 / 92 C s</td><td style='padding:4px 0;font-weight:600'>12.0 / 4.2</td></tr><tr><td style='padding:4px 14px 4px 0'>TEG eq s (not in any total)</td><td style='padding:4px 0;opacity:.45'>579.27</td></tr><tr><td style='padding:4px 14px 4px 0'>TCG eq cycles (not in any total)</td><td style='padding:4px 0;opacity:.45'>6.176</td></tr></table></div>
+<script>(function(){document.querySelectorAll('svg.th-cur').forEach(function(sv){var m=JSON.parse(sv.getAttribute('data-m')),
+t=m.t,y=m.y,ns='http://www.w3.org/2000/svg',ln=document.createElementNS(ns,'line'),dot=document.createElementNS(ns,'circle'),
+tx=document.createElementNS(ns,'text');ln.setAttribute('stroke','#69dcd3');ln.setAttribute('stroke-dasharray','3 3');
+dot.setAttribute('r','4');dot.setAttribute('fill','#69dcd3');tx.setAttribute('font-size','11');tx.setAttribute('fill','#f1f5fa');
+[ln,dot,tx].forEach(function(e){e.style.display='none';e.style.pointerEvents='none';sv.appendChild(e)});
+sv.addEventListener('mousemove',function(ev){var pt=sv.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;
+var p=pt.matrixTransform(sv.getScreenCTM().inverse());if(p.x<m.x0||p.x>m.x0+m.w){return}
+var tv=m.xlo+(p.x-m.x0)/m.w*(m.xhi-m.xlo),lo=0,hi=t.length-1;while(hi-lo>1){var mid=(lo+hi)>>1;if(t[mid]<tv)lo=mid;else hi=mid}
+var i=Math.abs(t[lo]-tv)<Math.abs(t[hi]-tv)?lo:hi,X=m.x0+(t[i]-m.xlo)/(m.xhi-m.xlo)*m.w,Y=m.y0+m.h-(y[i]-m.ylo)/(m.yhi-m.ylo)*m.h;
+ln.setAttribute('x1',X);ln.setAttribute('x2',X);ln.setAttribute('y1',m.y0);ln.setAttribute('y2',m.y0+m.h);dot.setAttribute('cx',X);dot.setAttribute('cy',Y);
+tx.setAttribute('x',Math.min(X+8,m.x0+m.w-150));tx.setAttribute('y',m.y0+14);tx.textContent=(m.tl||'t')+' '+(m.tdiv?(t[i]/m.tdiv).toFixed(1):t[i].toFixed(1))+' · '+y[i].toFixed(1)+' C';
+[ln,dot,tx].forEach(function(e){e.style.display=''})});
+sv.addEventListener('mouseleave',function(){[ln,dot,tx].forEach(function(e){e.style.display='none'})})});
+document.querySelectorAll('tr[data-sw]').forEach(function(r){r.style.cursor='pointer';r.addEventListener('click',function(){
+var on=!r.classList.contains('hl');document.querySelectorAll('tr[data-sw]').forEach(function(x){x.classList.remove('hl')});
+document.querySelectorAll('line[data-sw]').forEach(function(x){x.classList.remove('hl')});
+if(on){r.classList.add('hl');document.querySelectorAll("line[data-sw='"+r.getAttribute('data-sw')+"']").forEach(function(x){x.classList.add('hl')})}})})})();</script>
+</body></html>
