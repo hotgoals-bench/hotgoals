@@ -84,7 +84,7 @@ def main():
     if cfg.get("characterisation"):
         run("characterization studies from the final export (its parity refuses on any difference)", [py, "scripts/build_characterisation.py", "--export", cfg["characterisation"], "--site", "site"], log)
     run("anonymity and gate check", [py, "scripts/check_release.py"] + (["--no-git"] if a.no_git else []), log)
-    run("tests", [py, "-m", "pytest", "-q", "tests/test_site_static.py", "tests/test_reproduce.py", "tests/test_run_local.py", "tests/test_export_calls.py", "tests/test_validate_submission.py", "tests/test_characterisation.py"], log)
+    run("tests", [py, "-m", "pytest", "-q", "tests/test_site_static.py", "tests/test_reproduce.py", "tests/test_run_local.py", "tests/test_export_calls.py", "tests/test_validate_submission.py", "tests/test_characterisation.py", "tests/test_suite_fingerprint.py"], log)
     if not a.skip_headless and cfg.get("headless_python"):
         run("every route in both themes (headless)", [cfg["headless_python"], "tests/test_site.py", "site"], log)
     if pathlib.Path(ROOT / "submissions").exists():
