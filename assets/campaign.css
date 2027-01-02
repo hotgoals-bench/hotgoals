@@ -150,3 +150,10 @@ html:not(.light) .scroll{background:rgba(8,13,30,.86);border-radius:12px;border:
 html:not(.light) .controls select,html:not(.light) .controls input{background:#0e1730;color:#e8eefc;border:1px solid rgba(61,139,217,.35);border-radius:6px}
 .hg-radar{width:100%;max-width:520px;display:block;margin:6px auto;color:var(--hg-sub)}
 .hg-radar text{fill:var(--hg-ink,currentColor)}
+
+/* review 3: the release gate table wraps instead of hiding its evidence behind a sideways scroll */
+#camp-check td.left,#camp-check th.left{white-space:normal;overflow-wrap:anywhere;min-width:10em}
+
+/* trace cards: the number large, its unit small beneath, words in the text face */
+#tcards .card b.cw{font:600 20px/1.25 Manrope,system-ui,sans-serif;letter-spacing:0}
+#tcards .card small.cu{margin-top:2px}

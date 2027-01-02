@@ -1,6 +1,6 @@
 {
  "release": "characterization, final export",
- "built_utc": "2027-01-02 01:05 UTC",
+ "built_utc": "2027-01-02 15:50 UTC",
  "gates": [
   {
    "id": "C1",
@@ -461,7 +461,7 @@
   },
   {
    "path": "data/goals.json",
-   "sha256": "4a9a59e1f293cd6d12c2c2148f27694c3e459b0372cfa27da3c25860a62fc457"
+   "sha256": "2fd2a6ce6b84a84eedc5daa5f824103245d7122c113c4609e11f18038f332db0"
   },
   {
    "path": "data/lessons.json",
@@ -469,11 +469,15 @@
   },
   {
    "path": "data/paper_values.json",
-   "sha256": "6982c684e3fb3c1e324d58eae4d453e9213c5419972c9f8513610f844807864f"
+   "sha256": "5d67d6f2058949f0a446b42117390e9baae4ae7ab6c252d64dbcba3071b7344a"
   },
   {
    "path": "data/physics.json",
    "sha256": "8d122e692b70e82f64c6e0fab7fecf3eb8db771e6b2923d78d8696cd78c922cb"
+  },
+  {
+   "path": "data/scale/scale.json",
+   "sha256": "9a4355bbb1c7a0dc63807477956cbbbdc631578d37b4650ac233fdc6097d3d74"
   },
   {
    "path": "data/sessions.json",

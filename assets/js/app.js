@@ -203,7 +203,7 @@ async function tasksView(arg) {
       '<h2>Goals</h2>' + goalTable(gs);
     sortable(); return;
   }
-  view().innerHTML = head('Tasks', 'Exactly what was measured', `<a href="#catalog">The Workload Catalog</a> holds every task as a runnable, checked definition with its measurements; this page is the suite exactly as the campaign ran it. HotGoals ${esc(ver?.suite)} (fingerprint <code>${esc(ver?.fingerprint)}</code>): ${T.length} tasks with their catalog prompts, tools and success rules (the questions as written in the catalog; the prompts and answers of individual executions are not released). Numbers are comparable only within one fingerprint.`) +
+  view().innerHTML = head('Tasks', 'Exactly what was measured', `<a href="#catalog">The Workload Catalog</a> distinguishes runnable, automatically checked and historical workloads, with their measurements; this page is the suite exactly as the campaign ran it. HotGoals ${esc(ver?.suite)} (fingerprint <code>${esc(ver?.fingerprint)}</code>): ${T.length} tasks with their catalog prompts, tools and success rules (the questions as written in the catalog; the prompts and answers of individual executions are not released). Numbers are comparable only within one fingerprint.`) +
     `<div class="controls"><label>Search<input id="q" placeholder="task, type, prompt…" size="34"></label></div><div id="out"></div>`;
   const render = () => { const q = $('q').value.toLowerCase();
     const rows = T.filter(t => JSON.stringify(t).toLowerCase().includes(q));
@@ -309,7 +309,7 @@ function trust() {
 async function science() {
   const C = S.consts, a = t => fmt(af(t), 2);
   view().innerHTML = head('Science', 'From a temperature curve to a number', 'The arithmetic behind every view, in the order you need it. Every formula here is the one behind every number on this site.') +
-    `<div class="lessons"><div class="panel toc"><b>Contents</b>${['af', 'teg', 'tesg', 'trap', 'sig', 'r', 'tau', 'taylor', 'limits'].map(k => `<a href="#science" data-j="${k}">${{ af: '1. Wear speeds up with temperature', teg: '2. Exposure of one goal (TEG)', tesg: '3. Per successful goal (TESG)', trap: '4. Adding up between samples', sig: '5. The thermal signature', r: '6. Heat follows power (R)', tau: '7. How fast it cools', taylor: '8. Exposure and energy, to second order', limits: '9. What this does not claim' }[k]}</a>`).join('')}</div><div>
+    `<div class="lessons"><div class="panel toc"><b>Contents</b>${['af', 'teg', 'tesg', 'trap', 'sig', 'r', 'tau', 'taylor', 'limits'].map(k => `<a href="#science" data-j="${k}">${{ af: '1. Why temperature weighted time matters', teg: '2. Exposure of one goal (TEG)', tesg: '3. Per successful goal (TESG)', trap: '4. Adding up between samples', sig: '5. The thermal signature', r: '6. Heat follows power (R)', tau: '7. How fast it cools', taylor: '8. Exposure and energy, to second order', limits: '9. What this does not claim' }[k]}</a>`).join('')}</div><div>
     <section id="s-af" class="panel"><h2>1. Weighting time by temperature</h2><p>Several aging mechanisms in chips accelerate with temperature following the Arrhenius law, so exposure weights each second by an Arrhenius factor; the weighting is a benchmark convention for comparing stress, not an estimate of damage. The acceleration factor compares the rate at temperature T with the rate at a reference of ${C.t0_c} °C:</p><div class="math">AF(T) = exp[ (E<sub>a</sub>/k) · (1/T<sub>0</sub> − 1/T) ]</div><p>with T in kelvin, k = 8.617×10⁻⁵ eV/K, T₀ = ${C.t0_c} °C and activation energy E<sub>a</sub> = ${C.ea_ev} eV (results are also reported for 0.5 and 0.9 eV). Live values: AF(60 °C) = ${a(60)}, AF(70 °C) = ${a(70)}, AF(85 °C) = ${a(85)}, AF(90 °C) = ${a(90)}. A second at 90 °C counts as about ${a(90)} seconds at 50 °C.</p></section>
     <section id="s-teg" class="panel"><h2>2. Exposure of one goal (TEG)</h2><p>Thermal exposure measures temperature-weighted time relative to the machine’s idle baseline over the goal’s execution window W<sub>g</sub>. It is a stress indicator and does not estimate physical damage or remaining lifetime.</p><div class="math">TEG(g) = ∫<sub>W<sub>g</sub></sub> [ AF(T(t)) − AF(T<sub>b</sub>) ] dt</div><p>in equivalent seconds at ${C.t0_c} °C, with T the hottest sensor and T<sub>b</sub> the idle baseline of the machine and firmware state, the 25th percentile of its idle readings before measurement windows (${BASELINES()}); results from different firmware states are never pooled. A goal includes all its attempts, so failures are never free. The same integral over the ${C.recovery_window_s} s after the goal gives the recovery exposure, and over a whole session the session exposure.</p></section>
     <section id="s-tesg" class="panel"><h2>3. Per successful goal (TESG)</h2><div class="math">TESG(S) = Σ<sub>g∈S</sub> TEG(g) / (number of successful goals in S)</div><p>Failed goals add their exposure to the numerator and nothing to the denominator, in the same way that energy per successful goal counts energy. TESG is undefined when no goal in S succeeds.</p></section>
@@ -473,7 +473,7 @@ function charBanner(p, arg) {
   window.addEventListener('hashchange', () => { document.body.classList.remove('navopen'); b.setAttribute('aria-expanded', false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('navopen'); }); })();
 
-const ROUTES = { home, tasks: tasksView, task: tasksView, catalog: async a => (await import('./catalog.js')).catalogView(view(), a, { head, table, cards, sortable }), workload: async a => (await import('./catalog.js')).workloadView(view(), a, { head, table, cards, sortable }), leaderboard: async a => { const ch = a === 'characterisation' || a === 'earlier'; await cLeaderboard(ch ? 'earlier' : a, leaderboard); popBar('leaderboard', ch); }, row: a => rowView(decodeURIComponent(a)),
+const ROUTES = { home, tasks: tasksView, task: tasksView, catalog: async a => (await import('./catalog.js')).catalogView(view(), a, { head, table, cards, sortable }), scale: async () => (await import('./scale.js')).scaleView(view(), { head, table, cards, sortable }), workload: async a => (await import('./catalog.js')).workloadView(view(), a, { head, table, cards, sortable }), leaderboard: async a => { const ch = a === 'characterisation' || a === 'earlier'; await cLeaderboard(ch ? 'earlier' : a, leaderboard); popBar('leaderboard', ch); }, row: a => rowView(decodeURIComponent(a)),
   compare: pop('compare', cCompare, compare), levers: a => go('compare/characterisation' + (a ? '/' + a : '')),
   goals: pop('goals', a => cGoals(a, '#goals/characterisation'), goals), egoals: () => go('goals/characterisation'), goal: async a => { if (!(await cGoal(a))) await goal(a); },
   signatures: pop('signatures', cSignatures, signatures), esignatures: a => go('signatures/characterisation' + (a ? '/' + a : '')), glossary: glossaryView, study: async () => { studyHub(); const el = document.createElement('section'); el.innerHTML = '<h2>Findings from the characterization dataset</h2>'; const box = document.createElement('div'); el.append(box); view().append(el); await earlierHome(box); }, retries, heatmap, schedules, physics,
@@ -497,9 +497,12 @@ async function route() {
   const full = location.hash.slice(1) || 'home';
   document.querySelectorAll('nav a').forEach(a => a.toggleAttribute('aria-current', a.hash === '#' + full || (!document.querySelector(`nav a[href="#${CSS.escape(full)}"]`) && a.hash === '#' + (NAV_OF[p] || p))));
   document.body.dataset.route = ROUTES[p] ? p : 'home';
+  // a page that reads large files (a replay, a trace) says so after a short wait instead of looking frozen
+  const slow = setTimeout(() => { if (my === routeSeq && routeDone !== my) { const v = view(); if (v && !v.querySelector('.hg-loading')) v.insertAdjacentHTML('afterbegin', '<p class="status hg-loading" role="status">Loading. Pages with large recordings take a few seconds…</p>'); } }, 600);
   try { await (ROUTES[p] || home)(arg); } catch (e) { if (my !== routeSeq) return; console.error(e); view().innerHTML = head('Error', 'Something went wrong', esc(e.message)); }
   if (my !== routeSeq) { if (routeDone === routeSeq) route(); return; }   // stale: redraw the current route if it already finished
   routeDone = my;
+  clearTimeout(slow); view().querySelectorAll('.hg-loading').forEach(x => x.remove());
   // any table not already in a scrolling box gets one, so a wide table never widens the page
   view().querySelectorAll('table').forEach(t => { if (t.closest('.scroll,.scroll-x,.hg-svg')) return; const w = document.createElement('div'); w.className = 'scroll-x'; t.before(w); w.appendChild(t); });
   addDownloads(view(), p);
@@ -509,7 +512,9 @@ async function route() {
   reveal(view()); scrollTo({ top: 0 });
 }
 function themeButton() { $('theme').textContent = document.documentElement.classList.contains('light') ? '☀ Dawn' : '☾ Night'; }
-$('theme').onclick = () => { const l = document.documentElement.classList.toggle('light'); try { localStorage.theme = l ? 'light' : 'dark'; } catch (e) { } themeButton(); };
+$('theme').onclick = () => { const l = document.documentElement.classList.toggle('light'); try { localStorage.theme = l ? 'light' : 'dark'; } catch (e) { } themeButton();
+  // embedded thermal pages (same origin) follow at once, without a reload
+  document.querySelectorAll('iframe').forEach(f => { try { const d = f.contentDocument; if (d?.documentElement) { d.documentElement.classList.toggle('light', l); const b = d.querySelector('.th-theme'); if (b) b.textContent = l ? '\u2600 Dawn' : '\u263e Night'; } } catch (e) { } }); };
 themeButton();
 function machineSelect() {
   const ids = Object.keys(S.machines); if (ids.length < 2) return;

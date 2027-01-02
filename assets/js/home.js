@@ -20,7 +20,7 @@ const FINDINGS = () => [
     text: `Of ${f(K('thrSilentAgN'), 0)} agentic executions that stayed below 85 °C, ${f(K('thrSilentAgCycPosN'), 0)} exhibited measurable thermal cycling.`, href: '#signatures', link: 'Inspect thermal signatures' },
 ].filter(Boolean);
 const PARTS = [
-  ['Benchmark', 'Workload catalog', 'Download, run and check the same tasks, with their measurements', '#catalog'],
+  ['Benchmark', 'Workload catalog', 'Explore task definitions, verification rules and measured executions', '#catalog'],
   ['Measurement', 'Six observation levels', 'From a whole session down to one model call', '#observe'],
   ['Accounting', 'HeatSpan', 'Continuous exposure and cycling, reconciled across goals', '#boundaries'],
   ['Data', 'Traces and replays', 'Downloadable records with checksums', '#data'],
@@ -105,7 +105,7 @@ export async function homePage(view) {
       <h1>How much AI work can a machine sustain under thermal limits?</h1>
       <p>Compare successful goals per hour, thermal exposure and cycling. Failed work counts toward each success. Continuous traces reveal what happens between goals.</p>
       <div class="h5-btns"><a class="h5-b primary" href="#leaderboard">Compare models</a><a class="h5-b" href="#replay">Replay a session</a><a class="h5-link" href="#verify">Verify a result →</a></div>
-      ${nums[0] ? `<a class="h5-disc" href="${nums[0].href}"><b>${esc(nums[0].big)}</b> ${K('absCycSessN') != null ? `Counting goals separately missed ${esc(nums[0].big)} of cycling at the median across ${f(K('absCycSessN'), 0)} sessions.` : esc(nums[0].text)}</a>` : ''}
+      ${nums[0] ? `<a class="h5-disc" href="${nums[0].href}"><b>${esc(nums[0].big)}</b> ${K('absCycSessN') != null ? `median cycling missed when goals were counted separately, across ${f(K('absCycSessN'), 0)} sessions. Open the cycle inspector →` : esc(nums[0].text)}</a>` : ''}
     </div>
     <figure class="h5-fig">
       <div class="h5-stage" id="h5stage"><canvas id="h5c" class="h5-flat" aria-hidden="true"></canvas><div class="h5-3d"><div id="terrain"></div></div>
@@ -118,7 +118,7 @@ export async function homePage(view) {
   <section class="h5-cross panel" id="h5cross" aria-label="the hottest session as a cross section"></section>
   <section class="h5-machines" id="h5machines" aria-label="machines"></section>
   <section class="h5-parts"><h2>An open benchmark for thermal sustainability</h2><div>${PARTS.map(([k, t, d, h]) => `<a href="${h}"><small>${k}</small><b>${t}</b><span>${d}</span></a>`).join('')}</div></section>
-  <p class="h5-status">${[m.release ? `Release ${esc(m.release)}` : null, `${C.goals.length} campaign goals · ${sessions} sessions · ${cfgs.size} ranked configurations${stopped ? ` · ${stopped} interrupted configuration${stopped > 1 ? 's' : ''}` : ''}`, m.heatspan_version ? `HeatSpan ${esc(m.heatspan_version)}` : null, par?.pass ? 'paper parity passed' : null].filter(Boolean).join(' · ')} · <a href="#verify">verify the files</a> · <a href="#run">run it on your machine</a> · <a href="#contribute">contribute a result</a></p>`;
+  <p class="h5-status">${[m.release ? `Release ${esc(m.release)}` : null, `${C.goals.length} campaign goals · ${sessions} sessions · ${cfgs.size} ranked configurations${stopped ? ` · ${stopped} interrupted configuration${stopped > 1 ? 's' : ''}` : ''}`, m.heatspan_version ? `HeatSpan ${esc(m.heatspan_version)}` : null, par?.pass ? 'paper parity passed' : null].filter(Boolean).join(' · ')} · <a href="#verify">verify the files</a> · <a href="#run">execute the work yourself</a> · <a href="#contribute">contribute a result</a></p>`;
   machinesRow($('h5machines')).catch(e => console.error(e));
   const stage = $('h5stage'), c = $('h5c');
   if (L && c) { const draw = () => { if (c.isConnected) ridges(c, L); }; draw(); new ResizeObserver(draw).observe(c); crossSection($('h5cross'), L).catch(e => console.error(e)); }

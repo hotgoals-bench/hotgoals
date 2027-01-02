@@ -1,0 +1,32 @@
+suite: common
+version: 1
+purpose: 'Controlled comparison of the heat of successful work: 16 short tasks that the campaign models mostly solve.
+  It does not rank model ability.'
+workflows:
+- single_call
+- agent
+rounds_at_least: 3
+idle_minutes: 10
+rest:
+  seconds: 30
+  at_most_c: 65
+  held_s: 30
+  limit_s: 900
+minutes_at_least: 0
+tasks:
+- bug_fixing@1
+- code_fibonacci@1
+- code_sorting@1
+- commonsense_reasoning@1
+- debug_python_logic@1
+- entity_extraction@1
+- factual_qa@1
+- geography_qa@1
+- gsm8k_basic@1
+- gsm8k_multi_step@1
+- logical_reasoning@1
+- science_qa@1
+- sentiment_analysis@1
+- t3_debug_simple@1
+- t3_reasoning_hard@1
+- topic_classification@1

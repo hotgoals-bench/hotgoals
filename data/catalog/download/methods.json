@@ -1,0 +1,25 @@
+{
+ "schema": "hgwc-methods/1",
+ "placeholders": "{task}: the question; {wrapped_task}: the filled wrapper; {tools}: names joined by comma and space; {results}: JSON list of pairs [step, result object with step, type, result, time_ms]",
+ "single-call-1": {
+  "message": "{task}",
+  "temperature": 0.7
+ },
+ "campaign-agent-1": {
+  "wrapper": "\n\nTask: {task}\n\nPlease provide a complete and thorough answer.\n\n\nTo solve this effectively, break it down into steps.\nYou can use tools like calculator or web search if needed.\n",
+  "planning": "\n        Break this task into steps. Return JSON with \"steps\" array.\n        Each step: {\"description\": str, \"type\": \"tool/llm\", \n                   \"tool\": name if tool, \"args\": {} if tool,\n                   \"prompt\": str if llm}\n        Task: {wrapped_task}\n        Tools: {tools}\n        Example: {\"steps\": [{\"description\": \"Calculate\", \"type\": \"tool\", \n                             \"tool\": \"calculator\", \"args\": {\"expression\": \"2+2\"}}]}\n        ",
+  "synthesis": "Task: {wrapped_task}\nResults: {results}\nFinal answer:",
+  "temperature": {
+   "planning": 0.0,
+   "steps": 0.7,
+   "synthesis": 0.7
+  },
+  "max_steps": null
+ },
+ "function-calling-1": {
+  "system": "You are an assistant that completes the user's requests by calling the provided functions. Call functions when an action is needed; reply in plain text when the request is done.",
+  "temperature": 0.0,
+  "seed": 0,
+  "max_model_calls": 40
+ }
+}

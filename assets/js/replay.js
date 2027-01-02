@@ -166,7 +166,7 @@ export async function replayView(arg) {
   v.innerHTML = `<div class="eyebrow">Replay</div><h1>Play a recording back</h1><p class="lead">The hottest-sensor trace advances with the cursor; goals, attempts, model calls (prefill and decode), tools, rests and guard stops run above it; package power below. Counters accumulate as it plays and rainflow cycles appear the moment they close. Keyboard: space, arrows, 1 to 4 for speed.</p>
     <div class="controls">${sel('rl', 'Level', { session: 'Session', goal: 'Goal', attempt: 'Attempt', run: 'Model run', call: 'Model call' }, level)}${sel('rs', 'Session', Object.fromEntries(C.sessions.map(s => [s.session, `${s.session} · r${s.round} · ${s.model} ${s.precision} · ${s.suite}`])), sid)}<label>Window<select id="rw"></select></label></div>
     <div class="chips">${(C.figs.fig1_pair || []).every(g => C.byId.has(g)) ? '<a href="#replay/fig1"><button>Same energy, different heat</button></a> ' : ''}<a href="#replay/fig2"><button>Three pause schedules</button></a> <a href="#replay/rounds/${gid || ''}"><button>Same goal in three rounds</button></a></div>
-    <div class="hg-rp" id="rp"><p class="status">Loading…</p></div>
+    <div class="hg-rp" id="rp"><p class="status" role="status">Loading the recording. A long session takes a few seconds…</p></div>
     <section class="panel rpacc" id="rpacc" aria-label="accounting boundary"></section>
     <section class="tg3d" aria-label="the session in 3D"><h2>The same session in 3D</h2><p class="status" id="tg3dcap"></p><div id="tg3d"></div></section>`;
   if ($('rpacc')) $('rpacc').dataset.mode = bmode;
