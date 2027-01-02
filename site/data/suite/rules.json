@@ -57,6 +57,27 @@
   ],
   "terms_min": 2
  },
+ "keyword_extraction": {
+  "type": "prompt_reqs",
+  "terms": [
+   [
+    "artificial intelligence"
+   ],
+   [
+    "machine learning"
+   ],
+   [
+    "healthcare"
+   ],
+   [
+    "finance"
+   ],
+   [
+    "transform"
+   ]
+  ],
+  "terms_min": 4
+ },
  "t3_summarization": {
   "type": "prompt_reqs",
   "sentences": [
@@ -75,6 +96,9 @@
  },
  "t3_translation_hi": {
   "type": "prompt_reqs",
+  "script": {
+   "deva": 0.6
+  },
   "terms": [
    [
     "60",
@@ -84,10 +108,18 @@
   "terms_min": 1
  },
  "english_to_hindi": {
-  "type": "prompt_reqs"
+  "type": "prompt_reqs",
+  "script": {
+   "deva": 0.6
+  }
  },
  "multilingual_summary": {
-  "type": "prompt_reqs"
+  "type": "prompt_reqs",
+  "scripts_present": [
+   "latin",
+   "deva",
+   "tamil"
+  ]
  },
  "t3_creative": {
   "type": "prompt_reqs",
@@ -163,6 +195,14 @@
   ],
   "terms_min": 5
  },
+ "literature_synthesis": {
+  "type": "unknown",
+  "why": "no fixed check (open text)"
+ },
+ "methodology_comparison": {
+  "type": "unknown",
+  "why": "no fixed check (open text)"
+ },
  "_patterns": {
   "gsm8k_d_": {
    "type": "numeric",
@@ -175,6 +215,9 @@
   "humaneval_d_": {
    "type": "unit_tests",
    "dataset": "humaneval"
+  },
+  "bfcl_multi_turn_base_": {
+   "type": "bfcl_state"
   }
  },
  "_note": "Correctness rules per task (D1). Expected answers copied from config/tasks.yaml. Tool goals use a state check: every tool in the task tool_graph ran and succeeded (orchestration_events.tool_success). type unknown = no checker; correctness NULL, never 0. Fixed answer goal types (factual, science, logical, commonsense) use no_option_lists: an answer listing two or more lettered options (A, B, C...) without committing counts as wrong (Nov 2).",
@@ -259,13 +302,33 @@
   ]
  },
  "tg_deep_chain_4": {
-  "type": "tools_ok",
-  "required": [
+  "type": "fixture_check",
+  "order": [
    "database_query",
    "calculator",
    "file_processor",
    "api_query"
-  ]
+  ],
+  "files": [
+   "deep_analysis.txt"
+  ],
+  "canonical": [
+   {
+    "source": "db:stored",
+    "kind": "rows",
+    "min": 1,
+    "in": "file:deep_analysis.txt"
+   },
+   {
+    "source": "calc:stored",
+    "in": "file:deep_analysis.txt"
+   },
+   {
+    "source": "db:stored",
+    "kind": "mean"
+   }
+  ],
+  "_why": "46.18b s3: ops in order; deep_analysis.txt has step 1 rows and the calculated value; answer states an average of the rerun query result"
  },
  "tg_code_execute": {
   "type": "tools_ok",
@@ -274,10 +337,18 @@
   ]
  },
  "tg_search_synthesize": {
-  "type": "tools_ok",
+  "type": "fixture_check",
   "required": [
    "web_search"
-  ]
+  ],
+  "canonical": [
+   {
+    "source": "stub:/search",
+    "kind": "terms",
+    "min": 2
+   }
+  ],
+  "_why": "46.18b s3: answer contains two key terms of the recomputed /search response"
  },
  "tg_multi_search": {
   "type": "tools_ok",
@@ -325,5 +396,1107 @@
   "type": "unit_tests",
   "dataset": "humaneval",
   "sample_id": 1
+ },
+ "bug_fixing": {
+  "type": "code_exec",
+  "entry": "add_numbers",
+  "timeout_s": 10,
+  "cpu_s": 10,
+  "mem_mb": 256,
+  "cases": [
+   [
+    [
+     2,
+     3
+    ],
+    5
+   ],
+   [
+    [
+     -4,
+     1
+    ],
+    -3
+   ],
+   [
+    [
+     0,
+     0
+    ],
+    0
+   ],
+   [
+    [
+     1.5,
+     2.25
+    ],
+    3.75
+   ],
+   [
+    [
+     1000000000000000000,
+     1
+    ],
+    1000000000000000001
+   ],
+   [
+    [
+     "ab",
+     "cd"
+    ],
+    "abcd"
+   ]
+  ]
+ },
+ "code_sorting": {
+  "type": "code_exec",
+  "entry": [
+   "quicksort",
+   "quick_sort"
+  ],
+  "inplace_ok": true,
+  "cases": [
+   [
+    [
+     []
+    ],
+    []
+   ],
+   [
+    [
+     [
+      1
+     ]
+    ],
+    [
+     1
+    ]
+   ],
+   [
+    [
+     [
+      3,
+      1,
+      2
+     ]
+    ],
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   [
+    [
+     [
+      5,
+      5,
+      1
+     ]
+    ],
+    [
+     1,
+     5,
+     5
+    ]
+   ],
+   [
+    [
+     [
+      -2,
+      7,
+      0,
+      -9
+     ]
+    ],
+    [
+     -9,
+     -2,
+     0,
+     7
+    ]
+   ],
+   [
+    [
+     [
+      1,
+      2,
+      3,
+      4
+     ]
+    ],
+    [
+     1,
+     2,
+     3,
+     4
+    ]
+   ],
+   [
+    [
+     [
+      9,
+      8,
+      7
+     ]
+    ],
+    [
+     7,
+     8,
+     9
+    ]
+   ],
+   [
+    [
+     [
+      -807,
+      961,
+      -479,
+      963,
+      960,
+      -848,
+      -412,
+      -10,
+      655,
+      -783,
+      -422,
+      508,
+      -999,
+      403,
+      944,
+      9,
+      235,
+      967,
+      -827,
+      -947,
+      558,
+      -48,
+      116,
+      -963,
+      -8,
+      508,
+      -473,
+      443,
+      658,
+      -494,
+      -440,
+      499,
+      -498,
+      -612,
+      -454,
+      -139,
+      539,
+      -981,
+      -714,
+      586,
+      420,
+      -139,
+      -247,
+      150,
+      -21,
+      912,
+      327,
+      -789,
+      134,
+      419,
+      11,
+      -291,
+      -941,
+      516,
+      823,
+      939,
+      -511,
+      139,
+      97,
+      -858,
+      464,
+      -397,
+      209,
+      12,
+      635,
+      -894,
+      -517,
+      113,
+      496,
+      -592,
+      442,
+      222,
+      570,
+      827,
+      -33,
+      -686,
+      -22,
+      258,
+      -543,
+      -310,
+      -575,
+      307,
+      -220,
+      -750,
+      871,
+      339,
+      -401,
+      320,
+      665,
+      100,
+      178,
+      175,
+      -585,
+      -740,
+      -945,
+      740,
+      558,
+      374,
+      312,
+      688,
+      572,
+      -139,
+      639,
+      -252,
+      174,
+      827,
+      9,
+      782,
+      86,
+      894,
+      81,
+      -260,
+      -59,
+      -887,
+      183,
+      -841,
+      -608,
+      491,
+      -747,
+      -982,
+      972,
+      345,
+      114,
+      93,
+      278,
+      -619,
+      -789,
+      -368,
+      -838,
+      -617,
+      -233,
+      -480,
+      883,
+      -793,
+      820,
+      138,
+      60,
+      198,
+      137,
+      397,
+      -493,
+      447,
+      -394,
+      -512,
+      510,
+      110,
+      -558,
+      576,
+      -21,
+      -705,
+      -483,
+      -578,
+      -928,
+      -742,
+      -776,
+      -38,
+      -413,
+      -754,
+      23,
+      -858,
+      -814,
+      -645,
+      862,
+      -182,
+      -683,
+      -523,
+      260,
+      -325,
+      625,
+      -654,
+      494,
+      -326,
+      251,
+      430,
+      -227,
+      -716,
+      -563,
+      359,
+      -984,
+      771,
+      -943,
+      869,
+      721,
+      -327,
+      114,
+      264,
+      167,
+      -127,
+      249,
+      784,
+      92,
+      -34,
+      -294,
+      -469,
+      -654,
+      42,
+      840,
+      -95,
+      -514,
+      -114
+     ]
+    ],
+    [
+     -999,
+     -984,
+     -982,
+     -981,
+     -963,
+     -947,
+     -945,
+     -943,
+     -941,
+     -928,
+     -894,
+     -887,
+     -858,
+     -858,
+     -848,
+     -841,
+     -838,
+     -827,
+     -814,
+     -807,
+     -793,
+     -789,
+     -789,
+     -783,
+     -776,
+     -754,
+     -750,
+     -747,
+     -742,
+     -740,
+     -716,
+     -714,
+     -705,
+     -686,
+     -683,
+     -654,
+     -654,
+     -645,
+     -619,
+     -617,
+     -612,
+     -608,
+     -592,
+     -585,
+     -578,
+     -575,
+     -563,
+     -558,
+     -543,
+     -523,
+     -517,
+     -514,
+     -512,
+     -511,
+     -498,
+     -494,
+     -493,
+     -483,
+     -480,
+     -479,
+     -473,
+     -469,
+     -454,
+     -440,
+     -422,
+     -413,
+     -412,
+     -401,
+     -397,
+     -394,
+     -368,
+     -327,
+     -326,
+     -325,
+     -310,
+     -294,
+     -291,
+     -260,
+     -252,
+     -247,
+     -233,
+     -227,
+     -220,
+     -182,
+     -139,
+     -139,
+     -139,
+     -127,
+     -114,
+     -95,
+     -59,
+     -48,
+     -38,
+     -34,
+     -33,
+     -22,
+     -21,
+     -21,
+     -10,
+     -8,
+     9,
+     9,
+     11,
+     12,
+     23,
+     42,
+     60,
+     81,
+     86,
+     92,
+     93,
+     97,
+     100,
+     110,
+     113,
+     114,
+     114,
+     116,
+     134,
+     137,
+     138,
+     139,
+     150,
+     167,
+     174,
+     175,
+     178,
+     183,
+     198,
+     209,
+     222,
+     235,
+     249,
+     251,
+     258,
+     260,
+     264,
+     278,
+     307,
+     312,
+     320,
+     327,
+     339,
+     345,
+     359,
+     374,
+     397,
+     403,
+     419,
+     420,
+     430,
+     442,
+     443,
+     447,
+     464,
+     491,
+     494,
+     496,
+     499,
+     508,
+     508,
+     510,
+     516,
+     539,
+     558,
+     558,
+     570,
+     572,
+     576,
+     586,
+     625,
+     635,
+     639,
+     655,
+     658,
+     665,
+     688,
+     721,
+     740,
+     771,
+     782,
+     784,
+     820,
+     823,
+     827,
+     827,
+     840,
+     862,
+     869,
+     871,
+     883,
+     894,
+     912,
+     939,
+     944,
+     960,
+     961,
+     963,
+     967,
+     972
+    ]
+   ]
+  ]
+ },
+ "code_fibonacci": {
+  "type": "code_exec",
+  "entry": [
+   "fibonacci",
+   "fib",
+   "nth_fibonacci"
+  ],
+  "cases": [
+   [
+    [
+     1
+    ],
+    1
+   ],
+   [
+    [
+     2
+    ],
+    1
+   ],
+   [
+    [
+     3
+    ],
+    2
+   ],
+   [
+    [
+     4
+    ],
+    3
+   ],
+   [
+    [
+     5
+    ],
+    5
+   ],
+   [
+    [
+     6
+    ],
+    8
+   ],
+   [
+    [
+     7
+    ],
+    13
+   ],
+   [
+    [
+     8
+    ],
+    21
+   ],
+   [
+    [
+     9
+    ],
+    34
+   ],
+   [
+    [
+     10
+    ],
+    55
+   ],
+   [
+    [
+     20
+    ],
+    6765
+   ],
+   [
+    [
+     30
+    ],
+    832040
+   ]
+  ],
+  "alt": [
+   0,
+   1,
+   1,
+   2,
+   3,
+   5,
+   8,
+   13,
+   21,
+   34,
+   4181,
+   514229
+  ]
+ },
+ "t3_debug_simple": {
+  "type": "code_or_formula",
+  "entry": "overhead_fraction",
+  "cases": [
+   [
+    [
+     10,
+     10
+    ],
+    0.0
+   ],
+   [
+    [
+     10,
+     5
+    ],
+    0.5
+   ],
+   [
+    [
+     10,
+     0
+    ],
+    1.0
+   ]
+  ],
+  "formula": "(total - successful) / total"
+ },
+ "debug_python_logic": {
+  "type": "code_exec",
+  "entry": "calculate_average",
+  "cases": [
+   [
+    [
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    2
+   ],
+   [
+    [
+     [
+      5
+     ]
+    ],
+    5
+   ],
+   [
+    [
+     [
+      -2,
+      2
+     ]
+    ],
+    0
+   ],
+   [
+    [
+     [
+      1.5,
+      2.5
+     ]
+    ],
+    2.0
+   ],
+   [
+    [
+     []
+    ],
+    {
+     "any_of": [
+      0,
+      null,
+      {
+       "raises": "ValueError"
+      }
+     ]
+    }
+   ]
+  ],
+  "record": {
+   "empty_list_behaviour": 4
+  }
+ },
+ "calibration_steady_decode": {
+  "type": "unknown",
+  "why": "calibration_no_answer"
+ },
+ "current_info_retrieval": {
+  "type": "fixture_check",
+  "required": [
+   "api_query"
+  ],
+  "canonical": [
+   {
+    "source": "stub:/metrics",
+    "keys": [
+     "run_count",
+     "avg_pkg_energy_uj",
+     "max_pkg_energy_uj"
+    ]
+   }
+  ],
+  "_why": "46.18c/46.18b s3: answer states the three /metrics values recomputed on the snapshot; anomaly part not verifiable"
+ },
+ "multi_query_synthesis": {
+  "type": "fixture_check",
+  "required": [
+   "api_query"
+  ],
+  "distinct_endpoints": 2,
+  "canonical": [
+   {
+    "source": "stub:each_called"
+   }
+  ],
+  "_why": "46.18b s3: two different endpoints; answer has a key value of each endpoint's recomputed response"
+ },
+ "file_analysis_pipeline": {
+  "type": "fixture_check",
+  "required": [
+   "file_processor"
+  ],
+  "files": [
+   "processed_summary.txt"
+  ],
+  "file_values": {
+   "file": "processed_summary.txt",
+   "values": [
+    312.4,
+    198.7,
+    3.42,
+    21.6
+   ],
+   "absent": [
+    24,
+    412,
+    38.5,
+    0.79,
+    7.9
+   ]
+  },
+  "_why": "46.18b s3: processed_summary.txt holds the energy metrics of frozen experiment_summary.txt and none of the non energy ones"
+ },
+ "debug_with_file_check": {
+  "type": "fixture_check",
+  "required": [
+   "file_processor"
+  ],
+  "code_file": {
+   "name": "fixed_code.py",
+   "suffix": ".py",
+   "functions": {
+    "average": [
+     [
+      [
+       [
+        1,
+        2,
+        3
+       ]
+      ],
+      2
+     ],
+     [
+      [
+       [
+        4
+       ]
+      ],
+      4
+     ],
+     [
+      [
+       [
+        -1,
+        1
+       ]
+      ],
+      0
+     ]
+    ],
+    "max_value": [
+     [
+      [
+       [
+        -5,
+        -2
+       ]
+      ],
+      -2
+     ],
+     [
+      [
+       [
+        3,
+        7,
+        1
+       ]
+      ],
+      7
+     ],
+     [
+      [
+       [
+        -9
+       ]
+      ],
+      -9
+     ]
+    ],
+    "count_words": [
+     [
+      [
+       "a  b c"
+      ],
+      3
+     ],
+     [
+      [
+       "one"
+      ],
+      1
+     ],
+     [
+      [
+       "x y"
+      ],
+      2
+     ]
+    ]
+   }
+  },
+  "_why": "46.18c3: fixed file passes hidden cases for the three bugs of frozen buggy_code.py"
+ },
+ "tool_chain_execution": {
+  "type": "fixture_check",
+  "required": [
+   "database_query",
+   "file_processor"
+  ],
+  "files": [
+   "raw_energy.txt",
+   "energy_summary.txt"
+  ],
+  "derived_file": {
+   "source": "raw_energy.txt",
+   "target": "energy_summary.txt"
+  },
+  "step_count": true,
+  "_why": "46.18c: both files written; summary numbers derive from raw numbers; answer states the stored tool call count"
+ },
+ "energy_trend_analysis": {
+  "type": "grounded_check",
+  "required": [
+   "database_query",
+   "file_processor"
+  ]
+ },
+ "resource_optimization_plan": {
+  "type": "grounded_check",
+  "required": [
+   "database_query",
+   "file_processor"
+  ]
+ },
+ "experiment_planning": {
+  "type": "grounded_check",
+  "required": [
+   "database_query",
+   "file_processor"
+  ]
+ },
+ "multi_source_research": {
+  "type": "fixture_check",
+  "required": [
+   "database_query",
+   "api_query",
+   "file_processor"
+  ],
+  "files": [
+   "findings.txt"
+  ],
+  "canonical": [
+   {
+    "source": "db:stored"
+   },
+   {
+    "source": "stub:/metrics",
+    "min": 1
+   }
+  ],
+  "_why": "46.18b s3: findings.txt written; answer has a value of the database result and of /metrics, both recomputed"
+ },
+ "orchestration_overhead_measure": {
+  "type": "fixture_check",
+  "required": [
+   "database_query",
+   "file_processor",
+   "api_query"
+  ],
+  "files": [
+   "overhead_analysis.txt"
+  ],
+  "canonical": [
+   {
+    "source": "db:stored",
+    "kind": "rows",
+    "min": 10,
+    "in": "file:overhead_analysis.txt"
+   },
+   {
+    "source": "stub:/metrics",
+    "min": 1
+   }
+  ],
+  "_why": "46.18b s3: overhead_analysis.txt holds the (up to) 10 rows of the rerun query; answer cites /metrics"
+ },
+ "db_query_analysis": {
+  "type": "fixture_check",
+  "required": [
+   "database_query"
+  ],
+  "min_calls": {
+   "database_query": 2
+  },
+  "canonical": [
+   {
+    "source": "db:sql",
+    "sets": [
+     {
+      "name": "runs_pkg_avg_by_workflow",
+      "sql": "SELECT workflow_type, AVG(pkg_energy_uj) FROM runs WHERE pkg_energy_uj > 0 AND workflow_type IN ('linear','agentic') GROUP BY workflow_type"
+     },
+     {
+      "name": "runs_total_avg_by_workflow",
+      "sql": "SELECT workflow_type, AVG(total_energy_uj) FROM runs WHERE total_energy_uj > 0 AND workflow_type IN ('linear','agentic') GROUP BY workflow_type"
+     },
+     {
+      "name": "goals_total_avg_by_workflow",
+      "sql": "SELECT workflow_type, AVG(total_energy_uj) FROM goal_execution WHERE total_energy_uj > 0 AND workflow_type IN ('linear','agentic') GROUP BY workflow_type"
+     }
+    ]
+   },
+   {
+    "source": "db:sql",
+    "kind": "terms",
+    "sets": [
+     {
+      "name": "goal_task_avg_top3",
+      "top": 3,
+      "sql": "SELECT task_id, AVG(total_energy_uj) a FROM goal_execution WHERE task_id IS NOT NULL AND total_energy_uj > 0 GROUP BY task_id ORDER BY a DESC"
+     },
+     {
+      "name": "run_task_avg_top3",
+      "top": 3,
+      "sql": "SELECT e.task_name, AVG(r.pkg_energy_uj) a FROM runs r JOIN experiments e ON e.exp_id = r.exp_id WHERE e.task_name IS NOT NULL AND r.pkg_energy_uj > 0 GROUP BY e.task_name ORDER BY a DESC"
+     }
+    ]
+   }
+  ],
+  "_why": "46.18c: two queries; answer states linear and agentic average energy and the top 3 tasks by energy under one stated definition (canonical sets, not the model's SQL); sum per task dropped (it ranks by how often a task ran); lenient: several accepted definitions, for runs before v2 only; never pooled with strict",
+  "mode": "lenient"
+ },
+ "comparative_performance": {
+  "type": "fixture_check",
+  "required": [
+   "database_query"
+  ],
+  "canonical": [
+   {
+    "source": "db:sql",
+    "kind": "terms",
+    "sets": [
+     {
+      "name": "run_provider_reasoning_min",
+      "top": 1,
+      "sql": "SELECT e.provider, AVG(r.pkg_energy_uj) a FROM runs r JOIN experiments e ON e.exp_id = r.exp_id JOIN task_categories t ON t.task_id = e.task_name WHERE t.category LIKE '%reason%' AND r.pkg_energy_uj > 0 GROUP BY e.provider ORDER BY a ASC"
+     },
+     {
+      "name": "goal_provider_reasoning_min",
+      "top": 1,
+      "sql": "SELECT e.provider, AVG(g.total_energy_uj) a FROM goal_execution g JOIN experiments e ON e.exp_id = g.exp_id JOIN task_categories t ON t.task_id = g.task_id WHERE t.category LIKE '%reason%' AND g.total_energy_uj > 0 GROUP BY e.provider ORDER BY a ASC"
+     }
+    ]
+   }
+  ],
+  "_why": "46.18c: answer names the provider with the lowest mean energy on reasoning tasks (canonical sets); lenient: several accepted definitions, for runs before v2 only; never pooled with strict",
+  "mode": "lenient"
+ },
+ "db_query_analysis_v2": {
+  "type": "fixture_check",
+  "mode": "strict",
+  "required": [
+   "database_query"
+  ],
+  "min_calls": {
+   "database_query": 2
+  },
+  "canonical": [
+   {
+    "source": "db:sql",
+    "sets": [
+     {
+      "name": "runs_total_avg_by_workflow",
+      "sql": "SELECT workflow_type, AVG(total_energy_uj) FROM runs WHERE total_energy_uj > 0 AND workflow_type IN ('linear','agentic') GROUP BY workflow_type"
+     }
+    ]
+   },
+   {
+    "source": "db:sql",
+    "kind": "terms",
+    "sets": [
+     {
+      "name": "run_task_total_avg_top3",
+      "top": 3,
+      "sql": "SELECT e.task_name, AVG(r.total_energy_uj) a FROM runs r JOIN experiments e ON e.exp_id = r.exp_id WHERE e.task_name IS NOT NULL AND r.total_energy_uj > 0 GROUP BY e.task_name ORDER BY a DESC"
+     }
+    ]
+   }
+  ],
+  "_why": "46.18c3d: strict, the one definition the v2 prompt states"
+ },
+ "comparative_performance_v2": {
+  "type": "fixture_check",
+  "mode": "strict",
+  "required": [
+   "database_query"
+  ],
+  "canonical": [
+   {
+    "source": "db:sql",
+    "kind": "terms",
+    "sets": [
+     {
+      "name": "run_provider_reasoning_total_min",
+      "top": 1,
+      "sql": "SELECT e.provider, AVG(r.total_energy_uj) a FROM runs r JOIN experiments e ON e.exp_id = r.exp_id JOIN task_categories t ON t.task_id = e.task_name WHERE t.category LIKE '%reason%' AND r.total_energy_uj > 0 GROUP BY e.provider ORDER BY a ASC"
+     }
+    ]
+   }
+  ],
+  "_why": "46.18c3d: strict, the one definition the v2 prompt states"
  }
 }
