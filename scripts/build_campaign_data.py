@@ -323,7 +323,11 @@ def leaderboard(g, cfg, hours=None, scope=None):
             h = heat_cohort(ga, cfg); hp = h.peak.dropna()
             row.update({"heat_only": True, "heat_goals_n": int(len(h)), "epg_j": per_submitted(h, "energy_j"),
                         "peak_p50": float(hp.median()) if len(hp) else None, "peak_p95": float(np.percentile(hp, 95)) if len(hp) else None,
-                        "above85_s": float(h.t85.sum()), "start_p50": float(h.start.median()) if h.start.notna().any() else None})
+                        "above85_s": float(h.t85.sum()), "start_p50": float(h.start.median()) if h.start.notna().any() else None,
+                        # exposure and cycling of the same goals (the heat analysis), mean per goal over those with readings
+                        "heat_teg_per_goal": float(h.teg.mean()) if h.teg.notna().any() else None,
+                        "heat_tcg_per_goal": float(h.tcg.mean()) if h.tcg.notna().any() else None,
+                        "heat_readings_n": int(h.teg.notna().sum())})
             for k2 in ("verified_n", "completed_n", "with_verdict_n", "scope_verified_n", "success_rate", "completion_rate", "epsg_j", "tesg", "tcsg",
                        "epcg_j", "tecg", "tccg", "tesg_runs", "tcsg_runs", "verified_per_h", "rounds_agree", "kendall_tau"):
                 row[k2] = None

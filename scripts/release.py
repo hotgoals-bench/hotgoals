@@ -16,8 +16,7 @@ The configuration lives outside the repository (it holds machine paths, which ne
   interrupted: /path/to/guard_stopped_goals.csv
   characterisation: /path/to/char_export        # the analysis export of the characterization studies (final method)
   catalog_categories: /path/to/catalog_categories.csv   # task categories for the page that explains the benchmark
-  workloads: /path/to/hotgoals-workloads         # the extracted workload package, for the Workload Catalog page
-  workloads_url: https://github.com/...          # optional: set only once the package repository is public (turns the download buttons on)
+  workloads: /path/to/hotgoals-catalog-1.0.0.tar.gz   # the released workload catalog, for the Workload Catalog page and its downloads
   headless_python: /path/to/venv/bin/python   # a Python with playwright, for the 2 theme check of every route
 
 Stops at the first failure. Publishing is automatic: a push to main runs the submissions workflow, which rebuilds the
@@ -89,8 +88,7 @@ def main():
     if cfg.get("catalog_categories"):
         run("task categories for the benchmark page", [py, "scripts/build_categories.py", "--csv", cfg["catalog_categories"], "--site", "site"], log)
     if cfg.get("workloads"):
-        run("workload catalog from the package (every file checked against its manifest)", [py, "scripts/build_catalog.py", "--package", cfg["workloads"], "--site", "site"]
-            + (["--url", cfg["workloads_url"]] if cfg.get("workloads_url") else []) + (["--ref", cfg["workloads_ref"]] if cfg.get("workloads_ref") else []), log)
+        run("workload catalog from the package (every file checked against its manifest)", [py, "scripts/build_catalog.py", "--package", cfg["workloads"], "--site", "site"], log)
     run("anonymity and gate check", [py, "scripts/check_release.py"] + (["--no-git"] if a.no_git else []), log)
     run("tests", [py, "-m", "pytest", "-q", "tests/test_site_static.py", "tests/test_reproduce.py", "tests/test_run_local.py", "tests/test_export_calls.py", "tests/test_validate_submission.py", "tests/test_characterisation.py", "tests/test_suite_fingerprint.py", "tests/test_catalog.py", "tests/test_categories.py"], log)
     if not a.skip_headless and cfg.get("headless_python"):

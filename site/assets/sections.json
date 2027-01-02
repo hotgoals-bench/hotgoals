@@ -67,7 +67,7 @@
      "route": "catalog",
      "title": "Workload catalog",
      "kind": "verifies",
-     "purpose": "Every task as a versioned definition: whether it can be run and checked, its measurements, and how to reproduce it."
+     "purpose": "The exact work behind the heat results: every task with its question, execution and answer rule, our measurements, and downloads to execute the same work yourself."
     },
     {
      "route": "tasks",
@@ -212,9 +212,15 @@
     },
     {
      "route": "run",
-     "title": "Run it on your machine",
+     "title": "Execute it yourself",
      "kind": "verifies",
-     "purpose": "Record your own AI workload with public tools and compare it with the leaderboard"
+     "purpose": "Execute the catalog work with your own tools, record temperature, compute with HeatSpan and place your goals beside the leaderboard"
+    },
+    {
+     "route": "scale",
+     "title": "How HotGoals scales",
+     "kind": "answers",
+     "purpose": "The instruments, how far each dimension has been taken, and the machine time a new configuration takes"
     },
     {
      "route": "learn",

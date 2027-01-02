@@ -27,7 +27,7 @@ def good(tmp_path_factory):
                 w.writerow([r["id"], "t-" + r["id"], "pass" if r["success"] == "1" else "fail", "tests", "unit tests passed, exit code 0 in tests.log"])
     (d / "info.json").write_text(json.dumps({"machine": {"name": "m", "accelerator": "GB10", "cpu": "arm", "memory_gb": 128, "cooling": "air", "os": "linux"},
         "software": {"engine": "vLLM", "engine_version": "x", "model": "Qwen3 4B", "precision": "FP8", "runner": "manual"},
-        "suite": {"name": "quick", "version": "1", "workflow": "agentic"}, "measurement": {"sensor": "hottest valid sensor", "sampling_s": 1.0}}))
+        "suite": {"name": "quick", "version": "1", "workflow": "agentic", "fingerprint": "example"}, "measurement": {"sensor": "hottest valid sensor", "sampling_s": 1.0}}))
     out = d / "bundle"
     reg = d / "suites.json"; reg.write_text(json.dumps(SUITES))      # the bundle tool validates too: give it the example suite
     p = subprocess.run([sys.executable, str(ROOT / "scripts/hotgoals_bundle.py"), "--out", str(out), "--info", str(d / "info.json"),
@@ -113,7 +113,7 @@ def test_invented_suite_and_tasks_are_refused(good, tmp_path):
     _verdicts(d, [[GOAL_IDS[0], "no_such_task", "pass", "me", "yes"]])
     r = V.validate(d, SUITES)
     assert r["label"] == "refused" and any("not a published suite" in x for x in r["reasons"])
-    r = V.validate(d, {**SUITES, "common agentic": {"workflow": "agentic", "tasks": ["a", "b"], "fingerprint": "f"}})
+    r = V.validate(d, {**SUITES, "common agentic": {"workflow": "agentic", "tasks": ["a", "b"], "fingerprint": "example"}})
     assert any("not in suite" in x for x in r["reasons"]) and any("missing" in x for x in r["reasons"])
     assert any("evidence must say" in x for x in r["reasons"])
 
@@ -145,3 +145,25 @@ def test_versioned_package_suite(good, tmp_path):
     assert not any("suite" in x or "tasks" in x for x in V.validate(d, reg)["reasons"])
     bare = {"quick agent": {"workflow": "agent", "tasks": TASKS, "fingerprint": "pkg"}}          # a version is part of the task
     assert any("tasks not in suite" in x for x in V.validate(d, bare)["reasons"])
+
+
+def test_fingerprint_is_required(good, tmp_path):
+    d = copy(good, tmp_path)
+    s = json.loads((d / "submission.json").read_text()); s["suite"].pop("fingerprint", None)
+    (d / "submission.json").write_text(json.dumps(s))
+    assert any("suite.fingerprint is missing" in x for x in V.validate(d, SUITES)["reasons"])
+
+
+def test_published_registries_and_the_documented_example():
+    """The real published suite lists: one name in both (common linear) stays as two entries told apart by fingerprint,
+    and the example in docs/SUBMISSION.md names a published suite with its fingerprint."""
+    camp, cat = ROOT / "site/data/campaign/suites.json", ROOT / "site/data/catalog/suites.json"
+    if not (camp.exists() and cat.exists()):
+        return
+    regs = V.load_suites()
+    both = set(json.loads(camp.read_text())) & set(json.loads(cat.read_text()))
+    assert all(len(regs[k]) == 2 and len({c["fingerprint"] for c in regs[k]}) == 2 for k in both)
+    doc = (ROOT / "docs/SUBMISSION.md").read_text()
+    ex = json.loads(doc.split("```json", 1)[1].split("```", 1)[0])
+    su = ex["suite"]
+    assert f"{su['name']} {su['workflow']}" in regs and su.get("fingerprint")

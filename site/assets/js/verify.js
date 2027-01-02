@@ -5,7 +5,7 @@ async function sha256(buf) { const h = await crypto.subtle.digest('SHA-256', buf
 
 export async function runVerification(root, ui) {
   root.innerHTML = ui.head('Verify', 'Recompute it yourself', 'This page reloads the released files, integrates the temperature traces again and tests the data against its own rules, in your browser and without sending anything. A red line is a finding and says exactly what failed.') +
-    `<p class="status">${S.consts?.export === 'final' ? `These checks run on the characterization dataset, final export${S.consts.export_date ? ` of ${esc(S.consts.export_date)}` : ''} (build check C1 in data/manifest.json).` : 'These checks run on the characterization dataset in its first export.'} The campaign files and their checksums are checked in <a href="#verify" onclick="document.getElementById('camp-check')?.scrollIntoView();return false">the campaign file check</a>.</p><div class="controls"><button class="primary" id="go">Run all checks</button><label>Goals to recompute from traces<select id="ns"><option value="100">100</option><option value="400" selected>400</option><option value="100000">all</option></select></label><button id="rep" disabled>Download report</button><span class="status" id="prog"></span></div><div id="sum"></div><div class="panel" id="list"></div>`;
+    `<p class="status">${S.consts?.export === 'final' ? `These checks run on the characterization dataset, final export${S.consts.export_date ? ` of ${esc(S.consts.export_date)}` : ''} (build check C1 in data/manifest.json).` : 'These checks run on the characterization dataset in its first export.'} The campaign files and their checksums are checked in <a href="#verify" onclick="document.getElementById('camp-check')?.scrollIntoView();return false">the campaign file check</a>.</p><div class="controls"><button class="primary" id="go">Run all checks</button><label>Goals to recompute from traces<select id="ns"><option value="100">100</option><option value="400" selected>400</option><option value="100000">all</option></select></label><label class="chk" title="also hash every trace file; slower"><input type="checkbox" id="vt"> hash the trace files too</label><button id="rep" disabled>Download report</button><span class="status" id="prog"></span></div><div id="sum"></div><div class="panel" id="list"></div>`;
   const list = root.querySelector('#list'), prog = root.querySelector('#prog'), report = [];
   const add = (status, title, detail, value = '') => { report.push({ status, title, detail, value }); list.insertAdjacentHTML('beforeend', `<div class="check"><div class="icon ${status}">${status === 'ok' ? '✔' : status === 'fail' ? '✘' : '●'}</div><div><b>${esc(title)}</b><br><small class="status">${detail}</small></div><div class="${status}"><b>${value}</b></div></div>`); };
   const go = async () => {
@@ -15,9 +15,11 @@ export async function runVerification(root, ui) {
       const man = await json('data/manifest.json', true), C = S.consts, K = S.kept;
       // 1 file integrity
       if (man?.files) {
-        const bad = []; const core = man.files.filter(f => !f.path.includes('/traces/'));
+        const withTraces = root.querySelector('#vt')?.checked, nTr = man.files.filter(f => f.path.includes('/traces/')).length;
+        const bad = []; const core = withTraces ? man.files : man.files.filter(f => !f.path.includes('/traces/'));
+        step(`Checking the SHA-256 of ${core.length} files, then recomputing the selected goals…`);
         for (const f of core) { const r = await fetch(f.path); if (!r.ok) { bad.push(f.path + ' missing'); continue; } if (await sha256(await r.arrayBuffer()) !== f.sha256) bad.push(f.path); }
-        add(bad.length ? 'fail' : 'ok', 'File integrity', `SHA-256 of every data file (traces sampled below) against manifest.json. ${bad.length ? 'Differs: ' + esc(bad.join(', ')) : 'All match.'}`, `${core.length - bad.length}/${core.length}`);
+        add(bad.length ? 'fail' : 'ok', 'File integrity', `SHA-256 against manifest.json of ${core.length} characterization files${withTraces ? ', traces included' : `; the ${nTr} trace files are checked by recomputing exposure from them below (tick "hash the trace files too" to hash them as well)`}. ${bad.length ? 'Differs: ' + esc(bad.join(', ')) : 'All match.'}`, `${core.length - bad.length}/${core.length}`);
       } else add('pending', 'File integrity', 'manifest.json not in this build; the release build adds it.', 'skipped');
 
       // 2 acceleration factor arithmetic
@@ -88,5 +90,5 @@ export async function runVerification(root, ui) {
     root.querySelector('#go').disabled = false;
   };
   root.querySelector('#go').onclick = go;
-  prog.textContent = 'Press Run all checks: about 400 traces are recomputed in your browser.';   // not started on page open: the page stays fast
+  prog.textContent = 'Press Run all checks: the files are hashed first, then the chosen number of goals is recomputed from their traces.';   // not started on page open: the page stays fast
 }

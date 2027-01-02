@@ -1,15 +1,51 @@
 {
- "package": "hotgoals-workloads",
- "version": "1.0.0rc4",
+ "package": "hotgoals-catalog",
+ "version": "1.0.0",
  "task_schema": "hgwc-task/2",
- "fingerprint": "4f07c56549f6b63ee6a742f1ff879ad0e3a49e2f47ee463165e3a63fe09406f6",
+ "fingerprint": "8bbbbf1e91d93b5f3d0f4d6daffc489c96ce609b8b48411909c920ab1ded52c2",
  "suites": {
-  "common": "7b8c74f7b91ebecb",
-  "function_calling": "b24ef712f36e9dc6"
+  "common": "59fd7fbbd67c5311",
+  "function_calling": "b7e7340279bfecd8"
  },
- "catalog_path": "hotgoals_workloads/data/catalog.jsonl",
- "url": null,
- "ref": null,
+ "catalog_path": "data/catalog.jsonl",
+ "downloads": [
+  {
+   "label": "The whole catalog (tar.gz)",
+   "file": "download/hotgoals-catalog-1.0.0.tar.gz",
+   "bytes": 142724,
+   "sha256": "35cc5d481eed302378dba2cecfc6e2b5a3223ecb61682552184871e26050ce97"
+  },
+  {
+   "label": "catalog.jsonl",
+   "file": "download/catalog.jsonl",
+   "bytes": 843656,
+   "sha256": "03f4d9629a8907ed971e9e46148ddf4bf063b032adca281e5836cb357b574f02"
+  },
+  {
+   "label": "RULES.md",
+   "file": "download/RULES.md",
+   "bytes": 3892,
+   "sha256": "35c66b0e53d24eb81c7e4480b508ba52a6c570ad4d414b9f5989343ac8215dbc"
+  },
+  {
+   "label": "methods.json",
+   "file": "download/methods.json",
+   "bytes": 1502,
+   "sha256": "4fdf4710062f79dd3bfae88e6d1b1ff459d331fc0d3b9ea1d3fda626c77d93db"
+  },
+  {
+   "label": "Suite file common.yaml",
+   "file": "download/common.yaml",
+   "bytes": 656,
+   "sha256": "67e9197375e29ae9a05790fd4fb1635dd13a62079df070506fcc070a3e7a3338"
+  },
+  {
+   "label": "Suite file function_calling.yaml",
+   "file": "download/function_calling.yaml",
+   "bytes": 1638,
+   "sha256": "b5245383411ca14b542043a180c893c234a209eec986806ad20af9c6be17103e"
+  }
+ ],
  "counts": {
   "entries": 107,
   "runnable_checked": 68,
@@ -19,5 +55,5 @@
   "modified": 6,
   "unestablished": 48
  },
- "files_checked": 132
+ "files_checked": 109
 }

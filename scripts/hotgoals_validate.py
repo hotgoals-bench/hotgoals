@@ -57,8 +57,9 @@ CATALOG_SUITES = SUITES_FILE.parents[1] / "catalog" / "suites.json"     # the wo
 
 
 def load_suites(path=None):
-    """Published suites: the campaign's list and the workload package's (the package wins on the same name, since it is
-    the suite people run now, for example "common agent" with bug_fixing@1). HOTGOALS_SUITES or path replaces both."""
+    """Published suites: the campaign's list and the workload package's. Both are kept: a name and workflow published in
+    both (for example "common linear") holds one entry per registry, and the submission's fingerprint says which one it
+    ran. HOTGOALS_SUITES or path replaces both."""
     explicit = path or os.environ.get("HOTGOALS_SUITES")
     if explicit:
         p = pathlib.Path(explicit)
@@ -66,7 +67,8 @@ def load_suites(path=None):
     out = {}
     for p in (SUITES_FILE, CATALOG_SUITES):
         if p.exists():
-            out.update(json.loads(p.read_text()))
+            for k, v in json.loads(p.read_text()).items():
+                out.setdefault(k, []).append(v)
     return out
 
 
@@ -164,12 +166,18 @@ def validate(folder, suites=None):
     # the suite: it must be a published one, and the tasks must be exactly its task list (each at least once)
     wf = str(S["suite"].get("workflow", "")).replace("single call", "linear").replace("single_call", "linear")
     key = f"{S['suite'].get('name')} {wf}"
-    reg = suites.get(key)
-    if reg is None:
+    cands = suites.get(key)
+    cands = [cands] if isinstance(cands, dict) else (cands or [])
+    fp = str(S["suite"].get("fingerprint") or "").strip()
+    reg = next((c for c in cands if c.get("fingerprint") == fp), None)
+    if not cands:
         R.append(f"suite {key!r} is not a published suite ({', '.join(sorted(suites)) or 'no suite list found'})")
-    else:
-        if S["suite"].get("fingerprint") not in (None, "", reg["fingerprint"]):
-            R.append(f"suite.fingerprint {S['suite'].get('fingerprint')!r} is not the published {reg['fingerprint']!r}")
+    elif not fp:
+        R.append(f"suite.fingerprint is missing: an official submission names the fingerprint of the published suite it ran "
+                 f"({', '.join(c.get('fingerprint') or '?' for c in cands)})")
+    elif reg is None:
+        R.append(f"suite.fingerprint {fp!r} is not a published fingerprint of {key!r} ({', '.join(c.get('fingerprint') or '?' for c in cands)})")
+    if reg is not None:
         got, want = set(TASK.values()), set(reg["tasks"])
         if got - want:
             R.append(f"tasks not in suite {key!r}: {', '.join(sorted(got - want)[:8])}")

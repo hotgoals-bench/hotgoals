@@ -1,0 +1,131 @@
+{
+ "note": "Capabilities of the instruments and how far each dimension has been taken. The study's counts come from the paper's values (keys.json) and the campaign files; this file states capabilities only. Tool names are set here once.",
+ "tools": [
+  {
+   "key": "account",
+   "name": "HeatSpan",
+   "does": "Thermal accounting of any temperature log: exposure, cycling and time at or above a threshold, per goal and per session.",
+   "status": "public",
+   "link": "https://github.com/hotgoals-bench/heatspan"
+  },
+  {
+   "key": "recorder",
+   "name": "GoalMeter",
+   "does": "Records temperature, power and energy on each machine together with goals, attempts, model calls and verdicts; runs a benchmark plan unattended for days, switching models and serving engines itself.",
+   "status": "released after review"
+  },
+  {
+   "key": "guard",
+   "name": "ThermalGuard",
+   "does": "Watches the die during long runs and pauses work before a temperature limit; every pause is recorded.",
+   "status": "released after review"
+  }
+ ],
+ "dimensions": [
+  {
+   "name": "Machines",
+   "measured": "GB10 (the campaign); x86 laptop and Apple M4 (thermal pages)",
+   "runs": "DGX Spark, every reading of the GB10, end to end",
+   "next": "AMD EPYC server (in testing)"
+  },
+  {
+   "name": "Models and precisions",
+   "measured": "@study_setups",
+   "runs": "",
+   "next": "any open model that fits the machine",
+   "support": "11 models are registered for serving on the GB10: serving support, not yet exercised end to end."
+  },
+  {
+   "name": "Serving engines",
+   "measured": "vLLM",
+   "runs": "SGLang and llama.cpp, end to end in unattended plans of several days, with models and engines switched automatically",
+   "next": "TensorRT-LLM, Ollama"
+  },
+  {
+   "name": "Workloads",
+   "measured": "@study_tasks",
+   "runs": "@catalog_ready",
+   "next": "corrected tool tasks with public data"
+  },
+  {
+   "name": "Workflows",
+   "measured": "single call, agent, function calling",
+   "runs": "",
+   "next": "multi agent workflows and concurrent goals (designed and planned)"
+  },
+  {
+   "name": "Schedules",
+   "measured": "pauses between goals, retries, firmware states",
+   "runs": "",
+   "next": ""
+  }
+ ],
+ "extend": [
+  {
+   "what": "A machine",
+   "how": "The machine needs a temperature sensor readable once a second (and power readings for energy). Record an idle period first for its baseline, then execute a suite from the catalog and submit the readings with the machine description."
+  },
+  {
+   "what": "A model or precision",
+   "how": "Serve it with a supported engine, execute an official suite with the same plan, rest and budget, and submit. The catalog fixes the work, so the result sits beside the published setups."
+  },
+  {
+   "what": "A serving engine",
+   "how": "The engine serves the same model behind the same interface; the plan, the suite and the accounting stay the same, so only the engine differs between the rows."
+  },
+  {
+   "what": "A workload",
+   "how": "A new task is a new catalog entry with its question, budget and answer rule; it never changes an existing version. Chosen tasks are never ranked with the official suites."
+  }
+ ],
+ "axes": [
+  {
+   "axis": "Machine",
+   "change": "the hardware and its sensors",
+   "fixed": "suite, plan, rest, budget, accounting",
+   "status": "GB10 measured; x86 laptop and Apple M4 thermal; DGX Spark ready; AMD EPYC next"
+  },
+  {
+   "axis": "Model",
+   "change": "the model served",
+   "fixed": "machine, engine, suite, plan, accounting",
+   "status": "measured on the study setups; any open model that fits"
+  },
+  {
+   "axis": "Precision",
+   "change": "the number format of the same model",
+   "fixed": "model, machine, engine, suite",
+   "status": "measured (FP8 and bf16 pairs)"
+  },
+  {
+   "axis": "Serving engine",
+   "change": "the engine behind the same interface",
+   "fixed": "model, machine, suite, plan",
+   "status": "vLLM measured; SGLang and llama.cpp ready; TensorRT-LLM and Ollama next"
+  },
+  {
+   "axis": "Workload",
+   "change": "the tasks: a new catalog version",
+   "fixed": "existing versions never change",
+   "status": "catalog measured; corrected tool tasks next"
+  },
+  {
+   "axis": "Workflow",
+   "change": "how the model works on a goal",
+   "fixed": "tasks, machine, accounting",
+   "status": "single call, agent, function calling measured; multi agent next"
+  },
+  {
+   "axis": "Schedule",
+   "change": "pauses, retries, order of goals",
+   "fixed": "tasks, setup, accounting",
+   "status": "measured"
+  },
+  {
+   "axis": "Concurrency",
+   "change": "several goals at once",
+   "fixed": "tasks, setup, accounting",
+   "status": "next (designed and planned)"
+  }
+ ]
+}

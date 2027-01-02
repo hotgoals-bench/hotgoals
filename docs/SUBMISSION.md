@@ -11,7 +11,9 @@ submissions/<submission-id>/
   <session>_report.json  the HeatSpan report of that session, as the submitter computed it
 ```
 
-`<submission-id>` is lower case letters, digits and dashes, for example `rtx4090-qwen3-4b-fp8-quick-1`.
+`<submission-id>` is lower case letters, digits and dashes, for example `rtx4090-qwen3-4b-fp8-common-1`.
+
+The published suites are listed in `site/data/catalog/suites.json` (the workload catalog) and `site/data/campaign/suites.json` (the campaign). Each entry names its workflow, its task ids and its fingerprint; task ids of the catalog carry their version, for example `bug_fixing@1`, and `verdicts.csv` uses them exactly.
 
 ## Before you open a pull request
 
@@ -26,14 +28,14 @@ Public submissions are visible in repository history. Omit contact details, iden
   "machine": {"name": "RTX 4090 desktop", "accelerator": "NVIDIA RTX 4090", "cpu": "...", "memory_gb": 64,
               "cooling": "air, three fans", "os": "Ubuntu 24.04", "firmware": "...", "driver": "..."},
   "software": {"engine": "vLLM", "engine_version": "...", "model": "Qwen3 4B", "model_revision": "...",
-               "precision": "FP8", "runner": "hotgoals-run", "runner_version": "..."},
-  "suite": {"name": "quick", "version": "1", "workflow": "agentic"},
+               "precision": "FP8", "runner": "name of your program", "runner_version": "..."},
+  "suite": {"name": "common", "version": "1", "workflow": "agent", "fingerprint": "<the fingerprint of common agent in site/data/catalog/suites.json>"},
   "measurement": {"sensor": "hottest valid sensor", "sampling_s": 1.0, "heatspan_version": "1.2.1",
                   "params_hash": "<from the HeatSpan report>", "baseline_c": 41.2,
                   "baseline_rule": "25th percentile of idle readings before the first goal", "idle_s": 600},
   "sessions": [{"id": "s1", "temps": "s1_temps.csv", "windows": "s1_windows.csv", "report": "s1_report.json"}],
   "verdicts": "verdicts.csv",
-  "results": {"goals": 20, "with_verdict": 20, "successes": 18, "success_rate": 0.9,
+  "results": {"goals": 48, "with_verdict": 48, "successes": 44, "success_rate": 0.9167,
               "tesg": 151.2, "tcsg": 2.31, "successful_goals_per_hour": 9.4, "peak_p50": 71.3}
 }
 ```
@@ -43,6 +45,8 @@ Public submissions are visible in repository history. Omit contact details, iden
 A submission is **refused** when any check fails; the validator lists every reason.
 
 1. **Complete:** every field above is present and not empty (contributor fields are optional); every named file exists.
+   **Suite:** the name and workflow are a published suite, the fingerprint is one published for it (required), and the
+   task ids in `verdicts.csv` are exactly its task ids, each at least once.
 2. **Readings:** times strictly increase; the median interval is at most 2 s; every reading lies between -20 and 130 °C;
    at least 60 idle readings come before the first goal of each session; every goal window lies inside its session.
 3. **Goals and verdicts:** goal ids are unique; every goal has exactly one verdict row; the window's success column

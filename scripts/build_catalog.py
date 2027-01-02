@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Site data for the Workload Catalog page, read from a released hotgoals-workloads package.
+"""Site data for the Workload Catalog page, read from a released HotGoals workload catalog.
 
-  python3 scripts/build_catalog.py --package /path/to/hotgoals-workloads --site site [--url https://github.com/...]
+  python3 scripts/build_catalog.py --package /path/to/hotgoals-catalog-1.0.0.tar.gz --site site   (or an extracted folder)
 
 The package is the only source: its manifest gives versions, fingerprint and the sha256 of every file, and each file
 the page uses is checked against it before anything is written (a mismatch stops the build). Nothing is typed here.
-Writes site/data/catalog/: manifest.json (versions, fingerprint, suites, download address when public), index.json (one
+Writes site/data/catalog/: manifest.json (versions, fingerprint, suites, downloads), index.json (one
 light row per task version, for search and filters), tasks/<task_id>@<task_version>.json (the full entry), suites.json
 (the package's suite registry, read by the submission validator).
 """
@@ -55,8 +55,23 @@ def light(t):
     }
 
 
-def build(package, site, url=None, ref=None):
+DOWNLOADS = (("The whole catalog (tar.gz)", None), ("catalog.jsonl", "catalog"), ("RULES.md", "RULES.md"),
+             ("methods.json", "data/methods.json"))
+
+
+def build(package, site):
     package, site = pathlib.Path(package), pathlib.Path(site)
+    tarball = None
+    if package.is_file():                          # the released tar.gz: read from a private copy, offered as it is
+        import tarfile, tempfile
+        tarball, tmp = package, pathlib.Path(tempfile.mkdtemp(prefix="hgcat_"))
+        with tarfile.open(package) as tf:
+            bad = [m.name for m in tf.getmembers() if not (m.isfile() or m.isdir()) or m.name.startswith("/") or ".." in pathlib.PurePosixPath(m.name).parts]
+            if bad:
+                sys.exit("STOP: the tar.gz holds entries that are not plain files inside it: %s" % ", ".join(bad[:4]))
+            tf.extractall(tmp)
+        tops = [d for d in tmp.iterdir() if d.is_dir()]
+        package = tops[0] if len(tops) == 1 else tmp
     mp = next((p for p in (package / "hotgoals_workloads/data/manifest.json", package / "data/manifest.json") if p.exists()), None)
     if mp is None:
         sys.exit(f"STOP: no manifest.json in {package}")
@@ -100,11 +115,23 @@ def build(package, site, url=None, ref=None):
     index = [light(t) for t in R]
     (out / "index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")))
     (out / "suites.json").write_text(json.dumps(suites, indent=1))
+    # downloads, served from this site: the tar.gz as released and the files it holds, each with its sha256
+    dl, dd = [], out / "download"
+    dd.mkdir()
+    picks = [(label, tarball if path is None else root / (man["catalog"] if path == "catalog" else path)) for label, path in DOWNLOADS]
+    picks += [("Suite file", root / v["file"]) for v in (man.get("suites") or {}).values() if isinstance(v, dict) and v.get("file")]
+    for label, src in picks:
+        if src is None or not pathlib.Path(src).exists():
+            continue
+        src = pathlib.Path(src)
+        shutil.copyfile(src, dd / src.name)
+        dl.append({"label": label if not label.startswith("Suite file") else "Suite file " + src.name, "file": "download/" + src.name,
+                   "bytes": src.stat().st_size, "sha256": sha(src)})
     count = lambda k, v: sum(1 for t in R if t.get(k) == v)
     public = {
         "package": man.get("package"), "version": man.get("version"), "task_schema": man.get("task_schema"),
         "fingerprint": man.get("fingerprint"), "suites": fps or man.get("suites"), "catalog_path": man.get("catalog"),
-        "url": url or None, "ref": (ref or ("v" + str(man.get("version")))) if url else None,
+        "downloads": dl,
         "counts": {"entries": len(R), "runnable_checked": sum(1 for t in R if t.get("execution") == "runnable" and t.get("verification") == "automatic"),
                    "runnable_heat_only": sum(1 for t in R if t.get("execution") == "runnable" and t.get("verification") != "automatic"),
                    "historical": count("execution", "historical"),
@@ -116,18 +143,16 @@ def build(package, site, url=None, ref=None):
     c = public["counts"]
     print(f"catalog {public['version']} ({public['task_schema']}): {c['entries']} entries, {c['runnable_checked']} run and check, "
           f"{c['runnable_heat_only']} run for heat only, {c['historical']} historical; {len(listed)} files match the manifest; "
-          f"{len(suites)} suites; downloads {'on (' + url + ')' if url else 'off until the package repository is public'}")
+          f"{len(suites)} suites; {len(dl)} downloads served from the site")
     return public
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--package", required=True, help="folder of the extracted package (holds hotgoals_workloads/)")
+    ap.add_argument("--package", required=True, help="the released catalog tar.gz, or its extracted folder")
     ap.add_argument("--site", default="site")
-    ap.add_argument("--url", help="public address of the package repository; download buttons stay off without it")
-    ap.add_argument("--ref", help="tag of the release on that repository (default v<version>)")
     a = ap.parse_args()
-    build(a.package, a.site, a.url, a.ref)
+    build(a.package, a.site)
 
 
 if __name__ == "__main__":

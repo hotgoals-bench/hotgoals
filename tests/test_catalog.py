@@ -63,7 +63,7 @@ def test_build_keeps_statuses_versions_and_counts(tmp_path):
     idx = json.loads((out / "index.json").read_text())
     assert man["version"] == "9.9.9" and man["counts"] == {"entries": 3, "runnable_checked": 1, "runnable_heat_only": 1, "historical": 1,
                                                            "matched": 1, "modified": 1, "unestablished": 1}
-    assert man["url"] is None and "off until" in p.stdout                       # no download address until the repo is public
+    assert [d["label"] for d in man["downloads"]] == ["catalog.jsonl", "Suite file tiny.yaml"] and all((out / d["file"]).exists() for d in man["downloads"])   # served here
     assert sorted(f.name for f in (out / "tasks").iterdir()) == ["add@1.json", "add@2.json", "old_study@1.json"]
     by = {f"{r['id']}@{r['v']}": r for r in idx}
     assert by["add@1"]["m"][0]["site_goals"] == [11, 12, 13] and by["add@2"]["m"][0]["success_share"] is None   # never 0
@@ -84,10 +84,28 @@ def test_unknown_schema_and_unknown_suite_task_stop_the_build(tmp_path):
     assert p.returncode != 0 and "not in the catalog" in (p.stdout + p.stderr)
 
 
-def test_download_address_only_when_given(tmp_path):
-    p = run(package(tmp_path), tmp_path / "site", "--url", "https://example.org/workloads")
-    man = json.loads((tmp_path / "site" / "data" / "catalog" / "manifest.json").read_text())
-    assert p.returncode == 0 and man["url"] == "https://example.org/workloads" and man["ref"] == "v9.9.9"
+def test_tar_gz_is_read_and_offered_with_its_sha256(tmp_path):
+    import tarfile
+    pkg = package(tmp_path)
+    tgz = tmp_path / "hotgoals-catalog-9.9.9.tar.gz"
+    with tarfile.open(tgz, "w:gz") as tf:
+        tf.add(pkg, arcname="hotgoals-catalog-9.9.9")
+    p = run(tgz, tmp_path / "site")
+    assert p.returncode == 0, p.stdout + p.stderr
+    out = tmp_path / "site" / "data" / "catalog"
+    man = json.loads((out / "manifest.json").read_text())
+    d = {x["label"]: x for x in man["downloads"]}
+    assert d["The whole catalog (tar.gz)"]["sha256"] == hashlib.sha256(tgz.read_bytes()).hexdigest()
+    assert all((out / x["file"]).exists() for x in man["downloads"]) and "url" not in man
+
+
+def test_pages_offer_no_runner_commands():
+    """The site publishes the catalog, not a runner: no hotgoals commands and no package repository on any page."""
+    import re
+    bad = re.compile(r"hotgoals (run|suite|show|check|submission)\b|package repository|Run it on your machine")
+    hits = [f"{p.name}:{i}" for p in [*(ROOT / "site/assets/js").glob("*.js"), ROOT / "site/index.html"]
+            for i, line in enumerate(p.read_text().splitlines(), 1) if bad.search(line)]
+    assert not hits, hits
 
 
 def test_validator_reads_the_package_suites(tmp_path, monkeypatch):
@@ -98,7 +116,9 @@ def test_validator_reads_the_package_suites(tmp_path, monkeypatch):
     monkeypatch.setattr(hv, "SUITES_FILE", camp)
     monkeypatch.setattr(hv, "CATALOG_SUITES", cat)
     s = hv.load_suites()
-    assert s["common agent"]["tasks"] == ["bug_fixing@1"] and s["common agent"]["fingerprint"] == "new" and "extended agentic" in s
+    # both registrations of the same name are kept; the submission's fingerprint chooses between them
+    assert [c["fingerprint"] for c in s["common agent"]] == ["old", "new"] and "extended agentic" in s
+    assert next(c for c in s["common agent"] if c["fingerprint"] == "new")["tasks"] == ["bug_fixing@1"]
 
 
 def test_published_catalog_matches_its_manifest():

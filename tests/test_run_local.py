@@ -63,5 +63,7 @@ def test_site_copy_is_the_tested_script():
 
 def test_page_commands_match_cli():
     page = (ROOT / "site/assets/js/phase3.js").read_text()
-    for c in ["record --out temps.csv", "goal start g1", "goal end g1 --success 1", "baseline --temps temps.csv --windows windows.csv", "dc4b48c"]:
+    # the page names the file formats and the pinned HeatSpan, and no recorder commands (no temperature readers are published)
+    for c in ["time_s,temp_c", "id,start_s,end_s,kind,success", "25th percentile", "dc4b48c", "heatspan report"]:
         assert c in page, c
+    assert "hotgoals_record.py" not in page

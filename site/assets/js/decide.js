@@ -63,7 +63,7 @@ export async function decide(arg = '') {
   const v = $('view');
   v.innerHTML = head('Engineering', 'Which configurations meet your limits?', 'Set the limits your deployment must respect. Each configuration is marked as meeting them, violating them (with the limit it breaks and by how much) or lacking the evidence to say. Costs per successful goal follow the leaderboard rule: every in-scope goal’s cost, failures included, over the successful goals.') +
     `<div class="panel dec-form"><div class="dec-grid">${LIMITS.map(([k, lab, unit]) => `<label>${esc(lab)} <span><input type="number" step="any" id="lim-${k}" value="${esc(st[k] ?? '')}" placeholder="no limit"> ${esc(unit)}</span></label>`).join('')}</div>
-      <div class="dec-row"><span>Suites and workflows</span>${suites.map(s => `<label class="chk"><input type="checkbox" data-suite="${esc(s)}"${!st.suites || st.suites.split(',').includes(s) ? ' checked' : ''}> ${esc(pub(s))}</label>`).join('')}</div>
+      <div class="dec-row"><span>Suites and workflows</span>${suites.map(s => (C.lb?.heat_only || {})[s] ? `<label class="chk" title="success is not measured for this suite (harness fault): no cost per successful goal to plot"><input type="checkbox" disabled> ${esc(pub(s))} (heat only, <a href="#leaderboard">thermal table</a>)</label>` : `<label class="chk"><input type="checkbox" data-suite="${esc(s)}"${!st.suites || st.suites.split(',').includes(s) ? ' checked' : ''}> ${esc(pub(s))}</label>`).join('')}</div>
       <div class="dec-row"><span>Thermal interruptions</span><label class="chk"><input type="radio" name="intr" value="allow"${st.intr !== 'exclude' ? ' checked' : ''}> allowed</label><label class="chk"><input type="radio" name="intr" value="exclude"${st.intr === 'exclude' ? ' checked' : ''}> exclude configurations with any</label></div></div>
     <div id="dec-out"></div>`;
   const read = () => ({ ...Object.fromEntries(LIMITS.map(([k]) => [k, $('lim-' + k).value])), suites: [...v.querySelectorAll('[data-suite]')].filter(x => x.checked).map(x => x.dataset.suite).join(','), intr: v.querySelector('[name=intr]:checked').value });
@@ -94,7 +94,7 @@ export async function decide(arg = '') {
       <div class="scroll"><table class="dec"><thead><tr><th class="left">Configuration</th><th class="left">Verdict</th><th class="left">Constraints, measured value and margin</th><th>Success rate</th><th>Successful goals/h</th><th>TESG</th><th></th></tr></thead><tbody>
       ${res.map(({ r, verdict, why, missing = [] }) => `<tr><td class="left"><a href="#row/${encodeURIComponent(rowId(r))}">${esc(name(r))}</a></td><td class="left"><span class="ob-st ob-st-${V[verdict][1]}">${V[verdict][0]}</span></td>
         <td class="left">${verdict === 'nc' ? esc(why.join('; ')) : [...why.map(w => `<span class="${w.ok ? 'm-ok' : 'm-bad'}">${esc(w.lab.replace(/^(Minimum|Maximum) /, ''))}: ${f(w.val, w.unit === '%' || w.unit === '°C' ? 1 : w.unit === 'eq. cycles' ? 2 : 1)} ${esc(w.unit)} (${w.ok ? 'margin' : 'over by'} ${f(Math.abs(w.margin), 1)})</span>`), ...missing.map(m => `<span class="m-ins">${esc(m)}</span>`)].join('<br>') || '<span class="status">no limits set</span>'}</td>
-        <td>${r.success_rate == null ? '—' : f(100 * r.success_rate, 1) + '%'}</td><td>${f(r.verified_per_h, 2)}</td><td>${f(r.tesg, 1)}</td><td>${pinButton(rowId(r))}</td></tr>`).join('')}
+        <td>${r.success_rate == null ? '—' : f(100 * r.success_rate, 1) + '%'}</td><td>${f(r.verified_per_h, 2)}</td><td>${f(r.tesg, 1)}</td><td>${r.heat_only || (C.lb?.heat_only || {})[r.suite] ? '<a class="status" href="#leaderboard" title="success is not measured for this suite (harness fault); its thermal table is under the leaderboard">heat only</a>' : pinButton(rowId(r))}</td></tr>`).join('')}
       </tbody></table></div>
       ${ex.length ? `<h3>Not comparable</h3><p class="status">Configurations the thermal policy stopped before they completed the common suite: their goals stay in the heat measurements, but they cannot meet or violate a limit on cost per successful goal.</p><ul>${ex.map(x => `<li><b>${esc(x.model)} ${esc(x.precision)}</b>: ${esc(x.reason)}</li>`).join('')}</ul>` : ''}`;
     wirePins($('dec-out'));
@@ -120,8 +120,9 @@ function nearPairs(F, yl, yu) {
     ${[a, b].map(p => `<tr><td class="left"><a href="#row/${encodeURIComponent(rowId(p.r))}">${esc(name(p.r))}</a></td><td>${f(p.x, 2)}</td><td>${f(p.y, 2)}</td><td>${p.r.success_rate == null ? '—' : f(100 * p.r.success_rate, 1) + '%'}</td></tr>`).join('')}</tbody></table>
     <p class="status">Differences this small are best read round by round; <a href="#compare/${encodeURIComponent(rowId(a.r) + ',' + rowId(b.r))}">compare them round by round →</a></p></div>`).join('');
 }
-function paretoSvg(P, front, yl, yu) {
-  const W = 900, H = 380, l = 72, r = 24, t = 16, b = 52, xs = P.map(p => p.x), ys = P.map(p => p.y);
+function paretoSvg(P, front, yl, yu, Wv = 900) {
+  // drawn at the width it is shown at (at least 360), so labels keep their real size on a phone
+  const W = Wv, H = Math.max(300, Math.round(W * 0.42)), l = 72, r = 24, t = 16, b = 52, xs = P.map(p => p.x), ys = P.map(p => p.y);
   const xa = Math.min(...xs), xz = Math.max(...xs), ya = Math.min(...ys), yz = Math.max(...ys), logY = yz / Math.max(1e-9, ya) > 8;
   const xp = (xz - xa) * 0.08 || xa * 0.1 || 1, x0 = Math.max(0, xa - xp), x1 = xz + xp;
   const ty = v => logY ? Math.log10(v) : v, yp = logY ? 0.08 : (yz - ya) * 0.1 || ya * 0.1 || 1;
@@ -169,7 +170,7 @@ export async function pareto(arg = '') {
     // one panel per workflow, each with its own scale; numeric ticks (1, 2, 5 per decade on a log axis); labels placed
     // only where they collide with no other label or point (the rest stay in the tooltip and the table below)
     const groups = [['agentic', 'Agentic workflow'], ['single', 'Single call workflow']].map(([k, t]) => [t, P.filter(p => (/agentic/.test(p.r.suite)) === (k === 'agentic'))]).filter(([, g]) => g.length);
-    $('par-c').innerHTML = P.length ? groups.map(([t, G]) => `<div class="par-panel"><h3>${esc(t)}</h3>${paretoSvg(G, front, yl, yu)}</div>`).join('') +
+    $('par-c').innerHTML = P.length ? groups.map(([t, G]) => `<div class="par-panel"><h3>${esc(t)}</h3>${paretoSvg(G, front, yl, yu, Math.max(360, Math.min(900, ($('par-c').clientWidth || 900) - 24)))}</div>`).join('') +
       nearPairs(P.filter(p => front.has(p.r)), yl, yu) +
       `<p class="status">outlined: on the frontier of its suite · dashed line joins the frontier · unlabelled points are named in their tooltip and in the table</p>` : '<p class="status">No configuration with a cost per successful goal in the chosen suites.</p>';
     $('par-t').innerHTML = `<div class="scroll"><table><thead><tr><th class="left">Configuration</th><th>Successful goals/h</th><th>${esc(yl)} (${esc(yu)})</th><th class="left">Frontier</th><th></th></tr></thead><tbody>${P.sort((a, c) => a.y - c.y).map(p => `<tr><td class="left"><a href="#row/${encodeURIComponent(rowId(p.r))}">${esc(name(p.r))}</a></td><td>${f(p.x, 2)}</td><td>${f(p.y, 2)}</td><td class="left">${front.has(p.r) ? '<b>on the frontier</b>' : 'dominated'}</td><td>${pinButton(rowId(p.r))}</td></tr>`).join('')}</tbody></table></div>`;
