@@ -1,6 +1,6 @@
 {
  "release": "characterization, final export",
- "built_utc": "2027-01-01 23:32 UTC",
+ "built_utc": "2027-01-02 01:05 UTC",
  "gates": [
   {
    "id": "C1",
@@ -11,6 +11,10 @@
   }
  ],
  "files": [
+  {
+   "path": "data/benchmark/categories.json",
+   "sha256": "3d7f769522ec52a138ce7392e9ddfef745f69968d11f3f5104f8000cb70ad914"
+  },
   {
    "path": "data/catalog/index.json",
    "sha256": "8a6b725e53cd524f5be74f5cc5850ad53d35bdd232df536b3eeb7649d2cff37c"
@@ -457,7 +461,7 @@
   },
   {
    "path": "data/goals.json",
-   "sha256": "858c395fa6b6c7dd576cd1ec03b2f6724cb9a1a257f1d031e4f347e4f2526c8e"
+   "sha256": "4a9a59e1f293cd6d12c2c2148f27694c3e459b0372cfa27da3c25860a62fc457"
   },
   {
    "path": "data/lessons.json",
@@ -465,7 +469,7 @@
   },
   {
    "path": "data/paper_values.json",
-   "sha256": "51b8e133e5a530b87bce58aed23cf02986059d4560c8b67814fa67d9375eeb20"
+   "sha256": "6982c684e3fb3c1e324d58eae4d453e9213c5419972c9f8513610f844807864f"
   },
   {
    "path": "data/physics.json",
@@ -485,7 +489,7 @@
   },
   {
    "path": "data/suite/rules.json",
-   "sha256": "54e4c1d30416d74bf89e5c1c3dffe39e4c0211721b05ed820503fdb5c527e3cf"
+   "sha256": "dd4c2e061f68f8e1a512b4c8c180598a3410188ab3b15d02122b36d061d83176"
   },
   {
    "path": "data/suite/setups.json",
@@ -497,7 +501,7 @@
   },
   {
    "path": "data/suite/version.json",
-   "sha256": "43a02af2f7e63e0cd97c0616ec1a8cacd7245c28d87711fc3e784e768618120e"
+   "sha256": "48311154417551dad64889b163ad82c323756743ed5201f5083ed1258702e1ad"
   },
   {
    "path": "data/tables/attempts.csv",
